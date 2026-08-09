@@ -1,0 +1,237 @@
+<x-app-layout>
+    <x-slot name="header">
+        {{ __('Kelola Bidang / Unit Kerja') }}
+    </x-slot>
+
+    <div class="space-y-6">
+
+        {{-- Stats Cards --}}
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50 dark:bg-indigo-950/30">
+                        <svg class="h-5 w-5 text-indigo-600 dark:text-indigo-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" /></svg>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ $bidangs->count() }}</p>
+                        <p class="text-xs text-gray-500 font-medium">Total Bidang</p>
+                    </div>
+                </div>
+            </div>
+            <div class="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-950/30">
+                        <svg class="h-5 w-5 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ $bidangs->where('is_active', true)->count() }}</p>
+                        <p class="text-xs text-gray-500 font-medium">Bidang Aktif</p>
+                    </div>
+                </div>
+            </div>
+            <div class="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-950/30">
+                        <svg class="h-5 w-5 text-amber-600 dark:text-amber-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" /></svg>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ $totalPegawai }}</p>
+                        <p class="text-xs text-gray-500 font-medium">Total Pegawai</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Main Table Card --}}
+        <div class="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm overflow-hidden">
+            <!-- Header -->
+            <div class="border-b border-gray-150 dark:border-gray-800/80 px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-gray-50/50 dark:bg-gray-900/50">
+                <div>
+                    <h3 class="text-sm font-bold text-gray-900 dark:text-white">Daftar Bidang / Unit Kerja</h3>
+                    <p class="text-xs text-gray-500 mt-0.5">Kelola struktur organisasi bidang dan kepala bidang</p>
+                </div>
+                <div>
+                    <button type="button" onclick="document.getElementById('modal-create').classList.remove('hidden')" class="inline-flex items-center justify-center rounded-lg bg-[#2b4bab] dark:bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:opacity-90 transition">
+                        <svg class="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                        Tambah Bidang
+                    </button>
+                </div>
+            </div>
+
+            <!-- Table -->
+            @if($bidangs->isEmpty())
+                <div class="py-16 text-center">
+                    <svg class="mx-auto h-12 w-12 text-gray-300 dark:text-gray-600" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" /></svg>
+                    <p class="mt-4 text-xs font-semibold text-gray-500 dark:text-gray-400">Belum ada data bidang.</p>
+                    <p class="text-xs text-gray-400 mt-1">Klik "Tambah Bidang" untuk menambahkan bidang baru.</p>
+                </div>
+            @else
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-50 dark:bg-gray-800/40 border-b border-gray-100 dark:border-gray-800 text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                <th class="px-6 py-3.5 whitespace-nowrap w-10">#</th>
+                                <th class="px-6 py-3.5 whitespace-nowrap">Nama Bidang</th>
+                                <th class="px-6 py-3.5 whitespace-nowrap">Kepala Bidang</th>
+                                <th class="px-6 py-3.5 whitespace-nowrap text-center">Jumlah Pegawai</th>
+                                <th class="px-6 py-3.5 whitespace-nowrap text-center">Status</th>
+                                <th class="px-6 py-3.5 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100 dark:divide-gray-800/60 text-sm text-gray-700 dark:text-gray-300">
+                            @foreach($bidangs as $index => $bidang)
+                                <tr class="hover:bg-gray-50/50 dark:hover:bg-gray-800/20 transition">
+                                    <td class="px-6 py-4 text-xs text-gray-400 font-mono">{{ $index + 1 }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center gap-3">
+                                            <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 dark:bg-indigo-950/30 text-indigo-600 dark:text-indigo-400 text-xs font-bold">
+                                                {{ strtoupper(substr($bidang->nama_bidang, 0, 2)) }}
+                                            </div>
+                                            <div>
+                                                <div class="font-bold text-gray-950 dark:text-white">{{ $bidang->nama_bidang }}</div>
+                                                <div class="text-[10px] text-gray-400 mt-0.5">ID: {{ $bidang->id }} · Dibuat {{ $bidang->created_at->format('d M Y') }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        @if($bidang->kepalaBidang)
+                                            <div class="font-semibold text-gray-700 dark:text-gray-300">{{ $bidang->kepalaBidang->nama }}</div>
+                                            <div class="text-[11px] text-gray-500 mt-0.5">{{ $bidang->kepalaBidang->jabatan ?? 'Kepala Bidang' }}</div>
+                                        @else
+                                            <span class="text-xs text-gray-400 italic">Belum ditentukan</span>
+                                        @endif
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        <span class="inline-flex items-center rounded-md bg-sky-50 dark:bg-sky-900/30 px-2.5 py-1 text-xs font-bold text-sky-700 dark:text-sky-400 ring-1 ring-inset ring-sky-600/20">
+                                            {{ $bidang->pegawais_count }} orang
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        <form action="{{ route('admin.bidang.toggle', $bidang) }}" method="POST" class="inline">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" title="Klik untuk toggle status">
+                                                @if($bidang->is_active)
+                                                    <span class="inline-flex items-center rounded-md bg-emerald-50 dark:bg-emerald-900/30 px-2 py-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-400 ring-1 ring-inset ring-emerald-600/20 cursor-pointer hover:bg-emerald-100 transition">Aktif</span>
+                                                @else
+                                                    <span class="inline-flex items-center rounded-md bg-gray-50 dark:bg-gray-800 px-2 py-1 text-[11px] font-medium text-gray-600 dark:text-gray-400 ring-1 ring-inset ring-gray-500/10 cursor-pointer hover:bg-gray-100 transition">Nonaktif</span>
+                                                @endif
+                                            </button>
+                                        </form>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right">
+                                        <div class="flex items-center justify-end gap-3">
+                                            <button type="button" onclick="openEditModal({{ $bidang->id }}, '{{ addslashes($bidang->nama_bidang) }}', {{ $bidang->kepala_bidang_id ?? 'null' }}, {{ $bidang->is_active ? 'true' : 'false' }})" class="inline-flex items-center text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 transition">
+                                                <svg class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.83 20.013a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" /></svg>
+                                                Edit
+                                            </button>
+                                            <form action="{{ route('admin.bidang.destroy', $bidang) }}" method="POST" class="inline">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="button" @click="$dispatch('open-confirm', { title: 'Hapus Bidang', message: 'Apakah Anda yakin ingin menghapus bidang &quot;{{ addslashes($bidang->nama_bidang) }}&quot;? Pegawai yang terkait tidak akan terhapus namun relasi bidangnya akan dilepas.', confirmText: 'Hapus Bidang', type: 'danger', formElement: $el.closest('form') })" class="inline-flex items-center text-xs font-semibold text-rose-600 dark:text-rose-400 hover:text-rose-500 transition">
+                                                    <svg class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
+                                                    Hapus
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </div>
+    </div>
+
+    {{-- Modal: Tambah Bidang --}}
+    <div id="modal-create" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onclick="if(event.target===this) this.classList.add('hidden')">
+        <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-lg border border-gray-200 dark:border-gray-800 overflow-hidden" onclick="event.stopPropagation()">
+            <div class="px-6 py-5 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50">
+                <h3 class="text-base font-bold text-gray-900 dark:text-white">Tambah Bidang Baru</h3>
+                <p class="text-xs text-gray-500 mt-0.5">Isi data bidang / unit kerja baru</p>
+            </div>
+            <form action="{{ route('admin.bidang.store') }}" method="POST">
+                @csrf
+                <div class="p-6 space-y-4">
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Nama Bidang <span class="text-rose-500">*</span></label>
+                        <input type="text" name="nama_bidang" required placeholder="Contoh: Bidang Pengembangan SDM" class="block w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-200 placeholder:text-gray-400 focus:border-indigo-500 focus:outline-none transition shadow-sm">
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Kepala Bidang</label>
+                        <select name="kepala_bidang_id" class="block w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:outline-none transition shadow-sm">
+                            <option value="">-- Pilih Kepala Bidang (Opsional) --</option>
+                            @foreach($pegawais as $pegawai)
+                                <option value="{{ $pegawai->id }}">{{ $pegawai->nama }} {{ $pegawai->jabatan ? '- '.$pegawai->jabatan : '' }}</option>
+                            @endforeach
+                        </select>
+                        <p class="text-[10px] text-gray-500">💡 Pilih dari daftar pegawai yang sudah terdaftar di database</p>
+                    </div>
+                </div>
+                <div class="px-6 py-4 border-t border-gray-100 dark:border-gray-800 flex justify-end gap-3 bg-gray-50/30 dark:bg-gray-900/30">
+                    <button type="button" onclick="document.getElementById('modal-create').classList.add('hidden')" class="inline-flex items-center justify-center rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2 text-xs font-semibold text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="inline-flex items-center justify-center rounded-lg bg-[#2b4bab] dark:bg-indigo-600 px-5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-90 transition">
+                        Simpan Bidang
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- Modal: Edit Bidang --}}
+    <div id="modal-edit" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onclick="if(event.target===this) this.classList.add('hidden')">
+        <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-lg border border-gray-200 dark:border-gray-800 overflow-hidden" onclick="event.stopPropagation()">
+            <div class="px-6 py-5 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50">
+                <h3 class="text-base font-bold text-gray-900 dark:text-white">Edit Bidang</h3>
+                <p class="text-xs text-gray-500 mt-0.5">Perbarui data bidang / unit kerja</p>
+            </div>
+            <form id="form-edit" method="POST">
+                @csrf
+                @method('PUT')
+                <div class="p-6 space-y-4">
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Nama Bidang <span class="text-rose-500">*</span></label>
+                        <input type="text" id="edit-nama" name="nama_bidang" required class="block w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:outline-none transition shadow-sm">
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Kepala Bidang</label>
+                        <select id="edit-kepala" name="kepala_bidang_id" class="block w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:outline-none transition shadow-sm">
+                            <option value="">-- Pilih Kepala Bidang (Opsional) --</option>
+                            @foreach($pegawais as $pegawai)
+                                <option value="{{ $pegawai->id }}">{{ $pegawai->nama }} {{ $pegawai->jabatan ? '- '.$pegawai->jabatan : '' }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Status</label>
+                        <select id="edit-status" name="is_active" class="block w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:outline-none transition shadow-sm">
+                            <option value="1">Aktif</option>
+                            <option value="0">Nonaktif</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="px-6 py-4 border-t border-gray-100 dark:border-gray-800 flex justify-end gap-3 bg-gray-50/30 dark:bg-gray-900/30">
+                    <button type="button" onclick="document.getElementById('modal-edit').classList.add('hidden')" class="inline-flex items-center justify-center rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2 text-xs font-semibold text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="inline-flex items-center justify-center rounded-lg bg-[#2b4bab] dark:bg-indigo-600 px-5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-90 transition">
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openEditModal(id, nama, kepalaId, isActive) {
+            document.getElementById('form-edit').action = '/admin/bidang/' + id;
+            document.getElementById('edit-nama').value = nama;
+            document.getElementById('edit-kepala').value = kepalaId || '';
+            document.getElementById('edit-status').value = isActive ? '1' : '0';
+            document.getElementById('modal-edit').classList.remove('hidden');
+        }
+    </script>
+</x-app-layout>

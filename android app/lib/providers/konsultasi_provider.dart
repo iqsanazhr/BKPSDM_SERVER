@@ -1,0 +1,183 @@
+import 'dart:async';
+import 'dart:io';
+import 'package:flutter/material.dart';
+import '../models/konsultasi_model.dart';
+import '../models/message_model.dart';
+import '../services/api_service.dart';
+
+class KonsultasiProvider with ChangeNotifier {
+  Map<String, dynamic> _stats = {};
+  List<KonsultasiModel> _konsultasiList = [];
+  bool _isLoadingList = false;
+  String _activeStatus = 'all';
+
+  KonsultasiModel? _activeKonsultasi;
+  List<MessageModel> _activeMessages = [];
+  final bool _isLoadingMessages = false;
+  bool _isSendingMessage = false;
+
+  Timer? _chatPollTimer;
+
+  Map<String, dynamic> get stats => _stats;
+  List<KonsultasiModel> get konsultasiList => _konsultasiList;
+  bool get isLoadingList => _isLoadingList;
+  String get activeStatus => _activeStatus;
+
+  KonsultasiModel? get activeKonsultasi => _activeKonsultasi;
+  List<MessageModel> get activeMessages => _activeMessages;
+  bool get isLoadingMessages => _isLoadingMessages;
+  bool get isSendingMessage => _isSendingMessage;
+
+  Future<void> fetchDashboardStats() async {
+    try {
+      final res = await ApiService.getDashboardStats();
+      if (res['success'] == true && res['stats'] != null) {
+        _stats = res['stats'];
+        notifyListeners();
+      }
+    } catch (_) {}
+  }
+
+  Future<void> fetchKonsultasi({String status = 'all', String? search}) async {
+    _activeStatus = status;
+    _isLoadingList = true;
+    notifyListeners();
+
+    try {
+      final res = await ApiService.getKonsultasi(status: status, search: search);
+      if (res['success'] == true && res['data'] != null) {
+        final List list = res['data']['data'] ?? [];
+        _konsultasiList = list.map((e) => KonsultasiModel.fromJson(e)).toList();
+      }
+    } catch (_) {}
+
+    _isLoadingList = false;
+    notifyListeners();
+  }
+
+  Future<void> fetchMessages(int konsultasiId) async {
+    try {
+      final res = await ApiService.getMessages(konsultasiId);
+      if (res['success'] == true) {
+        bool changed = false;
+        if (res['konsultasi'] != null) {
+          _activeKonsultasi = KonsultasiModel.fromJson(res['konsultasi']);
+        }
+        if (res['messages'] != null) {
+          final List list = res['messages'];
+          final newMessages = list.map((e) => MessageModel.fromJson(e)).toList();
+
+          if (_activeMessages.length != newMessages.length) {
+            changed = true;
+          } else {
+            for (int i = 0; i < newMessages.length; i++) {
+              if (_activeMessages[i].id != newMessages[i].id ||
+                  _activeMessages[i].message != newMessages[i].message) {
+                changed = true;
+                break;
+              }
+            }
+          }
+
+          if (changed || _activeMessages.isEmpty) {
+            _activeMessages = newMessages;
+            notifyListeners();
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
+  void clearActiveChat() {
+    stopChatPolling();
+    _activeKonsultasi = null;
+    _activeMessages = [];
+    notifyListeners();
+  }
+
+  void startChatPolling(int konsultasiId) {
+    stopChatPolling();
+    _activeKonsultasi = null;
+    _activeMessages = [];
+    notifyListeners();
+    fetchMessages(konsultasiId);
+    _chatPollTimer = Timer.periodic(const Duration(seconds: 3), (_) {
+      fetchMessages(konsultasiId);
+    });
+  }
+
+  void stopChatPolling() {
+    _chatPollTimer?.cancel();
+    _chatPollTimer = null;
+  }
+
+  Future<bool> sendMessage({
+    required int id,
+    String? message,
+    List<File>? attachments,
+  }) async {
+    _isSendingMessage = true;
+    notifyListeners();
+
+    try {
+      final res = await ApiService.sendMessage(
+        id: id,
+        message: message,
+        attachments: attachments,
+      );
+      _isSendingMessage = false;
+      if (res['success'] == true) {
+        await fetchMessages(id);
+        fetchDashboardStats();
+        notifyListeners();
+        return true;
+      }
+    } catch (_) {
+      _isSendingMessage = false;
+      notifyListeners();
+    }
+    return false;
+  }
+
+  Future<bool> setSchedule({
+    required int id,
+    required String metodePenanganan,
+    String? jadwalPertemuan,
+    String? linkGmeet,
+    String? catatanStaff,
+  }) async {
+    try {
+      final res = await ApiService.setSchedule(
+        id: id,
+        metodePenanganan: metodePenanganan,
+        jadwalPertemuan: jadwalPertemuan,
+        linkGmeet: linkGmeet,
+        catatanStaff: catatanStaff,
+      );
+      if (res['success'] == true) {
+        await fetchMessages(id);
+        fetchDashboardStats();
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  Future<bool> closeKonsultasi(int id) async {
+    try {
+      final res = await ApiService.closeKonsultasi(id);
+      if (res['success'] == true) {
+        await fetchMessages(id);
+        fetchDashboardStats();
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  @override
+  void dispose() {
+    stopChatPolling();
+    super.dispose();
+  }
+}

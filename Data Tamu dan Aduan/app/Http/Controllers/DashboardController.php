@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+
+use App\Models\Tamu;
+use App\Models\Kunjungan;
+use App\Models\Appointment;
+use App\Models\Pengaduan;
+use Carbon\Carbon;
+
+class DashboardController extends Controller
+{
+    public function index()
+    {
+        $user = auth()->user();
+
+        $kunjunganAktifQuery = Kunjungan::where('status', 'active');
+        $janjiHariIniQuery = Appointment::whereDate('waktu_diajukan', Carbon::today())->whereIn('status', ['disetujui', 'diproses']);
+        $aduanPendingQuery = Pengaduan::where('status', 'pending');
+        $recentActiveQuery = Appointment::with(['tamu', 'bidangTujuan'])
+            ->whereDate('waktu_diajukan', Carbon::today())
+            ->whereIn('status', ['disetujui', 'diproses']);
+
+        if ($user->hasRole('Admin Bidang')) {
+            $kunjunganAktifQuery->where('bidang_tujuan_id', $user->bidang_id);
+            $janjiHariIniQuery->where('bidang_tujuan_id', $user->bidang_id);
+            $aduanPendingQuery->where('bidang_tujuan_id', $user->bidang_id);
+            $recentActiveQuery->where('bidang_tujuan_id', $user->bidang_id);
+        } elseif ($user->hasRole('Pegawai')) {
+            $pegawai = \App\Models\Pegawai::where('nip', $user->nip)->orWhere('user_id', $user->id)->first();
+            if ($pegawai) {
+                $kunjunganAktifQuery->where('pegawai_id', $pegawai->id);
+                $janjiHariIniQuery->where('pegawai_id', $pegawai->id);
+                // Aduan biasanya diurus level Bidang, namun Pegawai tetap bisa melihat aduan untuk bidangnya
+                $aduanPendingQuery->where('bidang_tujuan_id', $user->bidang_id);
+                $recentActiveQuery->where('pegawai_id', $pegawai->id);
+            } else {
+                $kunjunganAktifQuery->where('id', 0);
+                $janjiHariIniQuery->where('id', 0);
+                $aduanPendingQuery->where('id', 0);
+                $recentActiveQuery->where('id', 0);
+            }
+        }
+
+        $stats = [
+            'total_tamu' => Tamu::count(), // Total tamu sifatnya global/master data
+            'kunjungan_aktif' => $kunjunganAktifQuery->count(),
+            'janji_hari_ini' => $janjiHariIniQuery->count(),
+            'aduan_pending' => $aduanPendingQuery->count(),
+        ];
+
+        // Fetch recent active visits (Appointments today that are disetujui or diproses)
+        $recentActive = $recentActiveQuery->orderBy('waktu_diajukan', 'asc')
+            ->limit(10)
+            ->get();
+
+        // 1. Data Tren Kunjungan 7 Hari Terakhir
+        $kunjunganTrend = [];
+        $kunjunganLabels = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $date = Carbon::today()->subDays($i);
+            $kunjunganLabels[] = $date->translatedFormat('d M');
+            $kunjunganTrend[] = Kunjungan::whereDate('waktu_checkin', $date)->count();
+        }
+
+        // 2. Data Pengaduan per Kategori
+        $kategoriStats = \App\Models\KategoriPengaduan::withCount('pengaduans')->get();
+        $kategoriLabels = $kategoriStats->pluck('nama_kategori')->toArray();
+        $kategoriData = $kategoriStats->pluck('pengaduans_count')->toArray();
+
+        return view('dashboard', compact('stats', 'recentActive', 'kunjunganTrend', 'kunjunganLabels', 'kategoriLabels', 'kategoriData'));
+    }
+
+    public function markAllNotificationsRead()
+    {
+        auth()->user()->unreadNotifications->markAsRead();
+        return redirect()->back()->with('success', 'Semua notifikasi telah ditandai sebagai dibaca.');
+    }
+}

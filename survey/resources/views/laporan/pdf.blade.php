@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cetak Laporan - BKPSDM Banjarnegara</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            color: #000;
+            background-color: #fff;
+            margin: 20px;
+            font-size: 12px;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 3px double #000;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            font-size: 16px;
+            margin: 0;
+            text-transform: uppercase;
+        }
+        .header h2 {
+            font-size: 14px;
+            margin: 5px 0 0 0;
+            text-transform: uppercase;
+        }
+        .header p {
+            margin: 5px 0 0 0;
+            font-size: 11px;
+            font-style: italic;
+        }
+        .report-title {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .report-title h3 {
+            font-size: 14px;
+            margin: 0;
+            text-transform: uppercase;
+            text-decoration: underline;
+        }
+        .report-title p {
+            margin: 5px 0 0 0;
+        }
+        .meta-table {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+        .meta-table td {
+            padding: 3px 0;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        .data-table th, .data-table td {
+            border: 1px solid #000;
+            padding: 6px 8px;
+            text-align: left;
+        }
+        .data-table th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 10px;
+        }
+        .footer {
+            width: 100%;
+            margin-top: 30px;
+        }
+        .footer table {
+            width: 100%;
+        }
+        .footer td {
+            text-align: center;
+            width: 50%;
+        }
+        .footer .signature {
+            margin-top: 60px;
+            font-weight: bold;
+        }
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 15mm;
+            }
+            body {
+                margin: 0;
+            }
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Action for Manual Trigger if needed -->
+    <div class="no-print" style="margin-bottom: 20px; text-align: right;">
+        <button onclick="window.print()" style="padding: 6px 12px; background-color: #4f46e5; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">
+            Cetak Dokumen
+        </button>
+        <button onclick="window.close()" style="padding: 6px 12px; background-color: #ef4444; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; margin-left: 5px;">
+            Tutup Halaman
+        </button>
+    </div>
+
+    <!-- Kop Surat -->
+    <div class="header">
+        <h1>Pemerintah Kabupaten Banjarnegara</h1>
+        <h2>Badan Kepegawaian dan Pengembangan Sumber Daya Manusia</h2>
+        <p>Jl. Dipayuda No. 22 Banjarnegara, Telp: (0286) 594972, Kode Pos 53411</p>
+    </div>
+
+    <!-- Judul Laporan -->
+    <div class="report-title">
+        <h3>Laporan Rekapitulasi {{ $jenis_laporan === 'tamu' ? 'Kunjungan Tamu' : 'Pengaduan ASN' }}</h3>
+        <p>Periode: {{ \Carbon\Carbon::parse($periode_mulai)->format('d-m-Y') }} s.d. {{ \Carbon\Carbon::parse($periode_selesai)->format('d-m-Y') }}</p>
+    </div>
+
+    <!-- Meta Informasi -->
+    <table class="meta-table">
+        <tr>
+            <td style="width: 15%;">Dicetak Oleh</td>
+            <td style="width: 2%;">:</td>
+            <td>{{ auth()->user()->name }}</td>
+            <td style="text-align: right; width: 30%;">Tanggal Cetak: {{ now()->translatedFormat('d F Y H:i') }} WIB</td>
+        </tr>
+    </table>
+
+    <!-- Tabel Data -->
+    @if($records->isEmpty())
+        <p style="text-align: center; padding: 20px; border: 1px solid #000;">Tidak ada data pada periode ini.</p>
+    @else
+        <table class="data-table">
+            <thead>
+                @if($jenis_laporan === 'tamu')
+                    <tr>
+                        <th style="width: 5%;">No</th>
+                        <th style="width: 12%;">No. Tiket</th>
+                        <th style="width: 8%;">Tipe</th>
+                        <th style="width: 15%;">Nama Tamu</th>
+                        <th style="width: 12%;">Instansi/OPD</th>
+                        <th style="width: 12%;">Bidang Tujuan</th>
+                        <th style="width: 13%;">Pegawai Tujuan</th>
+                        <th style="width: 13%;">Waktu Check-In</th>
+                        <th style="width: 10%;">Status</th>
+                    </tr>
+                @else
+                    <tr>
+                        <th style="width: 5%;">No</th>
+                        <th style="width: 15%;">Nomor Tiket</th>
+                        <th style="width: 15%;">Nama Pelapor</th>
+                        <th style="width: 12%;">Kontak</th>
+                        <th style="width: 15%;">Kategori</th>
+                        <th style="width: 15%;">Bidang Penanggung Jawab</th>
+                        <th style="width: 25%;">Isi Pengaduan</th>
+                        <th style="width: 10%;">Status</th>
+                    </tr>
+                @endif
+            </thead>
+            <tbody>
+                @foreach($records as $index => $row)
+                    @if($jenis_laporan === 'tamu')
+                        <tr>
+                            <td>{{ $index + 1 }}</td>
+                            <td style="font-weight: bold; font-family: monospace;">{{ $row->appointment->nomor_tiket ?? '-' }}</td>
+                            <td>{{ ($row->appointment && $row->appointment->pengaduan_id) ? 'Aduan' : 'Konsultasi' }}</td>
+                            <td style="font-weight: bold;">{{ $row->tamu->nama }}</td>
+                            <td>{{ $row->tamu->instansi_opd ?? '-' }}</td>
+                            <td>{{ $row->bidangTujuan->nama_bidang ?? '-' }}</td>
+                            <td>{{ $row->pegawai->nama ?? 'Semua Pegawai' }}</td>
+                            <td>{{ \Carbon\Carbon::parse($row->waktu_checkin)->format('d-m-Y H:i') }}</td>
+                            <td>{{ strtoupper($row->status) }}</td>
+                        </tr>
+                    @else
+                        <tr>
+                            <td>{{ $index + 1 }}</td>
+                            <td style="font-weight: bold; font-family: monospace;">{{ $row->nomor_tiket }}</td>
+                            <td>{{ $row->pelapor_nama }}</td>
+                            <td>{{ $row->pelapor_kontak }}</td>
+                            <td>{{ $row->kategori->nama_kategori ?? '-' }}</td>
+                            <td>{{ $row->bidang->nama_bidang ?? 'Belum Didisposisi' }}</td>
+                            <td>{{ $row->isi_aduan }}</td>
+                            <td style="text-transform: uppercase; font-weight: bold;">{{ $row->status }}</td>
+                        </tr>
+                    @endif
+                @endforeach
+            </tbody>
+        </table>
+    @endif
+
+    <!-- Tanda Tangan -->
+    <div class="footer">
+        <table>
+            <tr>
+                <td>&nbsp;</td>
+                <td>
+                    Banjarnegara, {{ now()->translatedFormat('d F Y') }}<br>
+                    Petugas BKPSDM Banjarnegara,
+                    <div class="signature">
+                        {{ auth()->user()->name }}
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Auto Print Script -->
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            // Trigger browser print dialog
+            window.print();
+        });
+    </script>
+</body>
+</html>

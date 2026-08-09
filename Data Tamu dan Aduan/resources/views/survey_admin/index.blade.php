@@ -1,0 +1,483 @@
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-bold text-2xl text-gray-900 dark:text-gray-100 leading-tight tracking-tight">
+            {{ __('Pengaturan Pertanyaan Survei & Layanan SKM') }}
+        </h2>
+    </x-slot>
+
+    <div class="py-12" x-data="questionSortManager({{ json_encode($questions) }})">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8">
+            
+            <!-- Toast Notification Floating -->
+            <div x-show="toastMessage" x-transition 
+                 class="fixed bottom-6 right-6 z-50 p-4 rounded-2xl bg-emerald-600 text-white font-bold text-sm shadow-2xl flex items-center gap-3 backdrop-blur-md">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span x-text="toastMessage"></span>
+            </div>
+
+            <!-- SECTION 1: DAFTAR 16 LAYANAN SURVEI SKM -->
+            <div class="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl shadow-2xl sm:rounded-3xl border border-white/40 dark:border-gray-700/50 overflow-hidden">
+                <div class="p-6 sm:p-8 border-b border-gray-100 dark:border-gray-800 flex justify-between items-center flex-wrap gap-4">
+                    <div>
+                        <h3 class="text-xl font-extrabold text-gray-900 dark:text-white heading-font flex items-center gap-2">
+                            <span>Daftar Layanan Survei Kepuasan Masyarakat (SKM)</span>
+                        </h3>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                            Kelola 16 jenis layanan publik kepegawaian yang disurvei. Setiap layanan memiliki rekap responden dan pengaturan pertanyaan masing-masing.
+                        </p>
+                    </div>
+                    <span class="px-3.5 py-1.5 bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-extrabold text-xs rounded-full border border-indigo-100 dark:border-indigo-900">
+                        Total: {{ $services->count() }} Layanan
+                    </span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-gray-500 dark:text-gray-400">
+                        <thead class="bg-gray-50/70 dark:bg-gray-800/60 text-xs uppercase tracking-wider text-gray-700 dark:text-gray-300 font-bold border-b border-gray-100 dark:border-gray-800">
+                            <tr>
+                                <th class="px-4 py-4 w-12 text-center">No</th>
+                                <th class="px-6 py-4">Nama Survei</th>
+                                <th class="px-6 py-4">Jenis Layanan</th>
+                                <th class="px-6 py-4 text-center">Jumlah Responden</th>
+                                <th class="px-6 py-4">Instansi</th>
+                                <th class="px-6 py-4 text-center">Tahun</th>
+                                <th class="px-6 py-4 text-center">Status</th>
+                                <th class="px-6 py-4 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+                            @foreach($services as $index => $srv)
+                            <tr class="hover:bg-gray-50/80 dark:hover:bg-gray-800/40 transition">
+                                <td class="px-4 py-4 text-center font-bold text-gray-400">{{ $index + 1 }}</td>
+                                <td class="px-6 py-4 font-bold text-gray-900 dark:text-white">
+                                    {{ $srv->nama_survei }}
+                                </td>
+                                <td class="px-6 py-4 font-medium text-gray-700 dark:text-gray-300">
+                                    {{ $srv->jenis_layanan }}
+                                </td>
+                                <td class="px-6 py-4 text-center">
+                                    <span class="px-3 py-1 rounded-full text-xs font-black {{ $srv->jumlah_responden > 0 ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300' : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400' }}">
+                                        {{ $srv->jumlah_responden }} Responden
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 text-xs text-gray-500 dark:text-gray-400 max-w-xs truncate" title="{{ $srv->instansi }}">
+                                    {{ $srv->instansi }}
+                                </td>
+                                <td class="px-6 py-4 text-center font-semibold text-gray-700 dark:text-gray-300">
+                                    {{ $srv->tahun }}
+                                </td>
+                                <td class="px-6 py-4 text-center">
+                                    @if($srv->status === 'On Progress')
+                                        <span class="px-3 py-1 bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 rounded-full text-xs font-extrabold uppercase">
+                                            On Progress
+                                        </span>
+                                    @else
+                                        <span class="px-3 py-1 bg-amber-500/10 text-amber-600 border border-amber-500/20 rounded-full text-xs font-extrabold uppercase">
+                                            Belum Ada Responden
+                                        </span>
+                                    @endif
+                                </td>
+                                <td class="px-6 py-4 text-right">
+                                    <div class="flex items-center justify-end gap-2">
+                                        <!-- Filter Pertanyaan Layanan Ini -->
+                                        <a href="{{ route('survey_admin.index', ['survey_service_id' => $srv->id]) }}" 
+                                           class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 dark:hover:bg-indigo-900 text-indigo-600 dark:text-indigo-400 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            Kelola Pertanyaan
+                                        </a>
+
+                                        <!-- Toggle Status Aktif Service -->
+                                        <form action="{{ route('survey_admin.services.toggle', $srv->id) }}" method="POST">
+                                            @csrf @method('PATCH')
+                                            <button type="submit" class="p-1.5 rounded-xl text-xs font-semibold border transition {{ $srv->is_active ? 'text-rose-600 border-rose-200 hover:bg-rose-50' : 'text-emerald-600 border-emerald-200 hover:bg-emerald-50' }}" title="{{ $srv->is_active ? 'Nonaktifkan Layanan' : 'Aktifkan Layanan' }}">
+                                                {{ $srv->is_active ? 'Nonaktif' : 'Aktifkan' }}
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SECTION 2: FORM TAMBAH PERTANYAAN SURVEI -->
+            <div class="relative overflow-hidden bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl shadow-2xl sm:rounded-3xl border border-white/40 dark:border-gray-700/50 p-6 sm:p-8">
+                <div class="mb-6 border-b border-gray-100 dark:border-gray-800 pb-4">
+                    <h3 class="text-xl font-extrabold text-gray-900 dark:text-white heading-font">
+                        Buat Pertanyaan Survei <span class="text-indigo-600 dark:text-indigo-400">& Format Jawaban</span>
+                    </h3>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">
+                        Atur pertanyaan untuk layanan tertentu atau buat pertanyaan global yang berlaku untuk semua jenis layanan.
+                    </p>
+                </div>
+
+                <form method="POST" action="{{ route('survey_admin.questions.store') }}" x-data="{ tipe: 'rating' }" class="space-y-6">
+                    @csrf
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                        <!-- Layanan Target -->
+                        <div class="md:col-span-12">
+                            <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-2">Target Layanan SKM <span class="text-rose-500">*</span></label>
+                            <select name="survey_service_id" class="w-full bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-2xl px-4 py-3 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm">
+                                <option value="">🌐 Semua Layanan (Pertanyaan Global / Umum)</option>
+                                @foreach($services as $srv)
+                                    <option value="{{ $srv->id }}" {{ $serviceId == $srv->id ? 'selected' : '' }}>
+                                        {{ $srv->jenis_layanan }} ({{ $srv->nama_survei }})
+                                    </option>
+                                @endforeach
+                            </select>
+                            <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-1">
+                                Jika memilih "Semua Layanan", pertanyaan ini akan muncul pada formulir survei semua jenis layanan.
+                            </p>
+                        </div>
+
+                        <!-- Teks Pertanyaan -->
+                        <div class="md:col-span-7">
+                            <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-2">Teks Pertanyaan <span class="text-rose-500">*</span></label>
+                            <input type="text" name="pertanyaan" required placeholder="Contoh: Bagaimana kesesuaian persyaratan pelayanan dengan jenis pelayanannya?" class="w-full bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-2xl px-4 py-3 text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm">
+                        </div>
+
+                        <!-- Tipe / Format Jawaban -->
+                        <div class="md:col-span-5">
+                            <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-2">Format Jawaban <span class="text-rose-500">*</span></label>
+                            <select name="tipe" x-model="tipe" required class="w-full bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-2xl px-4 py-3 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm">
+                                <option value="rating">Rating Bintang (1 - 5 ⭐)</option>
+                                <option value="emoticons">Emoji Kepuasan (😞 🙁 😐 🙂 😀)</option>
+                                <option value="choice">Pilihan Ganda (Opsi Custom)</option>
+                                <option value="boolean">Ya / Tidak</option>
+                                <option value="text">Teks Bebas / Esai</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Additional Input for Choice Options -->
+                    <div x-show="tipe === 'choice'" x-transition class="bg-indigo-50/50 dark:bg-indigo-950/30 p-5 rounded-2xl border border-indigo-100 dark:border-indigo-900/50 space-y-2">
+                        <label class="block text-xs font-bold text-indigo-900 dark:text-indigo-300 uppercase tracking-wider">
+                            Opsi Pilihan Ganda (Pisahkan dengan koma) <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" name="opsi_jawaban_raw" placeholder="Contoh: Sangat Sesuai, Sesuai, Kurang Sesuai, Tidak Sesuai" class="w-full bg-white dark:bg-gray-900 border border-indigo-200 dark:border-indigo-800 rounded-xl px-4 py-2.5 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:border-indigo-500 shadow-sm">
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="submit" class="inline-flex items-center px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm rounded-xl shadow-lg shadow-indigo-500/25 transition-all">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+                            </svg>
+                            Tambah Pertanyaan
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- SECTION 3: DAFTAR PERTANYAAN SURVEI (Interactive Drag and Drop) -->
+            <div class="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl shadow-2xl sm:rounded-3xl border border-white/40 dark:border-gray-700/50 overflow-hidden">
+                <div class="p-6 sm:p-8 border-b border-gray-100 dark:border-gray-800 flex justify-between items-center flex-wrap gap-4">
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white heading-font flex items-center gap-2">
+                            <span>Daftar Pertanyaan Survei</span>
+                            <span class="text-xs bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 px-3 py-1 rounded-full font-bold border border-indigo-100 dark:border-indigo-900">
+                                ⇄ Drag & Drop Aktif
+                            </span>
+                        </h3>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                            Tarik (drag) ikon <span class="font-bold text-indigo-600 dark:text-indigo-400">⋮⋮ Grip</span> untuk mengubah urutan posisi pertanyaan.
+                        </p>
+                    </div>
+
+                    <!-- Filter Dropdown Layanan -->
+                    <div class="flex items-center gap-3">
+                        <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Filter Layanan:</label>
+                        <select onchange="window.location.href=this.value" class="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3.5 py-2 text-xs font-bold text-gray-800 dark:text-gray-200 focus:outline-none focus:border-indigo-500">
+                            <option value="{{ route('survey_admin.index') }}" {{ !$serviceId ? 'selected' : '' }}>Tampilkan Semua Pertanyaan</option>
+                            <option value="{{ route('survey_admin.index', ['survey_service_id' => 'global']) }}" {{ $serviceId === 'global' ? 'selected' : '' }}>Pertanyaan Global (Semua Layanan)</option>
+                            @foreach($services as $srv)
+                                <option value="{{ route('survey_admin.index', ['survey_service_id' => $srv->id]) }}" {{ $serviceId == $srv->id ? 'selected' : '' }}>
+                                    {{ $srv->jenis_layanan }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-gray-500 dark:text-gray-400">
+                        <thead class="bg-gray-50/70 dark:bg-gray-800/60 text-xs uppercase tracking-wider text-gray-700 dark:text-gray-300 font-bold border-b border-gray-100 dark:border-gray-800">
+                            <tr>
+                                <th class="px-4 py-4 w-12 text-center">Urutan</th>
+                                <th class="px-6 py-4">Target Layanan</th>
+                                <th class="px-6 py-4">Pertanyaan</th>
+                                <th class="px-6 py-4 text-center">Format Jawaban</th>
+                                <th class="px-6 py-4 text-center">Status</th>
+                                <th class="px-6 py-4 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+                            <template x-for="(q, index) in questions" :key="q.id">
+                                <tr 
+                                    draggable="true"
+                                    @dragstart="onDragStart($event, index)"
+                                    @dragover.prevent="onDragOver($event, index)"
+                                    @drop="onDrop($event, index)"
+                                    @dragend="onDragEnd"
+                                    :class="{
+                                        'bg-indigo-500/10 border-2 border-indigo-500 scale-[1.01]': draggedIndex === index,
+                                        'hover:bg-gray-50/80 dark:hover:bg-gray-800/40': draggedIndex !== index
+                                    }"
+                                    class="transition-all duration-150 cursor-move group">
+                                    
+                                    <!-- Grip Icon & Drag Handle -->
+                                    <td class="px-4 py-4 text-center font-bold text-gray-400">
+                                        <div class="flex items-center justify-center gap-2">
+                                            <span class="text-gray-300 dark:text-gray-600 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 text-lg cursor-grab active:cursor-grabbing font-black" title="Tarik untuk memindahkan">
+                                                ⋮⋮
+                                            </span>
+                                            <span class="text-xs text-gray-500 dark:text-gray-400 font-extrabold" x-text="index + 1"></span>
+                                        </div>
+                                    </td>
+
+                                    <!-- Target Layanan -->
+                                    <td class="px-6 py-4">
+                                        <template x-if="q.service">
+                                            <span class="px-2.5 py-1 bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 rounded-lg text-xs font-bold border border-indigo-200 dark:border-indigo-800 block truncate max-w-[200px]" :title="q.service.jenis_layanan" x-text="q.service.jenis_layanan"></span>
+                                        </template>
+                                        <template x-if="!q.service">
+                                            <span class="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-lg text-xs font-bold border border-slate-200 dark:border-slate-700 inline-block">
+                                                🌐 Semua Layanan (Global)
+                                            </span>
+                                        </template>
+                                    </td>
+
+                                    <!-- Teks Pertanyaan -->
+                                    <td class="px-6 py-4 font-semibold text-gray-900 dark:text-white">
+                                        <span x-text="q.pertanyaan"></span>
+                                        <template x-if="q.tipe === 'choice' && Array.isArray(q.opsi_jawaban)">
+                                            <div class="mt-2 flex flex-wrap gap-1.5">
+                                                <template x-for="op in q.opsi_jawaban" :key="op">
+                                                    <span class="inline-block px-2.5 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded-md text-[11px] font-medium border border-gray-200 dark:border-gray-700" x-text="op"></span>
+                                                </template>
+                                            </div>
+                                        </template>
+                                    </td>
+
+                                    <!-- Format Jawaban Badge -->
+                                    <td class="px-6 py-4 text-center">
+                                        <template x-if="q.tipe === 'rating'">
+                                            <span class="inline-flex items-center px-3 py-1 bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 rounded-full text-xs font-bold border border-amber-200 dark:border-amber-800">
+                                                ⭐ Rating Bintang (1-5)
+                                            </span>
+                                        </template>
+                                        <template x-if="q.tipe === 'emoticons'">
+                                            <span class="inline-flex items-center px-3 py-1 bg-sky-50 dark:bg-sky-900/30 text-sky-700 dark:text-sky-400 rounded-full text-xs font-bold border border-sky-200 dark:border-sky-800">
+                                                😀 Emoji Kepuasan
+                                            </span>
+                                        </template>
+                                        <template x-if="q.tipe === 'choice'">
+                                            <span class="inline-flex items-center px-3 py-1 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-400 rounded-full text-xs font-bold border border-indigo-200 dark:border-indigo-800">
+                                                📝 Pilihan Ganda
+                                            </span>
+                                        </template>
+                                        <template x-if="q.tipe === 'boolean'">
+                                            <span class="inline-flex items-center px-3 py-1 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 rounded-full text-xs font-bold border border-emerald-200 dark:border-emerald-800">
+                                                ✔️ Ya / Tidak
+                                            </span>
+                                        </template>
+                                        <template x-if="q.tipe === 'text'">
+                                            <span class="inline-flex items-center px-3 py-1 bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 rounded-full text-xs font-bold border border-purple-200 dark:border-purple-800">
+                                                💬 Teks Esai
+                                            </span>
+                                        </template>
+                                    </td>
+
+                                    <!-- Status -->
+                                    <td class="px-6 py-4 text-center">
+                                        <span :class="q.is_active ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20' : 'bg-rose-500/10 text-rose-600 border-rose-500/20'" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border" x-text="q.is_active ? 'Aktif' : 'Nonaktif'"></span>
+                                    </td>
+
+                                    <!-- Aksi -->
+                                    <td class="px-6 py-4 text-right">
+                                        <div class="flex justify-end items-center gap-2">
+                                            <!-- Edit -->
+                                            <button 
+                                                @click="editingQuestion = {
+                                                    id: q.id,
+                                                    pertanyaan: q.pertanyaan,
+                                                    tipe: q.tipe,
+                                                    survey_service_id: q.survey_service_id || '',
+                                                    opsi_jawaban_raw: Array.isArray(q.opsi_jawaban) ? q.opsi_jawaban.join(', ') : ''
+                                                }"
+                                                class="p-2 text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-200 hover:bg-indigo-50 dark:hover:bg-indigo-950 rounded-xl transition" title="Edit Pertanyaan">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                                </svg>
+                                            </button>
+
+                                            <!-- Toggle Status -->
+                                            <form :action="'/admin/survey/questions/' + q.id + '/toggle'" method="POST">
+                                                @csrf @method('PATCH')
+                                                <button class="p-2 rounded-xl transition" :class="q.is_active ? 'text-amber-600 hover:bg-amber-50' : 'text-emerald-600 hover:bg-emerald-50'" :title="q.is_active ? 'Nonaktifkan' : 'Aktifkan'">
+                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                                    </svg>
+                                                </button>
+                                            </form>
+
+                                            <!-- Hapus -->
+                                            <form :action="'/admin/survey/questions/' + q.id" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus pertanyaan ini?')">
+                                                @csrf @method('DELETE')
+                                                <button class="p-2 text-rose-600 hover:text-rose-900 hover:bg-rose-50 rounded-xl transition" title="Hapus Pertanyaan">
+                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                                    </svg>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </template>
+
+                            <template x-if="questions.length === 0">
+                                <tr>
+                                    <td colspan="6" class="px-6 py-12 text-center text-gray-400">
+                                        Belum ada pertanyaan survei yang dibuat untuk filter ini.
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- MODAL EDIT PERTANYAAN -->
+            <template x-if="editingQuestion">
+                <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-950/50 backdrop-blur-sm">
+                    <div class="bg-white dark:bg-gray-900 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-gray-200 dark:border-gray-800 space-y-6" @click.away="editingQuestion = null">
+                        <div class="flex justify-between items-center border-b border-gray-100 dark:border-gray-800 pb-4">
+                            <h4 class="text-lg font-bold text-gray-900 dark:text-white heading-font">Edit Pertanyaan Survei</h4>
+                            <button @click="editingQuestion = null" class="text-gray-400 hover:text-gray-600">&times;</button>
+                        </div>
+
+                        <form :action="'/admin/survey/questions/' + editingQuestion.id" method="POST" class="space-y-4">
+                            @csrf
+                            @method('PUT')
+
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-2">Target Layanan SKM</label>
+                                <select name="survey_service_id" x-model="editingQuestion.survey_service_id" class="w-full bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-xl px-4 py-2.5 text-sm text-gray-900 dark:text-gray-100">
+                                    <option value="">🌐 Semua Layanan (Global)</option>
+                                    @foreach($services as $srv)
+                                        <option value="{{ $srv->id }}">{{ $srv->jenis_layanan }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-2">Teks Pertanyaan</label>
+                                <input type="text" name="pertanyaan" x-model="editingQuestion.pertanyaan" required class="w-full bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-xl px-4 py-2.5 text-sm text-gray-900 dark:text-gray-100">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-2">Format Jawaban</label>
+                                <select name="tipe" x-model="editingQuestion.tipe" required class="w-full bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-xl px-4 py-2.5 text-sm text-gray-900 dark:text-gray-100">
+                                    <option value="rating">Rating Bintang (1 - 5 ⭐)</option>
+                                    <option value="emoticons">Emoji Kepuasan (😞 🙁 😐 🙂 😀)</option>
+                                    <option value="choice">Pilihan Ganda (Opsi Custom)</option>
+                                    <option value="boolean">Ya / Tidak</option>
+                                    <option value="text">Teks Bebas / Esai</option>
+                                </select>
+                            </div>
+
+                            <div x-show="editingQuestion.tipe === 'choice'" class="space-y-2">
+                                <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Opsi Pilihan (Pisahkan Koma)</label>
+                                <input type="text" name="opsi_jawaban_raw" x-model="editingQuestion.opsi_jawaban_raw" placeholder="Sangat Baik, Baik, Kurang Baik" class="w-full bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-xl px-4 py-2.5 text-sm text-gray-900 dark:text-gray-100">
+                            </div>
+
+                            <div class="flex justify-end gap-3 pt-4 border-t border-gray-100 dark:border-gray-800">
+                                <button type="button" @click="editingQuestion = null" class="px-5 py-2.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-xl text-xs font-bold">Batal</button>
+                                <button type="submit" class="px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-500 shadow-md">Simpan Perubahan</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </template>
+
+        </div>
+    </div>
+
+    @push('scripts')
+    <script>
+        function questionSortManager(initialQuestions) {
+            return {
+                questions: initialQuestions || [],
+                editingQuestion: null,
+                draggedIndex: null,
+                toastMessage: null,
+
+                onDragStart(event, index) {
+                    this.draggedIndex = index;
+                    event.dataTransfer.effectAllowed = 'move';
+                    event.dataTransfer.setData('text/plain', index);
+                },
+
+                onDragOver(event, index) {
+                    event.preventDefault();
+                },
+
+                onDrop(event, targetIndex) {
+                    event.preventDefault();
+                    if (this.draggedIndex === null || this.draggedIndex === targetIndex) return;
+
+                    // Swap / Move item in array
+                    const itemToMove = this.questions.splice(this.draggedIndex, 1)[0];
+                    this.questions.splice(targetIndex, 0, itemToMove);
+
+                    // Re-assign order numbers
+                    const ordersPayload = this.questions.map((q, idx) => ({
+                        id: q.id,
+                        urutan: idx + 1
+                    }));
+
+                    this.draggedIndex = null;
+                    this.saveOrder(ordersPayload);
+                },
+
+                onDragEnd() {
+                    this.draggedIndex = null;
+                },
+
+                async saveOrder(ordersPayload) {
+                    try {
+                        const response = await fetch("{{ route('survey_admin.questions.reorder') }}", {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                            },
+                            body: JSON.stringify({ orders: ordersPayload })
+                        });
+
+                        const data = await response.json();
+                        if (data.success) {
+                            this.showToast('Urutan pertanyaan berhasil disimpan!');
+                        }
+                    } catch (error) {
+                        console.error('Gagal menyimpan urutan:', error);
+                    }
+                },
+
+                showToast(msg) {
+                    this.toastMessage = msg;
+                    setTimeout(() => {
+                        this.toastMessage = null;
+                    }, 3000);
+                }
+            };
+        }
+    </script>
+    @endpush
+</x-app-layout>
