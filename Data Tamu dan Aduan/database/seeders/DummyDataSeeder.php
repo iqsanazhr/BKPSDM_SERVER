@@ -48,6 +48,8 @@ class DummyDataSeeder extends Seeder
         // 2. Generate Pengaduan & Janji Temu
         $this->command->info('Membuat data Pengaduan & Kunjungan...');
         
+        $masalahOnline = \App\Models\LayananOnlineKategori::all();
+
         for ($i = 0; $i < 30; $i++) {
             $isAsn = $faker->boolean(70);
             $pelapor = $isAsn ? $asns->random() : null;
@@ -70,8 +72,10 @@ class DummyDataSeeder extends Seeder
             }
 
             $isDisposisi = $status === 'pending';
-            $bidang = $isDisposisi ? null : $bidangs->random();
-            $pegawai = $isDisposisi ? null : Pegawai::where('bidang_id', $bidang->id)->get()->random();
+            $selectedMasalah = $masalahOnline->isNotEmpty() ? $masalahOnline->random() : null;
+            $bidang = $isDisposisi ? null : ($selectedMasalah ? $selectedMasalah->bidang : $bidangs->random());
+            $pegawaiUser = $isDisposisi ? null : ($selectedMasalah ? $selectedMasalah->defaultStaff : null);
+            $pegawai = $pegawaiUser ? Pegawai::where('user_id', $pegawaiUser->id)->first() : ($bidang ? Pegawai::where('bidang_id', $bidang->id)->get()->random() : null);
 
             $pengaduan = Pengaduan::create([
                 'nomor_tiket' => $nomorTiket,
@@ -97,6 +101,7 @@ class DummyDataSeeder extends Seeder
             $appointment = Appointment::create([
                 'tamu_id' => $tamu->id,
                 'pengaduan_id' => $pengaduan->id,
+                'masalah_id' => $selectedMasalah ? $selectedMasalah->id : null,
                 'bidang_tujuan_id' => $bidang ? $bidang->id : null,
                 'pegawai_id' => $pegawai ? $pegawai->id : null,
                 'keperluan' => 'Tindak Lanjut Aduan: ' . $nomorTiket,
@@ -155,8 +160,10 @@ class DummyDataSeeder extends Seeder
             $daysOffset = $faker->numberBetween(-30, 7);
             $waktuPertemuan = Carbon::now()->addDays($daysOffset)->setHour($faker->numberBetween(9, 14))->setMinute($faker->randomElement([0, 30]))->setSecond(0);
             
-            $bidang = $bidangs->random();
-            $pegawai = Pegawai::where('bidang_id', $bidang->id)->get()->random();
+            $selectedMasalah = $masalahOnline->isNotEmpty() ? $masalahOnline->random() : null;
+            $bidang = $selectedMasalah ? $selectedMasalah->bidang : $bidangs->random();
+            $pegawaiUser = $selectedMasalah ? $selectedMasalah->defaultStaff : null;
+            $pegawai = $pegawaiUser ? Pegawai::where('user_id', $pegawaiUser->id)->first() : ($bidang ? Pegawai::where('bidang_id', $bidang->id)->get()->random() : null);
 
             $tamu = Tamu::firstOrCreate(
                 ['no_hp' => $kontak],
@@ -170,9 +177,10 @@ class DummyDataSeeder extends Seeder
             $appointment = Appointment::create([
                 'tamu_id' => $tamu->id,
                 'pengaduan_id' => null,
-                'bidang_tujuan_id' => $bidang->id,
-                'pegawai_id' => $pegawai->id,
-                'keperluan' => 'Konsultasi: ' . $faker->sentence(4),
+                'masalah_id' => $selectedMasalah ? $selectedMasalah->id : null,
+                'bidang_tujuan_id' => $bidang ? $bidang->id : null,
+                'pegawai_id' => $pegawai ? $pegawai->id : null,
+                'keperluan' => 'Konsultasi: ' . ($selectedMasalah ? $selectedMasalah->nama_kategori : $faker->sentence(4)),
                 'waktu_diajukan' => $waktuPertemuan,
                 'status' => 'disetujui',
                 'created_at' => $waktuPertemuan->copy()->subDays(rand(1, 3)),

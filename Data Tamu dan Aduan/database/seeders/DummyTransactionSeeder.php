@@ -52,6 +52,8 @@ class DummyTransactionSeeder extends Seeder
         // Pivot Date
         $pivotDate = Carbon::create(2026, 7, 17, 0, 0, 0);
 
+        $masalahOnline = \App\Models\LayananOnlineKategori::all();
+
         for ($i = 0; $i < 40; $i++) {
             $isAsn = $faker->boolean(70);
             $pelapor = $isAsn ? $asns->random() : null;
@@ -60,12 +62,9 @@ class DummyTransactionSeeder extends Seeder
             $instansi = $pelapor ? $pelapor->instansi_opd : 'Masyarakat Umum';
             $kontak = $pelapor ? $pelapor->no_hp : '08' . $faker->numberBetween(10000000, 99999999);
             
-            // Random date between -30 days and +5 days from today
-            // However, we need to respect the pivot date rules.
             $daysOffset = $faker->numberBetween(-30, 5);
             $waktuPertemuan = Carbon::now()->addDays($daysOffset)->setHour($faker->numberBetween(9, 14))->setMinute($faker->randomElement([0, 30]))->setSecond(0);
             
-            // Hindari Sabtu/Minggu
             if ($waktuPertemuan->isWeekend()) {
                 $waktuPertemuan->addDays(2);
             }
@@ -74,24 +73,23 @@ class DummyTransactionSeeder extends Seeder
             $randomStr = strtoupper(Str::random(4));
             $nomorTiket = "ADUAN-{$dateStr}-{$randomStr}";
 
-            // Decide status based on pivot date
             if ($waktuPertemuan->lt($pivotDate)) {
-                // Before pivot date: ALWAYS selesai
                 $status = 'selesai';
             } else {
-                // On or after pivot date (today and future): Mix of statuses
                 if ($waktuPertemuan->isSameDay(Carbon::today())) {
                     $status = $faker->randomElement(['disetujui', 'diproses', 'selesai']);
                 } else if ($waktuPertemuan->isFuture()) {
                     $status = $faker->randomElement(['pending', 'disetujui']);
                 } else {
-                    $status = 'selesai'; // past but after pivot? (if any)
+                    $status = 'selesai';
                 }
             }
             
             $isDisposisi = $status === 'pending';
-            $bidang = $isDisposisi ? null : $bidangs->random();
-            $pegawai = $isDisposisi ? null : Pegawai::where('bidang_id', $bidang->id)->get()->random();
+            $selectedMasalah = $masalahOnline->isNotEmpty() ? $masalahOnline->random() : null;
+            $bidang = $isDisposisi ? null : ($selectedMasalah ? $selectedMasalah->bidang : $bidangs->random());
+            $pegawaiUser = $isDisposisi ? null : ($selectedMasalah ? $selectedMasalah->defaultStaff : null);
+            $pegawai = $pegawaiUser ? Pegawai::where('user_id', $pegawaiUser->id)->first() : ($bidang ? Pegawai::where('bidang_id', $bidang->id)->get()->random() : null);
 
             // 1. CREATE PENGADUAN
             $pengaduan = Pengaduan::create([
@@ -125,11 +123,12 @@ class DummyTransactionSeeder extends Seeder
                     'tamu_id' => $tamu->id,
                     'nomor_tiket' => $nomorTiketKns,
                     'pengaduan_id' => $pengaduan->id,
-                    'bidang_tujuan_id' => $bidang->id,
+                    'masalah_id' => $selectedMasalah ? $selectedMasalah->id : null,
+                    'bidang_tujuan_id' => $bidang ? $bidang->id : null,
                     'pegawai_id' => $pegawai ? $pegawai->id : null,
                     'keperluan' => "Tindak lanjut pengaduan tiket: " . $nomorTiket,
                     'waktu_diajukan' => $waktuPertemuan,
-                    'status' => $status, // Same status as pengaduan
+                    'status' => $status,
                 ]);
 
                 // 4. CREATE KUNJUNGAN (if diproses or selesai)
@@ -164,12 +163,10 @@ class DummyTransactionSeeder extends Seeder
             $daysOffset = $faker->numberBetween(-20, 5);
             $waktuPertemuan = Carbon::now()->addDays($daysOffset)->setHour($faker->numberBetween(9, 14))->setMinute($faker->randomElement([0, 30]))->setSecond(0);
             
-            // Hindari Sabtu/Minggu
             if ($waktuPertemuan->isWeekend()) {
                 $waktuPertemuan->addDays(2);
             }
 
-            // Decide status based on pivot date
             if ($waktuPertemuan->lt($pivotDate)) {
                 $status = 'selesai';
             } else {
@@ -192,17 +189,20 @@ class DummyTransactionSeeder extends Seeder
                 ]
             );
 
-            $bidang = $bidangs->random();
-            $pegawai = Pegawai::where('bidang_id', $bidang->id)->get()->random();
+            $selectedMasalah = $masalahOnline->isNotEmpty() ? $masalahOnline->random() : null;
+            $bidang = $selectedMasalah ? $selectedMasalah->bidang : $bidangs->random();
+            $pegawaiUser = $selectedMasalah ? $selectedMasalah->defaultStaff : null;
+            $pegawai = $pegawaiUser ? Pegawai::where('user_id', $pegawaiUser->id)->first() : ($bidang ? Pegawai::where('bidang_id', $bidang->id)->get()->random() : null);
 
             $nomorTiketKns = 'KNS-' . $waktuPertemuan->format('Ymd') . '-' . strtoupper(Str::random(4));
             $appointment = Appointment::create([
                 'tamu_id' => $tamu->id,
                 'nomor_tiket' => $nomorTiketKns,
                 'pengaduan_id' => null,
-                'bidang_tujuan_id' => $bidang->id,
+                'masalah_id' => $selectedMasalah ? $selectedMasalah->id : null,
+                'bidang_tujuan_id' => $bidang ? $bidang->id : null,
                 'pegawai_id' => $pegawai ? $pegawai->id : null,
-                'keperluan' => "Konsultasi kepegawaian mengenai " . $faker->word,
+                'keperluan' => "Konsultasi kepegawaian mengenai " . ($selectedMasalah ? $selectedMasalah->nama_kategori : $faker->word),
                 'waktu_diajukan' => $waktuPertemuan,
                 'status' => $status,
             ]);

@@ -19,12 +19,12 @@ class LayananOnlineKategoriSeeder extends Seeder
         $bidangMutasi = Bidang::where('nama_bidang', 'like', '%Mutasi%')->first();
         $bidangPengembangan = Bidang::where('nama_bidang', 'like', '%Pengembangan%')->first();
 
-        // Ambil Akun Staff & Kabid dari MasterDataSeeder
-        $staffInformasi = User::where('username', 'pengadaan2')->first() ?? User::where('username', 'pengadaan1')->first();
-        $staffSekretariat = User::where('username', 'sekre2')->first() ?? User::where('username', 'sekre1')->first();
-        $staffMutasi = User::where('username', 'mutasi2')->first() ?? User::where('username', 'mutasi1')->first();
-        $staffPengembangan = User::where('username', 'pengembangan2')->first() ?? User::where('username', 'pengembangan1')->first();
-        $kabidMutasi = User::where('username', 'mutasi1')->first();
+        // Ambil Akun Staff & Kabid Riil dari MasterDataSeeder
+        $staffInformasi = User::where('name', 'like', '%Haris Widodo%')->first() ?? User::where('name', 'like', '%Edy Wibowo%')->first();
+        $staffSekretariat = User::where('name', 'like', '%Matsnay Asyaroh%')->first() ?? User::where('name', 'like', '%Itsna Ihyana%')->first();
+        $staffMutasi = User::where('name', 'like', '%MEGY RIZAL%')->first() ?? User::where('name', 'like', '%Praptono%')->first();
+        $staffPengembangan = User::where('name', 'like', '%Teguh Eko%')->first() ?? User::where('name', 'like', '%Noviar%')->first();
+        $kabidMutasi = User::where('name', 'like', '%HERMAWAN WIJAYA%')->first();
 
         // 1. Seed Master Kategori Masalah
         $kategoriList = [
