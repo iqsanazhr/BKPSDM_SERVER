@@ -155,7 +155,7 @@
                         <th style="width: 7%;">Tipe</th>
                         <th style="width: 14%;">Nama Tamu</th>
                         <th style="width: 11%;">Instansi/OPD</th>
-                        <th style="width: 14%;">Topik Masalah</th>
+                        <th style="width: 14%;">Tipe Masalah</th>
                         <th style="width: 12%;">Bidang Tujuan</th>
                         <th style="width: 12%;">Petugas Tujuan</th>
                         <th style="width: 8%;">Waktu Check-In</th>
