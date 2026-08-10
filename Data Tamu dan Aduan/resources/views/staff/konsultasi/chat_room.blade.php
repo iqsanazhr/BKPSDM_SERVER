@@ -39,27 +39,38 @@
                     </div>
                 </div>
 
-                <!-- Action Buttons for Staff -->
-                <div class="flex items-center gap-2">
+                <!-- Action Buttons for Staff (Clean & Streamlined Dropdown Menu) -->
+                <div class="flex items-center gap-2" x-data="{ menuOpen: false }">
                     @if($konsultasi->staff_id === Auth::id())
                         @if($konsultasi->status !== 'closed')
-                            <button type="button" onclick="document.getElementById('transferModal').classList.remove('hidden')" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs rounded-xl transition shadow-md flex items-center gap-1.5">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
-                                <span>Alihkan Penanganan</span>
-                            </button>
-
-                            <button type="button" onclick="document.getElementById('scheduleModal').classList.remove('hidden')" class="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs rounded-xl transition shadow-md flex items-center gap-1.5">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                <span>Atur Metode Pertemuan</span>
-                            </button>
-
+                            <!-- Primary Action Button: Selesaikan -->
                             <form action="{{ route('staff.konsultasi.close', $konsultasi->id) }}" method="POST" onsubmit="return confirm('Akhiri dan selesaikan konsultasi ini?')">
                                 @csrf
-                                <button type="submit" class="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs rounded-xl transition shadow-md flex items-center gap-1.5">
+                                <button type="submit" class="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs rounded-xl transition shadow-sm flex items-center gap-1.5 cursor-pointer">
                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                                    <span>Selesaikan Konsultasi</span>
+                                    <span>Selesaikan</span>
                                 </button>
                             </form>
+
+                            <!-- Dropdown Menu Options for Secondary Actions -->
+                            <div class="relative">
+                                <button type="button" @click="menuOpen = !menuOpen" @click.away="menuOpen = false" class="px-3 py-2 bg-white/15 hover:bg-white/25 text-white font-extrabold text-xs rounded-xl transition flex items-center gap-1.5 border border-white/20 shadow-sm cursor-pointer">
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v.01M12 12v.01M12 18v.01"/></svg>
+                                    <span class="hidden sm:inline">Aksi Lainnya</span>
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                                </button>
+
+                                <div x-show="menuOpen" x-transition class="absolute right-0 mt-2 w-52 bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-slate-100 dark:border-gray-700 py-1.5 z-50 text-slate-800 dark:text-gray-200">
+                                    <button type="button" @click="menuOpen = false; document.getElementById('scheduleModal').classList.remove('hidden')" class="w-full px-4 py-2.5 text-left text-xs font-bold hover:bg-slate-50 dark:hover:bg-gray-700 flex items-center gap-2.5 text-amber-600 dark:text-amber-400">
+                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                        <span>Atur Metode Pertemuan</span>
+                                    </button>
+                                    <button type="button" @click="menuOpen = false; document.getElementById('transferModal').classList.remove('hidden')" class="w-full px-4 py-2.5 text-left text-xs font-bold hover:bg-slate-50 dark:hover:bg-gray-700 flex items-center gap-2.5 text-indigo-600 dark:text-indigo-400 border-t border-slate-100 dark:border-gray-700">
+                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                                        <span>Alihkan Penanganan</span>
+                                    </button>
+                                </div>
+                            </div>
                         @endif
                     @else
                         <span class="px-3 py-1.5 bg-white/20 text-white font-bold text-xs rounded-xl border border-white/20 flex items-center gap-1.5">
