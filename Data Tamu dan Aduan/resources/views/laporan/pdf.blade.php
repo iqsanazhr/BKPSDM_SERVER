@@ -109,8 +109,9 @@
         </button>
     </div>
 
-    <!-- Kop Surat -->
-    <div class="header">
+    <!-- Kop Surat (Dinas Resmi dengan Logo Banjarnegara di Kiri Atas) -->
+    <div class="header" style="position: relative; padding-left: 80px; min-height: 75px;">
+        <img src="{{ asset('logobanjarnegara.png') }}" alt="Logo Banjarnegara" style="position: absolute; left: 10px; top: 0; width: 65px; height: auto;">
         <h1>Pemerintah Kabupaten Banjarnegara</h1>
         <h2>Badan Kepegawaian dan Pengembangan Sumber Daya Manusia</h2>
         <p>Jl. Dipayuda No. 22 Banjarnegara, Telp: (0286) 594972, Kode Pos 53411</p>
