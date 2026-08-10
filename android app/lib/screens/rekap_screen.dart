@@ -663,6 +663,7 @@ class _RekapScreenState extends State<RekapScreen> {
     final bool isAduan = item['tipe'] == 'Aduan';
     final String tiket = item['nomor_tiket'] ?? '-';
     final String nama = item['nama_tamu'] ?? '-';
+    final String topik = item['topik_masalah'] ?? '-';
     final String bidang = item['bidang_tujuan'] ?? '-';
     final String pegawai = item['pegawai_tujuan'] ?? '-';
     final String keperluan = item['keperluan'] ?? '-';
@@ -751,6 +752,23 @@ class _RekapScreenState extends State<RekapScreen> {
                 style: GoogleFonts.plusJakartaSans(fontSize: 11, fontWeight: FontWeight.w600, color: AppTheme.textMuted),
               ),
             const SizedBox(height: 8),
+
+            // Topik Masalah (jika ada)
+            if (topik != '-') ...[
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF3E8FF),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: const Color(0xFFE9D5FF), width: 0.8),
+                ),
+                child: Text(
+                  topik,
+                  style: GoogleFonts.plusJakartaSans(fontSize: 10, fontWeight: FontWeight.w800, color: const Color(0xFF7E22CE)),
+                ),
+              ),
+              const SizedBox(height: 6),
+            ],
 
             // Bidang & Pegawai
             Row(

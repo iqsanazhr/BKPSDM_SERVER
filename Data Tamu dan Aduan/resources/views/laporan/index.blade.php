@@ -89,7 +89,7 @@
                                     <th class="px-6 py-3.5 whitespace-nowrap">Tipe & Tiket</th>
                                     <th class="px-6 py-3.5 whitespace-nowrap">Nama Tamu</th>
                                     <th class="px-6 py-3.5 whitespace-nowrap">Instansi</th>
-                                    <th class="px-6 py-3.5 whitespace-nowrap">Bidang & Pegawai Tujuan</th>
+                                    <th class="px-6 py-3.5 whitespace-nowrap">Topik Masalah & Petugas</th>
                                     <th class="px-6 py-3.5 whitespace-nowrap">Keperluan</th>
                                     <th class="px-6 py-3.5 whitespace-nowrap">Waktu Masuk</th>
                                     <th class="px-6 py-3.5 whitespace-nowrap">Waktu Keluar</th>
@@ -116,8 +116,13 @@
                                             {{ $row->tamu->instansi_opd ?? '-' }}
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap whitespace-nowrap">
-                                            <div class="font-semibold text-indigo-600 dark:text-indigo-400">{{ $row->bidangTujuan->nama_bidang ?? '-' }}</div>
-                                            <div class="text-[11px] text-gray-400 dark:text-gray-500 mt-0.5">{{ $row->pegawai->nama ?? 'Semua Pegawai' }}</div>
+                                            @if($row->appointment && $row->appointment->kategoriMasalah)
+                                                <span class="inline-flex items-center rounded-md bg-purple-50 dark:bg-purple-950/40 px-2 py-0.5 text-[10px] font-semibold text-purple-700 dark:text-purple-300 ring-1 ring-inset ring-purple-600/20 mb-1">
+                                                    {{ $row->appointment->kategoriMasalah->nama_kategori }}
+                                                </span>
+                                            @endif
+                                            <div class="font-semibold text-indigo-600 dark:text-indigo-400 text-xs">{{ $row->bidangTujuan->nama_bidang ?? '-' }}</div>
+                                            <div class="text-[11px] text-gray-500 dark:text-gray-400 font-medium mt-0.5">{{ $row->pegawai->nama ?? 'Semua Petugas' }}</div>
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-gray-500 dark:text-gray-400 max-w-xs truncate font-medium">
                                             {{ $row->keperluan }}

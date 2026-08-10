@@ -150,15 +150,16 @@
             <thead>
                 @if($jenis_laporan === 'tamu')
                     <tr>
-                        <th style="width: 5%;">No</th>
+                        <th style="width: 4%;">No</th>
                         <th style="width: 12%;">No. Tiket</th>
-                        <th style="width: 8%;">Tipe</th>
-                        <th style="width: 15%;">Nama Tamu</th>
-                        <th style="width: 12%;">Instansi/OPD</th>
+                        <th style="width: 7%;">Tipe</th>
+                        <th style="width: 14%;">Nama Tamu</th>
+                        <th style="width: 11%;">Instansi/OPD</th>
+                        <th style="width: 14%;">Topik Masalah</th>
                         <th style="width: 12%;">Bidang Tujuan</th>
-                        <th style="width: 13%;">Pegawai Tujuan</th>
-                        <th style="width: 13%;">Waktu Check-In</th>
-                        <th style="width: 10%;">Status</th>
+                        <th style="width: 12%;">Petugas Tujuan</th>
+                        <th style="width: 8%;">Waktu Check-In</th>
+                        <th style="width: 6%;">Status</th>
                     </tr>
                 @elseif($jenis_laporan === 'pengaduan')
                     <tr>
@@ -194,8 +195,9 @@
                             <td>{{ ($row->appointment && $row->appointment->pengaduan_id) ? 'Aduan' : 'Konsultasi' }}</td>
                             <td style="font-weight: bold;">{{ $row->tamu->nama }}</td>
                             <td>{{ $row->tamu->instansi_opd ?? '-' }}</td>
+                            <td style="font-weight: bold; color: #4f46e5;">{{ $row->appointment->kategoriMasalah->nama_kategori ?? '-' }}</td>
                             <td>{{ $row->bidangTujuan->nama_bidang ?? '-' }}</td>
-                            <td>{{ $row->pegawai->nama ?? 'Semua Pegawai' }}</td>
+                            <td>{{ $row->pegawai->nama ?? 'Semua Petugas' }}</td>
                             <td>{{ \Carbon\Carbon::parse($row->waktu_checkin)->format('d-m-Y H:i') }}</td>
                             <td>{{ strtoupper($row->status) }}</td>
                         </tr>
