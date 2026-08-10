@@ -87,7 +87,21 @@ class MasterAsnSeeder extends Seeder
         ];
 
         foreach ($asns as $asn) {
-            MasterAsn::firstOrCreate(['nip' => $asn['nip']], $asn);
+            \App\Models\MasterAsn::firstOrCreate(['nip' => $asn['nip']], $asn);
+
+            \App\Models\AsnUser::firstOrCreate(
+                ['nip' => $asn['nip']],
+                [
+                    'nip' => $asn['nip'],
+                    'nama' => $asn['nama'],
+                    'email' => strtolower(str_replace([' ', ',', '.'], '', $asn['nama'])) . '@gmail.com',
+                    'no_hp' => $asn['no_hp'],
+                    'instansi_opd' => $asn['instansi_opd'],
+                    'jabatan' => 'Fungsional / Staf',
+                    'password' => $asn['password'],
+                    'is_active' => true,
+                ]
+            );
         }
     }
 }
