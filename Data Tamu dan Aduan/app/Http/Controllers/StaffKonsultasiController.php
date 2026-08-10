@@ -23,16 +23,20 @@ class StaffKonsultasiController extends Controller
             $q->latest();
         }]);
 
-        // Filter ketat berdasarkan bidang / role staff
-        if ($user->hasRole('Super Admin')) {
-            // Super Admin dapat melihat semua permohonan
-        } elseif ($user->bidang_id) {
-            // Staff bidang HANYA dapat melihat permohonan yang ditujukan ke Bidangnya atau ditugaskan padanya
+        // Filter Hirarki Hak Akses Ketat:
+        // 1. Super Admin & Kepala BKPSDM: Dapat melihat seluruh permohonan konsultasi dari semua bidang
+        // 2. Admin Bidang: Dapat melihat seluruh permohonan yang ditujukan ke Bidangnya (untuk supervisi/disposisi)
+        // 3. Staf / Pegawai Biasa: HANYA dapat melihat permohonan konsultasi yang secara spesifik DITUGASKAN / DIDAFTARKAN LANGSUNG KEPADANYA (staff_id == user->id)
+        if ($user->hasRole('Super Admin') || $user->hasRole('Kepala BKPSDM')) {
+            // Melihat semua permohonan
+        } elseif ($user->hasRole('Admin Bidang')) {
+            // Admin Bidang melihat permohonan di bidangnya atau yang khusus ditugaskan padanya
             $query->where(function($q) use ($user) {
                 $q->where('bidang_id', $user->bidang_id)
                   ->orWhere('staff_id', $user->id);
             });
         } else {
+            // Staf biasa HANYA dapat melihat yang ditugaskan khusus padanya
             $query->where('staff_id', $user->id);
         }
 
@@ -52,10 +56,17 @@ class StaffKonsultasiController extends Controller
     {
         $user = Auth::user();
 
-        // Otorisasi Hak Akses (Role Check per Bidang)
-        if (!$user->hasRole('Super Admin')) {
-            if ($konsultasi->bidang_id && $user->bidang_id && $konsultasi->bidang_id != $user->bidang_id && $konsultasi->staff_id != $user->id) {
-                return redirect()->route('staff.konsultasi.index')->with('error', 'Akses Ditolak: Anda tidak memiliki wewenang untuk membuka permohonan konsultasi milik Bidang lain.');
+        // Otorisasi Hak Akses (Role Check per Staf vs Admin Bidang)
+        if (!$user->hasRole('Super Admin') && !$user->hasRole('Kepala BKPSDM')) {
+            if ($user->hasRole('Admin Bidang')) {
+                if ($konsultasi->bidang_id && $user->bidang_id && $konsultasi->bidang_id != $user->bidang_id && $konsultasi->staff_id != $user->id) {
+                    return redirect()->route('staff.konsultasi.index')->with('error', 'Akses Ditolak: Anda tidak memiliki wewenang untuk membuka permohonan konsultasi milik Bidang lain.');
+                }
+            } else {
+                // Staf biasa HANYA boleh membuka chat jika ditugaskan langsung padanya
+                if ($konsultasi->staff_id != $user->id) {
+                    return redirect()->route('staff.konsultasi.index')->with('error', 'Akses Ditolak: Permohonan ini belum ditugaskan kepada Anda.');
+                }
             }
         }
 
