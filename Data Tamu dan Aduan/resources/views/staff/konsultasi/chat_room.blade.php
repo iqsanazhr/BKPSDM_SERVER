@@ -360,7 +360,11 @@
 
         // Real-time Polling for Incoming Messages
         let lastMessageFingerprint = '';
+        const isCurrentActiveStaff = @json($konsultasi->staff_id === Auth::id());
+        
         async function fetchMessages() {
+            if (!isCurrentActiveStaff) return; // Staf A (pengalih) tidak perlu polling real-time lagi
+
             try {
                 const res = await fetch(fetchUrl, {
                     headers: { 'Accept': 'application/json' }

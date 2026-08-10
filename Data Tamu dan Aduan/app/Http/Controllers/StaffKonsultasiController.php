@@ -68,9 +68,15 @@ class StaffKonsultasiController extends Controller
                     return redirect()->route('staff.konsultasi.index')->with('error', 'Akses Ditolak: Anda tidak memiliki wewenang untuk membuka permohonan konsultasi milik Bidang lain.');
                 }
             } else {
-                // Staf biasa HANYA boleh membuka jika permohonan saat ini sedang ditugaskan aktif padanya
-                if ($konsultasi->staff_id !== $user->id) {
-                    return redirect()->route('staff.konsultasi.index')->with('error', 'Akses Ditolak: Penanganan permohonan ini telah dialihkan.');
+                // Staf biasa boleh melihat jika:
+                // 1. Sedang ditugaskan padanya (staff_id == user->id)
+                // 2. ATAU merupakan default staff kategorinya
+                // 3. ATAU tiket tersebut berstatus 'transferred' dan staf ini pernah mengirim pesan di riwayat chat (Histori Dialihkan)
+                $isDefaultStaff = $konsultasi->kategori && $konsultasi->kategori->default_staff_id == $user->id;
+                $hasMessageHistory = $konsultasi->messages()->where('sender_id', $user->id)->exists();
+
+                if ($konsultasi->staff_id !== $user->id && !$isDefaultStaff && !$hasMessageHistory) {
+                    return redirect()->route('staff.konsultasi.index')->with('error', 'Akses Ditolak: Anda tidak memiliki wewenang membuka permohonan ini.');
                 }
             }
         }
