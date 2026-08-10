@@ -56,13 +56,23 @@ class DashboardController extends Controller
             ->limit(10)
             ->get();
 
-        // 1. Data Tren Kunjungan 7 Hari Terakhir
+        // 1. Data Tren Kunjungan 7 Hari Terakhir (Optimized: Single aggregated query)
+        $startDate = Carbon::today()->subDays(6)->startOfDay();
+        $endDate = Carbon::today()->endOfDay();
+
+        $rawTrend = Kunjungan::whereBetween('waktu_checkin', [$startDate, $endDate])
+            ->selectRaw('DATE(waktu_checkin) as date_val, COUNT(*) as total')
+            ->groupBy('date_val')
+            ->pluck('total', 'date_val')
+            ->toArray();
+
         $kunjunganTrend = [];
         $kunjunganLabels = [];
         for ($i = 6; $i >= 0; $i--) {
-            $date = Carbon::today()->subDays($i);
-            $kunjunganLabels[] = $date->translatedFormat('d M');
-            $kunjunganTrend[] = Kunjungan::whereDate('waktu_checkin', $date)->count();
+            $dateObj = Carbon::today()->subDays($i);
+            $dateKey = $dateObj->toDateString();
+            $kunjunganLabels[] = $dateObj->translatedFormat('d M');
+            $kunjunganTrend[] = $rawTrend[$dateKey] ?? 0;
         }
 
         // 2. Data Pengaduan per Kategori
