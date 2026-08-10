@@ -41,24 +41,30 @@
 
                 <!-- Action Buttons for Staff -->
                 <div class="flex items-center gap-2">
-                    @if($konsultasi->status !== 'closed')
-                        <button type="button" onclick="document.getElementById('transferModal').classList.remove('hidden')" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs rounded-xl transition shadow-md flex items-center gap-1.5">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
-                            <span>Alihkan Penanganan</span>
-                        </button>
-
-                        <button type="button" onclick="document.getElementById('scheduleModal').classList.remove('hidden')" class="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs rounded-xl transition shadow-md flex items-center gap-1.5">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                            <span>Atur Metode Pertemuan</span>
-                        </button>
-
-                        <form action="{{ route('staff.konsultasi.close', $konsultasi->id) }}" method="POST" onsubmit="return confirm('Akhiri dan selesaikan konsultasi ini?')">
-                            @csrf
-                            <button type="submit" class="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs rounded-xl transition shadow-md flex items-center gap-1.5">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                                <span>Selesaikan Konsultasi</span>
+                    @if($konsultasi->staff_id === Auth::id())
+                        @if($konsultasi->status !== 'closed')
+                            <button type="button" onclick="document.getElementById('transferModal').classList.remove('hidden')" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs rounded-xl transition shadow-md flex items-center gap-1.5">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                                <span>Alihkan Penanganan</span>
                             </button>
-                        </form>
+
+                            <button type="button" onclick="document.getElementById('scheduleModal').classList.remove('hidden')" class="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs rounded-xl transition shadow-md flex items-center gap-1.5">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                <span>Atur Metode Pertemuan</span>
+                            </button>
+
+                            <form action="{{ route('staff.konsultasi.close', $konsultasi->id) }}" method="POST" onsubmit="return confirm('Akhiri dan selesaikan konsultasi ini?')">
+                                @csrf
+                                <button type="submit" class="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs rounded-xl transition shadow-md flex items-center gap-1.5">
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                    <span>Selesaikan Konsultasi</span>
+                                </button>
+                            </form>
+                        @endif
+                    @else
+                        <span class="px-3 py-1.5 bg-white/20 text-white font-bold text-xs rounded-xl border border-white/20 flex items-center gap-1.5">
+                            🔄 Dialihkan ke {{ $konsultasi->staff->name ?? 'Staf Lain' }}
+                        </span>
                     @endif
                 </div>
             </div>
@@ -172,7 +178,7 @@
                     </div>
 
                     <!-- Input Form AJAX Telegram Style -->
-                    @if($konsultasi->status !== 'closed')
+                    @if($konsultasi->staff_id === Auth::id() && $konsultasi->status !== 'closed')
                         <form id="chatSubmitForm" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2.5">
                             @csrf
                             <label class="cursor-pointer p-2.5 rounded-full hover:bg-slate-100 text-slate-500 hover:text-[#0088CC] transition shrink-0" title="Lampirkan Dokumen/Foto">
@@ -191,8 +197,12 @@
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
                             </button>
                         </form>
+                    @elseif($konsultasi->staff_id !== Auth::id())
+                        <div class="p-4 bg-amber-50 dark:bg-amber-950/40 text-center text-xs text-amber-700 dark:text-amber-300 font-bold border-t border-amber-200">
+                            🔄 Penanganan permohonan ini telah dialihkan ke {{ $konsultasi->staff->name ?? 'Staf Lain' }}. Chat bersifat read-only bagi Anda.
+                        </div>
                     @else
-                        <div class="p-4 bg-gray-100 dark:bg-gray-900 text-center text-xs text-gray-500 font-bold">
+                        <div class="p-4 bg-gray-100 dark:bg-gray-900 text-center text-xs text-gray-500 font-bold border-t border-gray-200">
                             Konsultasi ini telah ditutup & diselesaikan. Chat bersifat read-only.
                         </div>
                     @endif
