@@ -5,6 +5,14 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
+        <script>
+            if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        </script>
+
         <title>
             @if(isset($title))
                 {!! html_entity_decode(trim(strip_tags((string) $title)), ENT_QUOTES, 'UTF-8') !!} - {{ config('app.name', 'BKPSDM Banjarnegara') }}
@@ -210,10 +218,10 @@
                     <div class="flex items-center gap-x-4 lg:gap-x-6">
                         <!-- Theme Toggle Button (Light / Dark Mode) -->
                         <div x-data="{ 
-                            darkMode: localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches),
+                            isDark: document.documentElement.classList.contains('dark'),
                             toggleTheme() {
-                                this.darkMode = !this.darkMode;
-                                if (this.darkMode) {
+                                this.isDark = !this.isDark;
+                                if (this.isDark) {
                                     document.documentElement.classList.add('dark');
                                     localStorage.setItem('color-theme', 'dark');
                                 } else {
@@ -221,17 +229,17 @@
                                     localStorage.setItem('color-theme', 'light');
                                 }
                             }
-                        }" x-init="if (darkMode) document.documentElement.classList.add('dark')">
+                        }">
                             <button @click="toggleTheme()" 
                                     type="button" 
                                     class="p-2 text-gray-500 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-amber-400 focus:outline-none rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800/50 transition duration-300" 
-                                    :title="darkMode ? 'Beralih ke Light Mode' : 'Beralih ke Dark Mode'">
-                                <!-- Sun Icon (Light Mode) -->
-                                <svg x-show="darkMode" class="h-6 w-6 text-amber-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                    :title="isDark ? 'Beralih ke Light Mode' : 'Beralih ke Dark Mode'">
+                                <!-- Sun Icon (Tampil saat Dark Mode aktif) -->
+                                <svg x-show="isDark" class="h-6 w-6 text-amber-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
                                 </svg>
-                                <!-- Moon Icon (Dark Mode) -->
-                                <svg x-show="!darkMode" class="h-6 w-6 text-gray-600" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                <!-- Moon Icon (Tampil saat Light Mode aktif) -->
+                                <svg x-show="!isDark" class="h-6 w-6 text-gray-600" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
                                 </svg>
                             </button>
