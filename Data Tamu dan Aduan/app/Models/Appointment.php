@@ -28,6 +28,11 @@ class Appointment extends Model
         return $this->belongsTo(Pengaduan::class);
     }
 
+    public function kategoriMasalah()
+    {
+        return $this->belongsTo(LayananOnlineKategori::class, 'masalah_id');
+    }
+
     public function kunjungans()
     {
         return $this->hasMany(Kunjungan::class);
