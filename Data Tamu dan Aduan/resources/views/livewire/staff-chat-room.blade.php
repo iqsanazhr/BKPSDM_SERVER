@@ -47,11 +47,7 @@
             </div>
         </div>
 
-        @if(session('success'))
-            <div class="p-4 bg-emerald-100 text-emerald-800 rounded-xl text-xs font-bold border border-emerald-200">
-                {{ session('success') }}
-            </div>
-        @endif
+
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <!-- Details Side Panel (Telegram Style) -->
