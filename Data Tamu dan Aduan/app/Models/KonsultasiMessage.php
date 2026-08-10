@@ -55,12 +55,19 @@ class KonsultasiMessage extends Model
                 try {
                     return \Illuminate\Support\Facades\Storage::disk('s3')->url($this->attachment_path);
                 } catch (\Throwable $e2) {
-                    return asset('storage/' . ltrim($this->attachment_path, '/'));
+                    $baseUrl = env('LAYANANONLINE_APP_URL', 'http://127.0.0.1:8002');
+                    return rtrim($baseUrl, '/') . '/storage/' . ltrim($this->attachment_path, '/');
                 }
             }
         }
 
-        return asset('storage/' . ltrim($this->attachment_path, '/'));
+        $path = ltrim($this->attachment_path, '/');
+        if (str_starts_with($path, 'layanan_online/')) {
+            $baseUrl = env('LAYANANONLINE_APP_URL', 'http://127.0.0.1:8002');
+            return rtrim($baseUrl, '/') . '/storage/' . $path;
+        }
+
+        return asset('storage/' . $path);
     }
 
     public function konsultasi()
