@@ -134,8 +134,18 @@
                                             @endif
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap">
+                                            @php
+                                                $petugasNama = null;
+                                                if ($row->appointment && $row->appointment->kategoriMasalah && $row->appointment->kategoriMasalah->defaultStaff) {
+                                                    $petugasNama = $row->appointment->kategoriMasalah->defaultStaff->name;
+                                                } elseif ($row->pegawai) {
+                                                    $petugasNama = $row->pegawai->nama;
+                                                } elseif ($row->appointment && $row->appointment->pegawai) {
+                                                    $petugasNama = $row->appointment->pegawai->nama;
+                                                }
+                                            @endphp
                                             <div class="font-semibold text-indigo-600 dark:text-indigo-400 text-xs">{{ $row->bidangTujuan->nama_bidang ?? '-' }}</div>
-                                            <div class="text-[11px] text-gray-500 dark:text-gray-400 font-medium mt-0.5">{{ $row->pegawai->nama ?? 'Semua Petugas' }}</div>
+                                            <div class="text-[11px] text-gray-500 dark:text-gray-400 font-medium mt-0.5">{{ $petugasNama ?? 'Semua Petugas' }}</div>
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-gray-500 dark:text-gray-400 max-w-xs truncate font-medium">
                                             {{ $row->keperluan }}

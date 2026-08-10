@@ -204,8 +204,18 @@
                                 }
                             @endphp
                             <td style="font-weight: bold; color: #4f46e5;">{{ $topikNamaPdf }}</td>
+                            @php
+                                $petugasNamaPdf = null;
+                                if ($row->appointment && $row->appointment->kategoriMasalah && $row->appointment->kategoriMasalah->defaultStaff) {
+                                    $petugasNamaPdf = $row->appointment->kategoriMasalah->defaultStaff->name;
+                                } elseif ($row->pegawai) {
+                                    $petugasNamaPdf = $row->pegawai->nama;
+                                } elseif ($row->appointment && $row->appointment->pegawai) {
+                                    $petugasNamaPdf = $row->appointment->pegawai->nama;
+                                }
+                            @endphp
                             <td>{{ $row->bidangTujuan->nama_bidang ?? '-' }}</td>
-                            <td>{{ $row->pegawai->nama ?? 'Semua Petugas' }}</td>
+                            <td>{{ $petugasNamaPdf ?? 'Semua Petugas' }}</td>
                             <td>{{ \Carbon\Carbon::parse($row->waktu_checkin)->format('d-m-Y H:i') }}</td>
                             <td>{{ strtoupper($row->status) }}</td>
                         </tr>

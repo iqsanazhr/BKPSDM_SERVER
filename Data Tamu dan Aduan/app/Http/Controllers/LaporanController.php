@@ -52,7 +52,7 @@ class LaporanController extends Controller implements HasMiddleware
         $user = auth()->user();
 
         if ($jenis_laporan === 'tamu') {
-            $query = Kunjungan::with(['tamu', 'bidangTujuan', 'pegawai', 'resepsionis', 'appointment'])
+            $query = Kunjungan::with(['tamu', 'bidangTujuan', 'pegawai', 'resepsionis', 'appointment.kategoriMasalah.defaultStaff', 'appointment.pengaduan.kategori', 'appointment.pegawai'])
                 ->whereBetween('waktu_checkin', [$start, $end]);
                 
             if ($user->hasRole('Admin Bidang')) {
@@ -271,7 +271,7 @@ class LaporanController extends Controller implements HasMiddleware
 
         $user = auth()->user();
         if ($jenis_laporan === 'tamu') {
-            $query = Kunjungan::with(['tamu', 'bidangTujuan', 'pegawai', 'appointment'])
+            $query = Kunjungan::with(['tamu', 'bidangTujuan', 'pegawai', 'appointment.kategoriMasalah.defaultStaff', 'appointment.pengaduan.kategori', 'appointment.pegawai'])
                 ->whereBetween('waktu_checkin', [$start, $end]);
                 
             if ($user->hasRole('Admin Bidang')) {
