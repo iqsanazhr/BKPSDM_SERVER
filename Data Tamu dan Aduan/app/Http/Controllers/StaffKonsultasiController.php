@@ -121,6 +121,7 @@ class StaffKonsultasiController extends Controller
         $konsultasi->update([
             'staff_id' => $newStaff->id,
             'bidang_id' => $newStaff->bidang_id ?? $konsultasi->bidang_id,
+            'status' => 'transferred',
         ]);
 
         // Buat pesan sistem pada riwayat chat

@@ -28,6 +28,9 @@
                     <a href="{{ route('staff.konsultasi.index', ['status' => 'scheduled_office']) }}" class="px-4 py-2 rounded-lg text-sm font-medium transition {{ request('status') == 'scheduled_office' ? 'bg-purple-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300' }}">
                         Ke Kantor
                     </a>
+                    <a href="{{ route('staff.konsultasi.index', ['status' => 'transferred']) }}" class="px-4 py-2 rounded-lg text-sm font-medium transition {{ request('status') == 'transferred' ? 'bg-orange-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300' }}">
+                        Dialihkan
+                    </a>
                     <a href="{{ route('staff.konsultasi.index', ['status' => 'closed']) }}" class="px-4 py-2 rounded-lg text-sm font-medium transition {{ request('status') == 'closed' ? 'bg-gray-700 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300' }}">
                         Selesai
                     </a>
@@ -58,8 +61,9 @@
                                             @elseif($item->status == 'in_chat') bg-blue-100 text-blue-800
                                             @elseif($item->status == 'scheduled_gmeet') bg-sky-100 text-sky-800
                                             @elseif($item->status == 'scheduled_office') bg-purple-100 text-purple-800
+                                            @elseif($item->status == 'transferred') bg-orange-100 text-orange-800 font-bold
                                             @else bg-gray-100 text-gray-700 @endif">
-                                            {{ strtoupper(str_replace('_', ' ', $item->status)) }}
+                                            {{ $item->status == 'transferred' ? 'DIALIHKAN' : strtoupper(str_replace('_', ' ', $item->status)) }}
                                         </span>
                                         <span class="text-xs text-gray-400">
                                             {{ $item->created_at->diffForHumans() }}
