@@ -59,23 +59,16 @@ class KonsultasiMessage extends Model
 
         $path = ltrim($this->attachment_path, '/');
 
-        // Pengecekan file fisik lokal
+        // Pengecekan file fisik di storage lokal Layanan Online
         $localExists = \Illuminate\Support\Facades\Storage::disk('public')->exists($path);
         if ($localExists) {
             return asset('storage/' . $path);
         }
 
-        // Jika file tidak ada di storage lokal saat ini (dikirim dari aplikasi seberang)
+        // Jika file tidak ada di storage lokal Layanan Online (dikirim oleh Staf dari Data Tamu & Aduan)
         if (str_starts_with($path, 'layanan_online/')) {
-            $layananUrl = env('LAYANANONLINE_APP_URL', 'http://127.0.0.1:8002');
             $dataTamuUrl = env('DATATAMU_APP_URL', 'http://127.0.0.1:8000');
-            
-            // Jika request saat ini di Layanan Online (8002), namun file ada di Data Tamu (8000)
-            if (request()->getHttpHost() === parse_url($layananUrl, PHP_URL_HOST) . ':' . (parse_url($layananUrl, PHP_URL_PORT) ?? 80)) {
-                return rtrim($dataTamuUrl, '/') . '/storage/' . $path;
-            }
-            
-            return rtrim($layananUrl, '/') . '/storage/' . $path;
+            return rtrim($dataTamuUrl, '/') . '/storage/' . $path;
         }
 
         return asset('storage/' . $path);
