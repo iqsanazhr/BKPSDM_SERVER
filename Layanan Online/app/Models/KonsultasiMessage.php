@@ -51,12 +51,34 @@ class KonsultasiMessage extends Model
                 try {
                     return \Illuminate\Support\Facades\Storage::disk('s3')->url($this->attachment_path);
                 } catch (\Throwable $e2) {
-                    return asset('storage/' . ltrim($this->attachment_path, '/'));
+                    $path = ltrim($this->attachment_path, '/');
+                    return asset('storage/' . $path);
                 }
             }
         }
 
-        return asset('storage/' . ltrim($this->attachment_path, '/'));
+        $path = ltrim($this->attachment_path, '/');
+
+        // Pengecekan file fisik lokal
+        $localExists = \Illuminate\Support\Facades\Storage::disk('public')->exists($path);
+        if ($localExists) {
+            return asset('storage/' . $path);
+        }
+
+        // Jika file tidak ada di storage lokal saat ini (dikirim dari aplikasi seberang)
+        if (str_starts_with($path, 'layanan_online/')) {
+            $layananUrl = env('LAYANANONLINE_APP_URL', 'http://127.0.0.1:8002');
+            $dataTamuUrl = env('DATATAMU_APP_URL', 'http://127.0.0.1:8000');
+            
+            // Jika request saat ini di Layanan Online (8002), namun file ada di Data Tamu (8000)
+            if (request()->getHttpHost() === parse_url($layananUrl, PHP_URL_HOST) . ':' . (parse_url($layananUrl, PHP_URL_PORT) ?? 80)) {
+                return rtrim($dataTamuUrl, '/') . '/storage/' . $path;
+            }
+            
+            return rtrim($layananUrl, '/') . '/storage/' . $path;
+        }
+
+        return asset('storage/' . $path);
     }
 
     public function konsultasi()
