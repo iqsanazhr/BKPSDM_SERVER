@@ -140,8 +140,8 @@
                         <div id="messagesList" class="space-y-3.5">
                             @foreach($messages as $msg)
                                 <div class="flex flex-col {{ $msg->sender_type === 'staff' ? 'items-end' : 'items-start' }}">
-                                    <div class="max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 shadow-sm relative {{ $msg->sender_type === 'staff' ? 'bg-[#2AABEE] text-white rounded-tr-none' : 'bg-white text-slate-900 rounded-tl-none border border-slate-200' }}">
-                                        <div class="text-[11px] font-extrabold mb-1 {{ $msg->sender_type === 'staff' ? 'text-sky-100 text-right' : 'text-[#0088CC]' }}">
+                                    <div class="max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 shadow-xs relative {{ $msg->sender_type === 'staff' ? 'bg-[#2b4bab] text-white rounded-tr-none' : 'bg-white text-slate-900 rounded-tl-none border border-slate-200' }}">
+                                        <div class="text-[11px] font-extrabold mb-1 {{ $msg->sender_type === 'staff' ? 'text-blue-100 text-right' : 'text-[#2b4bab]' }}">
                                             {{ $msg->sender_type === 'staff' ? ($msg->sender->name ?? 'Anda (Staf BKPSDM)') : ($konsultasi->nama_pemohon ?? 'ASN Pemohon') }}
                                         </div>
                                         <div class="text-sm whitespace-pre-line leading-relaxed">
@@ -151,21 +151,21 @@
                                             <div class="mt-2.5 pt-2 border-t {{ $msg->sender_type === 'staff' ? 'border-white/20' : 'border-slate-200' }}">
                                                 @if($msg->attachment_type === 'image')
                                                     <a href="{{ $msg->attachment_url }}" target="_blank">
-                                                        <img src="{{ $msg->attachment_url }}" class="max-h-48 rounded-xl object-cover hover:opacity-95 transition border border-slate-200">
+                                                        <img src="{{ $msg->attachment_url }}" class="max-h-60 rounded-xl object-cover hover:opacity-95 transition border border-slate-200">
                                                     </a>
                                                 @elseif($msg->attachment_type === 'video')
-                                                    <video controls class="max-h-48 rounded-xl w-full border border-slate-200">
+                                                    <video controls class="max-h-60 rounded-xl w-full border border-slate-200">
                                                         <source src="{{ $msg->attachment_url }}">
                                                     </video>
                                                 @else
-                                                    <a href="{{ $msg->attachment_url }}" target="_blank" class="inline-flex items-center gap-2 p-2 bg-slate-100 rounded-xl text-xs text-[#0088CC] font-bold hover:bg-slate-200 transition border border-slate-200">
-                                                        <svg class="w-4 h-4 text-[#0088CC]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                                    <a href="{{ $msg->attachment_url }}" target="_blank" class="inline-flex items-center gap-2 p-2 bg-slate-100 rounded-xl text-xs text-[#2b4bab] font-bold hover:bg-slate-200 transition border border-slate-200">
+                                                        <svg class="w-4 h-4 text-[#2b4bab]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                                         <span>Unduh Lampiran Dokumen</span>
                                                     </a>
                                                 @endif
                                             </div>
                                         @endif
-                                        <div class="flex items-center justify-end gap-1 text-[10px] {{ $msg->sender_type === 'staff' ? 'text-sky-100' : 'text-slate-400' }} mt-1.5">
+                                        <div class="flex items-center justify-end gap-1 text-[10px] {{ $msg->sender_type === 'staff' ? 'text-blue-100' : 'text-slate-400' }} mt-1.5">
                                             <span>{{ $msg->created_at->format('H:i') }}</span>
                                             @if($msg->sender_type === 'staff')
                                                 <span class="font-bold text-white">✓✓</span>
@@ -410,15 +410,15 @@
 
                         html += `
                             <div class="flex flex-col ${isStaff ? 'items-end' : 'items-start'}">
-                                <div class="max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 shadow-sm relative ${isStaff ? 'bg-[#2AABEE] text-white rounded-tr-none' : 'bg-white text-slate-900 rounded-tl-none border border-slate-200'}">
-                                    <div class="text-[11px] font-extrabold mb-1 ${isStaff ? 'text-sky-100 text-right' : 'text-[#0088CC]'}">
+                                <div class="max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 shadow-xs relative ${isStaff ? 'bg-[#2b4bab] text-white rounded-tr-none' : 'bg-white text-slate-900 rounded-tl-none border border-slate-200'}">
+                                    <div class="text-[11px] font-extrabold mb-1 ${isStaff ? 'text-blue-100 text-right' : 'text-[#2b4bab]'}">
                                         ${senderName}
                                     </div>
                                     <div class="text-sm whitespace-pre-line leading-relaxed">
                                         ${msg.message || ''}
                                     </div>
                                     ${attachmentHtml}
-                                    <div class="flex items-center justify-end gap-1 text-[10px] ${isStaff ? 'text-sky-100' : 'text-slate-400'} mt-1.5">
+                                    <div class="flex items-center justify-end gap-1 text-[10px] ${isStaff ? 'text-blue-100' : 'text-slate-400'} mt-1.5">
                                         <span>${createdTime}</span>
                                         ${isStaff ? '<span class="font-bold text-white">✓✓</span>' : ''}
                                     </div>
