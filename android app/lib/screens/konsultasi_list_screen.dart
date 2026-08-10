@@ -81,6 +81,7 @@ class _KonsultasiListScreenState extends State<KonsultasiListScreen> {
                   _buildTelegramFilterTab('submitted', 'Permohonan Baru', subCount),
                   _buildTelegramFilterTab('in_chat', 'Chat Aktif', chatCount),
                   _buildTelegramFilterTab('scheduled', 'Terjadwal', schedCount),
+                  _buildTelegramFilterTab('transferred', 'Dialihkan', (stats['konsultasi_transferred'] ?? 0) as int),
                   _buildTelegramFilterTab('closed', 'Selesai', closedCount),
                 ],
               ),

@@ -452,9 +452,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                     },
                   ),
           ),
-
-          // Input Bar (If ticket is active)
-          if (konsultasi?.status != 'closed')
+          if (konsultasi?.status != 'closed' && konsultasi?.status != 'transferred')
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: const BoxDecoration(
@@ -467,7 +465,6 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Selected Photos Pill Preview
                     if (_selectedFiles.isNotEmpty)
                       Container(
                         margin: const EdgeInsets.only(bottom: 8),
@@ -494,7 +491,6 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                           ],
                         ),
                       ),
-
                     Row(
                       children: [
                         IconButton(
@@ -534,6 +530,25 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                       ],
                     ),
                   ],
+                ),
+              ),
+            )
+          else
+            Container(
+              padding: const EdgeInsets.all(14),
+              width: double.infinity,
+              color: konsultasi?.status == 'transferred' ? const Color(0xFFFFF7ED) : const Color(0xFFF1F5F9),
+              child: SafeArea(
+                child: Text(
+                  konsultasi?.status == 'transferred'
+                      ? '🔄 Penanganan permohonan ini telah dialihkan. Chat bersifat read-only bagi Anda.'
+                      : 'Konsultasi ini telah ditutup & diselesaikan. Chat bersifat read-only.',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: konsultasi?.status == 'transferred' ? const Color(0xFFC2410C) : AppTheme.textMuted,
+                  ),
                 ),
               ),
             ),

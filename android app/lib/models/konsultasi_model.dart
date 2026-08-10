@@ -81,6 +81,8 @@ class KonsultasiModel {
         return 'Google Meet';
       case 'scheduled_office':
         return 'Tatap Muka';
+      case 'transferred':
+        return 'Dialihkan';
       case 'closed':
         return 'Selesai';
       default:
