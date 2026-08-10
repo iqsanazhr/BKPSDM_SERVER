@@ -109,12 +109,21 @@
         </button>
     </div>
 
-    <!-- Kop Surat (Dinas Resmi dengan Logo Banjarnegara di Kiri Atas) -->
-    <div class="header" style="position: relative; padding-left: 80px; min-height: 75px;">
-        <img src="{{ asset('logobanjarnegara.png') }}" alt="Logo Banjarnegara" style="position: absolute; left: 10px; top: 0; width: 65px; height: auto;">
-        <h1>Pemerintah Kabupaten Banjarnegara</h1>
-        <h2>Badan Kepegawaian dan Pengembangan Sumber Daya Manusia</h2>
-        <p>Jl. Dipayuda No. 22 Banjarnegara, Telp: (0286) 594972, Kode Pos 53411</p>
+    <!-- Kop Surat (Resmi Pemerintah Kabupaten Banjarnegara dengan Tabel Simetris) -->
+    <div style="border-bottom: 3px double #000; padding-bottom: 10px; margin-bottom: 20px;">
+        <table style="width: 100%; border: none; border-collapse: collapse;">
+            <tr>
+                <td style="width: 90px; text-align: left; vertical-align: middle; padding: 0;">
+                    <img src="{{ asset('logobanjarnegara.png') }}" alt="Logo Banjarnegara" style="width: 70px; height: auto; display: block;">
+                </td>
+                <td style="text-align: center; vertical-align: middle; padding: 0;">
+                    <h1 style="font-size: 16px; margin: 0; text-transform: uppercase; font-weight: bold; line-height: 1.2;">Pemerintah Kabupaten Banjarnegara</h1>
+                    <h2 style="font-size: 14px; margin: 4px 0 0 0; text-transform: uppercase; font-weight: bold; line-height: 1.2;">Badan Kepegawaian dan Pengembangan Sumber Daya Manusia</h2>
+                    <p style="margin: 4px 0 0 0; font-size: 11px; font-style: italic; line-height: 1.2;">Jl. Dipayuda No. 22 Banjarnegara, Telp: (0286) 594972, Kode Pos 53411</p>
+                </td>
+                <td style="width: 90px; padding: 0;"></td> <!-- Balancing Spacer -->
+            </tr>
+        </table>
     </div>
 
     <!-- Judul Laporan -->
