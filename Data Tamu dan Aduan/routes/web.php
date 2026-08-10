@@ -57,7 +57,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/pengaduan/{pengaduan}/tindak-lanjut', [PengaduanController::class, 'tindakLanjut'])->name('pengaduan.tindak-lanjut');
 
     // Notifikasi
-    Route::get('/api/notifications/unread', [DashboardController::class, 'getUnreadNotifications'])->name('notifications.unread');
     Route::post('/notifications/mark-all-read', [DashboardController::class, 'markAllNotificationsRead'])->name('notifications.mark-all-read');
 
     // Modul Workspace Staff Layanan Online
