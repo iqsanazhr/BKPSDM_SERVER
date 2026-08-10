@@ -16,9 +16,8 @@
                 <div class="space-y-1">
                     <label for="jenis_laporan" class="text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider block">Jenis Laporan</label>
                     <select id="jenis_laporan" name="jenis_laporan" class="block w-full rounded-lg border border-gray-300 dark:border-gray-700 dark:bg-gray-950 px-3 py-2 text-sm text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:outline-none transition shadow-sm">
-                        <option value="tamu" {{ $jenis_laporan === 'tamu' ? 'selected' : '' }}>Buku Tamu / Kunjungan</option>
-                        <option value="pengaduan" {{ $jenis_laporan === 'pengaduan' ? 'selected' : '' }}>Pengaduan ASN</option>
-                        <option value="konsultasi" {{ $jenis_laporan === 'konsultasi' ? 'selected' : '' }}>Layanan Online ASN (Konsultasi)</option>
+                        <option value="tamu" {{ $jenis_laporan === 'tamu' ? 'selected' : '' }}>📋 Buku Tamu & Kunjungan (Tiket KNS)</option>
+                        <option value="konsultasi" {{ $jenis_laporan === 'konsultasi' ? 'selected' : '' }}>💬 Layanan Online ASN (Tiket LKN)</option>
                     </select>
                 </div>
 

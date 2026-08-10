@@ -391,9 +391,8 @@ class _RekapScreenState extends State<RekapScreen> {
                       icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppTheme.primaryRoyalBlue),
                       style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.textDark),
                       items: const [
-                        DropdownMenuItem(value: 'tamu', child: Text('📋 Buku Tamu / Kunjungan')),
-                        DropdownMenuItem(value: 'pengaduan', child: Text('📢 Pengaduan ASN')),
-                        DropdownMenuItem(value: 'konsultasi', child: Text('💬 Layanan Online ASN')),
+                        DropdownMenuItem(value: 'tamu', child: Text('📋 Buku Tamu & Kunjungan (Tiket KNS)')),
+                        DropdownMenuItem(value: 'konsultasi', child: Text('💬 Layanan Online ASN (Tiket LKN)')),
                       ],
                       onChanged: (val) {
                         if (val != null) setState(() => _jenisLaporan = val);
