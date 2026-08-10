@@ -80,6 +80,14 @@
         container.classList.add('opacity-0', '-translate-y-8', 'scale-95');
     }
 
+    window.showToast = showToast;
+    window.hideToast = hideToast;
+
+    window.addEventListener('show-toast', (e) => {
+        const detail = e.detail || {};
+        showToast(detail.type || 'info', detail.message || '', detail.duration || 4000);
+    });
+
     // Auto-detect Laravel Flash Sessions on Load
     document.addEventListener('DOMContentLoaded', () => {
         @if(session('success'))
