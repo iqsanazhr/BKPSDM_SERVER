@@ -8,8 +8,8 @@
     <div class="py-2">
         <div class="max-w-7xl mx-auto space-y-4">
             
-            <!-- Telegram Blue Top Bar Header -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#0088CC] text-white p-5 rounded-2xl shadow-md border border-sky-400/30">
+            <!-- Top Profile Header (Royal Blue #2b4bab Theme) -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#2b4bab] text-white p-4 rounded-2xl shadow-md border border-blue-400/30">
                 <div class="flex items-center gap-3">
                     <a href="{{ route('staff.konsultasi.index') }}" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition shrink-0" title="Kembali ke Daftar">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
@@ -18,21 +18,21 @@
                     <!-- ASN Pemohon Profile Avatar & Info -->
                     <div class="flex items-center gap-3">
                         <div class="relative">
-                            <div class="w-11 h-11 rounded-full bg-white text-[#0088CC] font-extrabold text-base flex items-center justify-center shadow-md uppercase border-2 border-sky-200">
+                            <div class="w-11 h-11 rounded-full bg-white text-[#2b4bab] font-extrabold text-base flex items-center justify-center shadow-md uppercase border-2 border-blue-200">
                                 {{ substr($konsultasi->nama_pemohon ?? ($konsultasi->asn->name ?? 'ASN'), 0, 2) }}
                             </div>
-                            <span class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-400 border-2 border-[#0088CC] rounded-full" title="Active ASN"></span>
+                            <span class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-400 border-2 border-[#2b4bab] rounded-full" title="Active ASN"></span>
                         </div>
                         <div>
                             <div class="flex items-center gap-2">
                                 <h2 class="font-extrabold text-base text-white leading-tight">
                                     {{ $konsultasi->nama_pemohon ?? ($konsultasi->asn->name ?? 'ASN Pemohon') }}
                                 </h2>
-                                <span class="font-mono text-xs font-bold text-sky-100 bg-white/20 px-2 py-0.5 rounded border border-white/20">
+                                <span class="font-mono text-xs font-bold text-blue-100 bg-white/20 px-2 py-0.5 rounded border border-white/20">
                                     {{ $konsultasi->kode_tiket }}
                                 </span>
                             </div>
-                            <p class="text-xs text-sky-100 font-medium mt-0.5 flex items-center gap-1 opacity-90">
+                            <p class="text-xs text-blue-100 font-medium mt-0.5 flex items-center gap-1 opacity-90">
                                 <span>Instansi: {{ $konsultasi->instansi_pemohon ?? 'OPD Kabupaten Banjarnegara' }}</span>
                             </p>
                         </div>
@@ -181,18 +181,18 @@
                     @if($konsultasi->staff_id === Auth::id() && $konsultasi->status !== 'closed')
                         <form id="chatSubmitForm" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2.5">
                             @csrf
-                            <label class="cursor-pointer p-2.5 rounded-full hover:bg-slate-100 text-slate-500 hover:text-[#0088CC] transition shrink-0" title="Lampirkan Dokumen/Foto">
+                            <label class="cursor-pointer p-2.5 rounded-full hover:bg-slate-100 text-slate-500 hover:text-[#2b4bab] transition shrink-0" title="Lampirkan Dokumen/Foto">
                                 <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
                                 <input type="file" id="attachmentInput" name="attachment" class="hidden" onchange="updateFileName(this)">
                             </label>
 
-                            <div id="filePreview" class="hidden px-3 py-1 bg-sky-50 text-[#0088CC] text-xs font-bold rounded-lg border border-sky-200 truncate max-w-[150px]">
+                            <div id="filePreview" class="hidden px-3 py-1 bg-blue-50 text-[#2b4bab] text-xs font-bold rounded-lg border border-blue-200 truncate max-w-[150px]">
                                 <span id="fileName">📎 Lampiran</span>
                             </div>
 
-                            <input type="text" id="messageInput" name="message" placeholder="Ketik balasan pesan untuk ASN..." class="flex-1 rounded-xl border-slate-200 text-sm p-3 focus:ring-[#0088CC] focus:border-[#0088CC]" autocomplete="off">
+                            <input type="text" id="messageInput" name="message" placeholder="Ketik balasan pesan untuk ASN..." class="flex-1 rounded-xl border-slate-200 text-sm p-3 focus:ring-[#2b4bab] focus:border-[#2b4bab]" autocomplete="off">
                             
-                            <button type="submit" id="sendBtn" class="px-5 py-3 bg-[#0088CC] hover:bg-[#0077B5] text-white font-extrabold text-xs rounded-xl shadow-md transition flex items-center gap-1.5 shrink-0">
+                            <button type="submit" id="sendBtn" class="px-5 py-3 bg-[#2b4bab] hover:bg-[#223d8f] text-white font-extrabold text-xs rounded-xl shadow-md transition flex items-center gap-1.5 shrink-0">
                                 <span>Kirim</span>
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
                             </button>
