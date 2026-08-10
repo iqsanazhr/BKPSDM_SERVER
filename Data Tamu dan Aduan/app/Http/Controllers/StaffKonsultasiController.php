@@ -68,10 +68,9 @@ class StaffKonsultasiController extends Controller
                     return redirect()->route('staff.konsultasi.index')->with('error', 'Akses Ditolak: Anda tidak memiliki wewenang untuk membuka permohonan konsultasi milik Bidang lain.');
                 }
             } else {
-                // Staf biasa boleh membuka chat jika ditugaskan padanya ATAU jika merupakan default penanggung jawab kategori masalah tersebut
-                $isDefaultStaff = $konsultasi->kategori && $konsultasi->kategori->default_staff_id == $user->id;
-                if ($konsultasi->staff_id != $user->id && !$isDefaultStaff) {
-                    return redirect()->route('staff.konsultasi.index')->with('error', 'Akses Ditolak: Permohonan ini belum ditugaskan kepada Anda.');
+                // Staf biasa HANYA boleh membuka jika permohonan saat ini sedang ditugaskan aktif padanya
+                if ($konsultasi->staff_id !== $user->id) {
+                    return redirect()->route('staff.konsultasi.index')->with('error', 'Akses Ditolak: Penanganan permohonan ini telah dialihkan.');
                 }
             }
         }
@@ -163,10 +162,16 @@ class StaffKonsultasiController extends Controller
     {
         $user = Auth::user();
 
-        // Otorisasi Polling per Bidang
-        if (!$user->hasRole('Super Admin')) {
-            if ($konsultasi->bidang_id && $user->bidang_id && $konsultasi->bidang_id != $user->bidang_id && $konsultasi->staff_id != $user->id) {
-                return response()->json(['status' => false, 'error' => 'Akses ditolak.'], 403);
+        // Otorisasi Polling per Bidang & Penanggung Jawab
+        if (!$user->hasRole('Super Admin') && !$user->hasRole('Kepala BKPSDM')) {
+            if ($user->hasRole('Admin Bidang')) {
+                if ($konsultasi->bidang_id && $user->bidang_id && $konsultasi->bidang_id != $user->bidang_id && $konsultasi->staff_id != $user->id) {
+                    return response()->json(['status' => false, 'error' => 'Akses ditolak.'], 403);
+                }
+            } else {
+                if ($konsultasi->staff_id !== $user->id) {
+                    return response()->json(['status' => false, 'error' => 'Akses ditolak: Permohonan telah dialihkan.'], 403);
+                }
             }
         }
 
