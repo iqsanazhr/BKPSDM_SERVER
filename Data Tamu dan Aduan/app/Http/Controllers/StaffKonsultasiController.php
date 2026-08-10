@@ -23,21 +23,26 @@ class StaffKonsultasiController extends Controller
             $q->latest();
         }]);
 
-        // Filter Hirarki Hak Akses Ketat:
-        // 1. Super Admin & Kepala BKPSDM: Dapat melihat seluruh permohonan konsultasi dari semua bidang
-        // 2. Admin Bidang: Dapat melihat seluruh permohonan yang ditujukan ke Bidangnya (untuk supervisi/disposisi)
-        // 3. Staf / Pegawai Biasa: HANYA dapat melihat permohonan konsultasi yang secara spesifik DITUGASKAN / DIDAFTARKAN LANGSUNG KEPADANYA (staff_id == user->id)
+        // Filter Hirarki Hak Akses:
+        // 1. Super Admin & Kepala BKPSDM: Melihat seluruh permohonan konsultasi dari semua bidang
+        // 2. Admin Bidang: Melihat seluruh permohonan di bidangnya
+        // 3. Staf / Pegawai Biasa: Melihat permohonan yang ditugaskan padanya (staff_id == user->id) ATAU permohonan baru dari Kategori Masalah yang staf tersebut ditunjuk sebagai Default Penanggung Jawabnya (default_staff_id == user->id)
         if ($user->hasRole('Super Admin') || $user->hasRole('Kepala BKPSDM')) {
             // Melihat semua permohonan
         } elseif ($user->hasRole('Admin Bidang')) {
-            // Admin Bidang melihat permohonan di bidangnya atau yang khusus ditugaskan padanya
+            // Admin Bidang melihat permohonan di bidangnya
             $query->where(function($q) use ($user) {
                 $q->where('bidang_id', $user->bidang_id)
                   ->orWhere('staff_id', $user->id);
             });
         } else {
-            // Staf biasa HANYA dapat melihat yang ditugaskan khusus padanya
-            $query->where('staff_id', $user->id);
+            // Staf biasa melihat tiket yang di-assign padanya ATAU tiket baru yang kategorinya ditanggungjawabi olehnya
+            $query->where(function($q) use ($user) {
+                $q->where('staff_id', $user->id)
+                  ->orWhereHas('kategori', function($k) use ($user) {
+                      $k->where('default_staff_id', $user->id);
+                  });
+            });
         }
 
         if ($request->filled('status')) {
@@ -63,8 +68,9 @@ class StaffKonsultasiController extends Controller
                     return redirect()->route('staff.konsultasi.index')->with('error', 'Akses Ditolak: Anda tidak memiliki wewenang untuk membuka permohonan konsultasi milik Bidang lain.');
                 }
             } else {
-                // Staf biasa HANYA boleh membuka chat jika ditugaskan langsung padanya
-                if ($konsultasi->staff_id != $user->id) {
+                // Staf biasa boleh membuka chat jika ditugaskan padanya ATAU jika merupakan default penanggung jawab kategori masalah tersebut
+                $isDefaultStaff = $konsultasi->kategori && $konsultasi->kategori->default_staff_id == $user->id;
+                if ($konsultasi->staff_id != $user->id && !$isDefaultStaff) {
                     return redirect()->route('staff.konsultasi.index')->with('error', 'Akses Ditolak: Permohonan ini belum ditugaskan kepada Anda.');
                 }
             }
