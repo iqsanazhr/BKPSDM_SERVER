@@ -195,7 +195,15 @@
                             <td>{{ ($row->appointment && $row->appointment->pengaduan_id) ? 'Aduan' : 'Konsultasi' }}</td>
                             <td style="font-weight: bold;">{{ $row->tamu->nama }}</td>
                             <td>{{ $row->tamu->instansi_opd ?? '-' }}</td>
-                            <td style="font-weight: bold; color: #4f46e5;">{{ $row->appointment->kategoriMasalah->nama_kategori ?? '-' }}</td>
+                            @php
+                                $topikNamaPdf = '-';
+                                if ($row->appointment && $row->appointment->kategoriMasalah) {
+                                    $topikNamaPdf = $row->appointment->kategoriMasalah->nama_kategori;
+                                } elseif ($row->appointment && $row->appointment->pengaduan && $row->appointment->pengaduan->kategori) {
+                                    $topikNamaPdf = $row->appointment->pengaduan->kategori->nama_kategori;
+                                }
+                            @endphp
+                            <td style="font-weight: bold; color: #4f46e5;">{{ $topikNamaPdf }}</td>
                             <td>{{ $row->bidangTujuan->nama_bidang ?? '-' }}</td>
                             <td>{{ $row->pegawai->nama ?? 'Semua Petugas' }}</td>
                             <td>{{ \Carbon\Carbon::parse($row->waktu_checkin)->format('d-m-Y H:i') }}</td>

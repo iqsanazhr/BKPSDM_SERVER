@@ -142,6 +142,7 @@ class DummyTransactionSeeder extends Seeder
                         'bidang_tujuan_id' => $appointment->bidang_tujuan_id,
                         'pegawai_id' => $appointment->pegawai_id,
                         'resepsionis_id' => $pimpinanUser->id ?? 1,
+                        'keperluan' => $appointment->keperluan,
                         'waktu_checkin' => $waktuCheckin,
                         'waktu_checkout' => $waktuCheckout,
                         'status' => $status === 'selesai' ? 'completed' : 'active',
@@ -211,16 +212,17 @@ class DummyTransactionSeeder extends Seeder
                 $waktuCheckin = $waktuPertemuan->copy()->addMinutes(rand(-15, 15));
                 $waktuCheckout = $status === 'selesai' ? $waktuCheckin->copy()->addMinutes(rand(30, 120)) : null;
 
-                Kunjungan::create([
-                    'tamu_id' => $tamu->id,
-                    'appointment_id' => $appointment->id,
-                    'bidang_tujuan_id' => $appointment->bidang_tujuan_id,
-                    'pegawai_id' => $appointment->pegawai_id,
-                    'resepsionis_id' => $pimpinanUser->id ?? 1,
-                    'waktu_checkin' => $waktuCheckin,
-                    'waktu_checkout' => $waktuCheckout,
-                    'status' => $status === 'selesai' ? 'completed' : 'active',
-                ]);
+                    Kunjungan::create([
+                        'tamu_id' => $tamu->id,
+                        'appointment_id' => $appointment->id,
+                        'bidang_tujuan_id' => $appointment->bidang_tujuan_id,
+                        'pegawai_id' => $appointment->pegawai_id,
+                        'resepsionis_id' => $pimpinanUser->id ?? 1,
+                        'keperluan' => $appointment->keperluan,
+                        'waktu_checkin' => $waktuCheckin,
+                        'waktu_checkout' => $waktuCheckout,
+                        'status' => $status === 'selesai' ? 'completed' : 'active',
+                    ]);
             }
         }
     }

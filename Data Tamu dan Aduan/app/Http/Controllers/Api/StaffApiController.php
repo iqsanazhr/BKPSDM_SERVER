@@ -697,6 +697,13 @@ class StaffApiController extends Controller
             $records = $query->latest()->get();
 
             foreach ($records as $row) {
+                $topikApi = '-';
+                if ($row->appointment && $row->appointment->kategoriMasalah) {
+                    $topikApi = $row->appointment->kategoriMasalah->nama_kategori;
+                } elseif ($row->appointment && $row->appointment->pengaduan && $row->appointment->pengaduan->kategori) {
+                    $topikApi = $row->appointment->pengaduan->kategori->nama_kategori;
+                }
+
                 $data[] = [
                     'nomor_tiket' => $row->appointment->nomor_tiket ?? '-',
                     'tipe' => ($row->appointment && $row->appointment->pengaduan_id) ? 'Aduan' : 'Konsultasi',
@@ -704,7 +711,7 @@ class StaffApiController extends Controller
                     'nik_nip' => $row->tamu->nip ?? $row->tamu->nik ?? '-',
                     'no_hp' => $row->tamu->no_hp ?? '-',
                     'instansi' => $row->tamu->instansi_opd ?? '-',
-                    'topik_masalah' => $row->appointment->kategoriMasalah->nama_kategori ?? '-',
+                    'topik_masalah' => $topikApi,
                     'bidang_tujuan' => $row->bidangTujuan->nama_bidang ?? '-',
                     'pegawai_tujuan' => $row->pegawai->nama ?? 'Semua Petugas',
                     'keperluan' => $row->keperluan ?? '-',
