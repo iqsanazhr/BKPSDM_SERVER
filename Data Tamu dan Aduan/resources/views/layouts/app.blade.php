@@ -208,8 +208,8 @@
 
                     <!-- Right: Notifications, User Dropdown -->
                     <div class="flex items-center gap-x-4 lg:gap-x-6">
-                        <!-- Notifications Dropdown (Real-time Interactive Badge) -->
-                        <div class="relative" x-data="notificationBell()" x-init="initNotifications()" @click.outside="open = false">
+                        <!-- Notifications Dropdown (Interactive Badge) -->
+                        <div class="relative" x-data="notificationBell()" @click.outside="open = false">
                             <button @click="open = !open" class="relative p-2 text-gray-500 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-400 focus:outline-none rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/50 transition">
                                 <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
@@ -414,15 +414,11 @@
             document.addEventListener('alpine:init', () => {
                 Alpine.data('notificationBell', () => ({
                     open: false,
-                    count: 0,
+                    count: {{ auth()->user()->unreadNotifications->count() }},
                     items: [],
-                    interval: null,
 
-                    initNotifications() {
+                    init() {
                         this.fetchNotifications();
-                        this.interval = setInterval(() => {
-                            this.fetchNotifications();
-                        }, 12000);
                     },
 
                     async fetchNotifications() {
