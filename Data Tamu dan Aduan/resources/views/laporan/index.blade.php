@@ -101,8 +101,13 @@
                                         <td class="px-6 py-4 whitespace-nowrap font-bold text-gray-500">
                                             {{ $records->firstItem() + $index }}
                                         </td>
-                                        <td class="px-6 py-4 whitespace-nowrap font-mono font-bold text-indigo-600 dark:text-indigo-400 text-xs">
-                                            {{ $row->appointment->nomor_tiket ?? '-' }}
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            @if($row->appointment && $row->appointment->pengaduan_id)
+                                                <span class="inline-flex items-center rounded-md bg-rose-50 dark:bg-rose-900/30 px-2 py-0.5 text-[10px] font-bold text-rose-700 dark:text-rose-400 ring-1 ring-inset ring-rose-600/20 mb-1">Aduan</span>
+                                            @else
+                                                <span class="inline-flex items-center rounded-md bg-blue-50 dark:bg-blue-900/30 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:text-blue-400 ring-1 ring-inset ring-blue-600/20 mb-1">Konsultasi</span>
+                                            @endif
+                                            <div class="font-mono text-xs text-indigo-600 dark:text-indigo-400 font-bold">{{ $row->appointment->nomor_tiket ?? '-' }}</div>
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap">
                                             <div class="font-bold text-gray-950 dark:text-white">{{ $row->tamu->nama }}</div>
