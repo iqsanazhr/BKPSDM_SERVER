@@ -208,15 +208,15 @@
 
                     <!-- Right: Notifications, User Dropdown -->
                     <div class="flex items-center gap-x-4 lg:gap-x-6">
-                        <!-- Notifications Dropdown (Filament 5 Style) -->
-                        <div class="relative" x-data="{ open: false }" @click.outside="open = false">
+                        <!-- Notifications Dropdown (Real-time Interactive Badge) -->
+                        <div class="relative" x-data="notificationBell()" x-init="initNotifications()" @click.outside="open = false">
                             <button @click="open = !open" class="relative p-2 text-gray-500 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-400 focus:outline-none rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/50 transition">
                                 <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
                                 </svg>
-                                @if(auth()->user()->unreadNotifications->count() > 0)
-                                    <span class="absolute top-1.5 right-1.5 block h-2.5 w-2.5 rounded-full bg-indigo-600 ring-2 ring-white dark:ring-gray-900"></span>
-                                @endif
+                                <template x-if="count > 0">
+                                    <span class="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-rose-600 text-[10px] font-extrabold text-white shadow-sm ring-2 ring-white dark:ring-gray-900 animate-pulse" x-text="count > 99 ? '99+' : count"></span>
+                                </template>
                             </button>
 
                             <!-- Dropdown Menu -->
@@ -231,36 +231,35 @@
                                  style="display: none;">
                                 <div class="px-4 py-2.5 flex justify-between items-center bg-gray-50 dark:bg-gray-800/40">
                                     <span class="font-bold text-sm text-gray-900 dark:text-white heading-font">Notifikasi Baru</span>
-                                    @if(auth()->user()->unreadNotifications->count() > 0)
+                                    <template x-if="count > 0">
                                         <form action="{{ route('notifications.mark-all-read') }}" method="POST">
                                             @csrf
                                             <button type="submit" class="text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-medium">Tandai dibaca</button>
                                         </form>
-                                    @endif
+                                    </template>
                                 </div>
                                 <div class="max-h-64 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-800">
-                                    @forelse(auth()->user()->unreadNotifications->take(5) as $notification)
-                                        @php
-                                            $link = '#';
-                                            if (($notification->data['type'] ?? '') === 'disposisi') {
-                                                $link = route('pengaduan.show', $notification->data['pengaduan_id'] ?? 1);
-                                            } elseif (($notification->data['type'] ?? '') === 'appointment') {
-                                                $link = route('appointments.index');
-                                            }
-                                        @endphp
-                                        <a href="{{ $link }}" class="block px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800/40 transition">
-                                            <span class="inline-flex items-center rounded-md bg-indigo-50 dark:bg-indigo-900/30 px-1.5 py-0.5 text-[10px] font-medium text-indigo-700 dark:text-indigo-400 ring-1 ring-inset ring-indigo-700/10">
-                                                {{ ($notification->data['type'] ?? '') === 'disposisi' ? 'Disposisi' : 'Janji Temu' }}
+                                    <template x-for="item in items" :key="item.id">
+                                        <a :href="item.link" class="block px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800/40 transition">
+                                            <span class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-medium ring-1 ring-inset"
+                                                  :class="{
+                                                      'bg-indigo-50 text-indigo-700 ring-indigo-700/10 dark:bg-indigo-900/30 dark:text-indigo-400': item.type === 'disposisi' || item.type === 'appointment',
+                                                      'bg-emerald-50 text-emerald-700 ring-emerald-700/10 dark:bg-emerald-900/30 dark:text-emerald-400': item.type === 'konsultasi',
+                                                      'bg-amber-50 text-amber-700 ring-amber-700/10 dark:bg-amber-900/30 dark:text-amber-400': item.type !== 'disposisi' && item.type !== 'appointment' && item.type !== 'konsultasi'
+                                                  }"
+                                                  x-text="item.type_label">
                                             </span>
-                                            <p class="text-xs text-gray-700 dark:text-gray-300 font-semibold mt-1">{{ $notification->data['title'] ?? 'Notifikasi' }}</p>
-                                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 line-clamp-2 leading-relaxed">{{ $notification->data['message'] ?? '' }}</p>
-                                            <span class="text-[10px] text-gray-400 dark:text-gray-500 mt-1 block">{{ $notification->created_at->diffForHumans() }}</span>
+                                            <p class="text-xs text-gray-700 dark:text-gray-300 font-semibold mt-1" x-text="item.title"></p>
+                                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 line-clamp-2 leading-relaxed" x-text="item.message"></p>
+                                            <span class="text-[10px] text-gray-400 dark:text-gray-500 mt-1 block" x-text="item.created_at_human"></span>
                                         </a>
-                                    @empty
+                                    </template>
+
+                                    <template x-if="items.length === 0">
                                         <div class="py-8 text-center text-xs text-gray-500 dark:text-gray-400">
                                             Tidak ada notifikasi baru
                                         </div>
-                                    @endforelse
+                                    </template>
                                 </div>
                             </div>
                         </div>
@@ -413,6 +412,31 @@
 
         <script>
             document.addEventListener('alpine:init', () => {
+                Alpine.data('notificationBell', () => ({
+                    open: false,
+                    count: 0,
+                    items: [],
+                    interval: null,
+
+                    initNotifications() {
+                        this.fetchNotifications();
+                        this.interval = setInterval(() => {
+                            this.fetchNotifications();
+                        }, 12000);
+                    },
+
+                    async fetchNotifications() {
+                        try {
+                            const res = await fetch("{{ route('notifications.unread') }}");
+                            if (res.ok) {
+                                const data = await res.json();
+                                this.count = data.count || 0;
+                                this.items = data.notifications || [];
+                            }
+                        } catch (e) {}
+                    }
+                }));
+
                 Alpine.data('globalConfirm', () => ({
                     isOpen: false,
                     title: 'Konfirmasi',

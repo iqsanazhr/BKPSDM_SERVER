@@ -88,4 +88,37 @@ class DashboardController extends Controller
         auth()->user()->unreadNotifications->markAsRead();
         return redirect()->back()->with('success', 'Semua notifikasi telah ditandai sebagai dibaca.');
     }
+
+    public function getUnreadNotifications()
+    {
+        $user = auth()->user();
+        $unread = $user->unreadNotifications()->take(10)->get()->map(function($notification) {
+            $data = $notification->data ?? [];
+            $type = $data['type'] ?? 'info';
+            
+            $link = '#';
+            if ($type === 'disposisi') {
+                $link = route('pengaduan.show', $data['pengaduan_id'] ?? 1);
+            } elseif ($type === 'appointment') {
+                $link = route('appointments.index');
+            } elseif ($type === 'konsultasi') {
+                $link = route('staff.konsultasi.index');
+            }
+
+            return [
+                'id' => $notification->id,
+                'title' => $data['title'] ?? 'Notifikasi Baru',
+                'message' => $data['message'] ?? '',
+                'type' => $type,
+                'type_label' => ucfirst($type),
+                'link' => $link,
+                'created_at_human' => $notification->created_at->diffForHumans(),
+            ];
+        });
+
+        return response()->json([
+            'count' => $user->unreadNotifications()->count(),
+            'notifications' => $unread,
+        ]);
+    }
 }
