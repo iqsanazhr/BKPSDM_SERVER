@@ -98,7 +98,19 @@ class StaffKonsultasiController extends Controller
             ->where('is_read', false)
             ->update(['is_read' => true]);
 
-        $messages = $konsultasi->messages()->with('sender')->oldest()->get();
+        // Jika dibuka oleh Staf lama (Staf A yang telah mengalihkan tiket ke Staf B),
+        // filter pesan hanya sampai pada pesan pengalihan sistem agar pesan baru dari Staf B / ASN tidak bocor
+        if ($konsultasi->staff_id !== $user->id && !$user->hasRole('Super Admin') && !$user->hasRole('Kepala BKPSDM') && !$user->hasRole('Admin Bidang')) {
+            $transferMsg = $konsultasi->messages()->where('message', 'like', '%PENANGANAN KONSULTASI DIALIHKAN%')->first();
+            if ($transferMsg) {
+                $messages = $konsultasi->messages()->where('id', '<=', $transferMsg->id)->with('sender')->oldest()->get();
+            } else {
+                $messages = $konsultasi->messages()->with('sender')->oldest()->get();
+            }
+        } else {
+            $messages = $konsultasi->messages()->with('sender')->oldest()->get();
+        }
+
         $allStaff = User::where('is_active', true)->where('id', '!=', Auth::id())->with('bidang')->get();
 
         return view('staff.konsultasi.chat_room', compact('konsultasi', 'messages', 'allStaff'));
