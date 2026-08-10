@@ -113,28 +113,40 @@ class StaffApiController extends Controller
         $isGlobalRole = $user->hasRole('Super Admin') || $user->hasRole('Resepsionis');
         $todayStr = \Carbon\Carbon::today()->toDateString();
 
-        // Buku Tamu Hari Ini (Count Appointments / Kunjungan for today)
-        $appointmentTodayQuery = Appointment::query()->where(function($q) use ($todayStr) {
-            $q->whereDate('waktu_diajukan', $todayStr)
-              ->orWhereHas('kunjungan', function($k) use ($todayStr) {
-                  $k->whereDate('waktu_checkin', $todayStr)
-                    ->orWhereDate('created_at', $todayStr);
-              });
-        });
+        // Buku Tamu Digital Hari Ini (Hitung Kunjungan Fisik Berdasarkan waktu_checkin Hari Ini)
+        $kunjunganHariIniQuery = \App\Models\Kunjungan::query()
+            ->whereDate('waktu_checkin', $todayStr);
 
-        if (!$isGlobalRole && $user->bidang_id) {
-            $appointmentTodayQuery->where('bidang_tujuan_id', $user->bidang_id);
+        if (!$isGlobalRole) {
+            if ($user->hasRole('Admin Bidang') && $user->bidang_id) {
+                $kunjunganHariIniQuery->where('bidang_tujuan_id', $user->bidang_id);
+            } elseif ($user->hasRole('Pegawai')) {
+                $pegawai = \App\Models\Pegawai::where('nip', $user->nip)->orWhere('user_id', $user->id)->first();
+                if ($pegawai) {
+                    $kunjunganHariIniQuery->where('pegawai_id', $pegawai->id);
+                } else {
+                    $kunjunganHariIniQuery->where('id', 0);
+                }
+            }
         }
 
-        $tamuHariIni = $appointmentTodayQuery->count();
+        $tamuHariIni = $kunjunganHariIniQuery->count();
         $totalTamu = Tamu::count();
 
         $konsultasiQuery = KonsultasiOnline::query();
-        if (!$isGlobalRole && $user->bidang_id) {
+        if ($user->hasRole('Super Admin') || $user->hasRole('Kepala BKPSDM') || $user->hasRole('Resepsionis')) {
+            // Super Admin/Kepala BKPSDM/Resepsionis melihat semua
+        } elseif ($user->hasRole('Admin Bidang')) {
             $konsultasiQuery->where(function($q) use ($user) {
                 $q->where('bidang_id', $user->bidang_id)
-                  ->orWhere('staff_id', $user->id)
-                  ->orWhereNull('bidang_id');
+                  ->orWhere('staff_id', $user->id);
+            });
+        } elseif ($user->hasRole('Pegawai')) {
+            $konsultasiQuery->where(function($q) use ($user) {
+                $q->where('staff_id', $user->id)
+                  ->orWhereHas('kategori', function($k) use ($user) {
+                      $k->where('default_staff_id', $user->id);
+                  });
             });
         }
 
@@ -144,6 +156,7 @@ class StaffApiController extends Controller
             'konsultasi_submitted' => (clone $konsultasiQuery)->where('status', 'submitted')->count(),
             'konsultasi_in_chat' => (clone $konsultasiQuery)->where('status', 'in_chat')->count(),
             'konsultasi_scheduled' => (clone $konsultasiQuery)->whereIn('status', ['scheduled_gmeet', 'scheduled_office'])->count(),
+            'konsultasi_transferred' => (clone $konsultasiQuery)->where('status', 'transferred')->count(),
             'konsultasi_closed' => (clone $konsultasiQuery)->where('status', 'closed')->count(),
             'total_konsultasi' => (clone $konsultasiQuery)->count(),
         ];
@@ -166,8 +179,15 @@ class StaffApiController extends Controller
 
         $query = \App\Models\Appointment::with(['tamu', 'bidangTujuan', 'pegawai'])->orderBy('waktu_diajukan', 'desc');
 
-        if (!$isGlobalRole && $user->bidang_id) {
+        if ($user->hasRole('Admin Bidang') && $user->bidang_id) {
             $query->where('bidang_tujuan_id', $user->bidang_id);
+        } elseif ($user->hasRole('Pegawai')) {
+            $pegawai = \App\Models\Pegawai::where('nip', $user->nip)->orWhere('user_id', $user->id)->first();
+            if ($pegawai) {
+                $query->where('pegawai_id', $pegawai->id);
+            } else {
+                $query->where('id', 0);
+            }
         }
 
         if ($search) {
@@ -184,13 +204,8 @@ class StaffApiController extends Controller
         $todayStr = \Carbon\Carbon::today()->toDateString();
 
         if ($filter === 'today') {
-            $query->where(function($q) use ($todayStr) {
-                $q->whereDate('waktu_diajukan', $todayStr)
-                  ->orWhereHas('kunjungan', function($k) use ($todayStr) {
-                      $k->whereDate('waktu_checkin', $todayStr)
-                        ->orWhereDate('created_at', $todayStr);
-                  });
-            });
+            $query->whereDate('waktu_diajukan', $todayStr)
+                  ->whereIn('status', ['disetujui', 'diproses']);
         } elseif ($filter === 'terlewat') {
             $query->whereDate('waktu_diajukan', '<', $todayStr)
                   ->whereIn('status', ['pending', 'disetujui', 'diproses']);
@@ -200,17 +215,19 @@ class StaffApiController extends Controller
 
         // Calculate Stats Count for Badges
         $baseQuery = \App\Models\Appointment::query();
-        if (!$isGlobalRole && $user->bidang_id) {
+        if ($user->hasRole('Admin Bidang') && $user->bidang_id) {
             $baseQuery->where('bidang_tujuan_id', $user->bidang_id);
+        } elseif ($user->hasRole('Pegawai')) {
+            $pegawai = \App\Models\Pegawai::where('nip', $user->nip)->orWhere('user_id', $user->id)->first();
+            if ($pegawai) {
+                $baseQuery->where('pegawai_id', $pegawai->id);
+            } else {
+                $baseQuery->where('id', 0);
+            }
         }
 
-        $todayCount = (clone $baseQuery)->where(function($q) use ($todayStr) {
-            $q->whereDate('waktu_diajukan', $todayStr)
-              ->orWhereHas('kunjungan', function($k) use ($todayStr) {
-                  $k->whereDate('waktu_checkin', $todayStr)
-                    ->orWhereDate('created_at', $todayStr);
-              });
-        })->count();
+        $todayCount = (clone $baseQuery)->whereDate('waktu_diajukan', $todayStr)
+            ->whereIn('status', ['disetujui', 'diproses'])->count();
         $terlewatCount = (clone $baseQuery)->whereDate('waktu_diajukan', '<', $todayStr)
             ->whereIn('status', ['pending', 'disetujui', 'diproses'])->count();
         $allCount = (clone $baseQuery)->count();
@@ -237,11 +254,19 @@ class StaffApiController extends Controller
 
         $query = KonsultasiOnline::with(['kategori', 'bidang', 'staff'])->latest();
 
-        if (!$user->hasRole('Super Admin') && !$user->hasRole('Resepsionis') && $user->bidang_id) {
+        if ($user->hasRole('Super Admin') || $user->hasRole('Kepala BKPSDM') || $user->hasRole('Resepsionis')) {
+            // Super Admin/Kepala BKPSDM/Resepsionis melihat semua
+        } elseif ($user->hasRole('Admin Bidang')) {
             $query->where(function($q) use ($user) {
                 $q->where('bidang_id', $user->bidang_id)
-                  ->orWhere('staff_id', $user->id)
-                  ->orWhereNull('bidang_id');
+                  ->orWhere('staff_id', $user->id);
+            });
+        } elseif ($user->hasRole('Pegawai')) {
+            $query->where(function($q) use ($user) {
+                $q->where('staff_id', $user->id)
+                  ->orWhereHas('kategori', function($k) use ($user) {
+                      $k->where('default_staff_id', $user->id);
+                  });
             });
         }
 
@@ -315,7 +340,18 @@ class StaffApiController extends Controller
             ->where('is_read', false)
             ->update(['is_read' => true]);
 
-        $messages = KonsultasiMessage::where('konsultasi_id', $konsultasi->id)->with('sender')->oldest()->get();
+        // Jika dibuka oleh Staf lama (Staf A yang telah mengalihkan tiket ke Staf B),
+        // filter pesan hanya sampai pada pesan pengalihan sistem agar pesan baru dari Staf B / ASN tidak bocor
+        if ($konsultasi->staff_id !== $user->id && !$user->hasRole('Super Admin') && !$user->hasRole('Kepala BKPSDM') && !$user->hasRole('Admin Bidang')) {
+            $transferMsg = KonsultasiMessage::where('konsultasi_id', $konsultasi->id)->where('message', 'like', '%PENANGANAN KONSULTASI DIALIHKAN%')->first();
+            if ($transferMsg) {
+                $messages = KonsultasiMessage::where('konsultasi_id', $konsultasi->id)->where('id', '<=', $transferMsg->id)->with('sender')->oldest()->get();
+            } else {
+                $messages = KonsultasiMessage::where('konsultasi_id', $konsultasi->id)->with('sender')->oldest()->get();
+            }
+        } else {
+            $messages = KonsultasiMessage::where('konsultasi_id', $konsultasi->id)->with('sender')->oldest()->get();
+        }
 
         return response()->json([
             'success' => true,
@@ -553,6 +589,7 @@ class StaffApiController extends Controller
         $konsultasi->update([
             'staff_id' => $newStaff->id,
             'bidang_id' => $newStaff->bidang_id ?? $konsultasi->bidang_id,
+            'status' => 'transferred',
         ]);
 
         // Buat pesan pengalihan pada riwayat chat
@@ -592,6 +629,7 @@ class StaffApiController extends Controller
 
     /**
      * Get Calendar Events for Mobile Staff App
+     * Identik dengan web AppointmentController::calendarEvents()
      */
     public function getCalendarEvents(Request $request)
     {
@@ -599,17 +637,29 @@ class StaffApiController extends Controller
 
         // 1. Appointments (Buku Tamu / Janji Temu)
         $apptQuery = \App\Models\Appointment::with(['tamu', 'bidangTujuan', 'pegawai']);
-        if (!$user->hasRole('Super Admin') && $user->bidang_id) {
-            $apptQuery->where('bidang_tujuan_id', $user->bidang_id);
-        }
-        $appointments = $apptQuery->get();
 
+        if ($user->hasRole('Admin Bidang')) {
+            $apptQuery->where('bidang_tujuan_id', $user->bidang_id);
+        } elseif ($user->hasRole('Pegawai')) {
+            $pegawai = \App\Models\Pegawai::where('nip', $user->nip)->orWhere('user_id', $user->id)->first();
+            if ($pegawai) {
+                $apptQuery->where('pegawai_id', $pegawai->id);
+            } else {
+                $apptQuery->where('id', 0);
+            }
+        }
+
+        $appointments = $apptQuery->get();
         $events = [];
 
         foreach ($appointments as $appt) {
+            $isPast = \Carbon\Carbon::parse($appt->waktu_diajukan)->startOfDay()->isBefore(\Carbon\Carbon::today());
+            $isMissed = $isPast && in_array($appt->status, ['pending', 'disetujui', 'diproses']);
+            $titlePrefix = $isMissed ? '[TERLEWAT] ' : '';
+
             $events[] = [
                 'id' => 'appt-' . $appt->id,
-                'title' => '[Buku Tamu] ' . ($appt->tamu->nama ?? 'Tamu') . ' - ' . ($appt->bidangTujuan->nama_bidang ?? 'Umum'),
+                'title' => $titlePrefix . '[Buku Tamu] ' . ($appt->tamu->nama ?? 'Tamu') . ' - ' . ($appt->bidangTujuan->nama_bidang ?? 'Umum'),
                 'nama_pemohon' => $appt->tamu->nama ?? '-',
                 'instansi' => $appt->tamu->instansi_opd ?? '-',
                 'no_hp' => $appt->tamu->no_hp ?? '-',
@@ -622,24 +672,33 @@ class StaffApiController extends Controller
         }
 
         // 2. Konsultasi Online (Jadwal Pertemuan GMeet / Office)
-        $konsultasiQuery = KonsultasiOnline::with(['kategori', 'bidang'])
+        $konsultasiQuery = KonsultasiOnline::with(['kategori', 'bidang', 'staff', 'asn'])
             ->whereNotNull('jadwal_pertemuan');
-        if (!$user->hasRole('Super Admin') && $user->bidang_id) {
+
+        if ($user->hasRole('Admin Bidang')) {
             $konsultasiQuery->where('bidang_id', $user->bidang_id);
+        } elseif ($user->hasRole('Pegawai')) {
+            $konsultasiQuery->where('staff_id', $user->id);
         }
+
         $konsultasis = $konsultasiQuery->get();
 
         foreach ($konsultasis as $kon) {
+            $isGMeet = $kon->metode_penanganan === 'gmeet' || $kon->status === 'scheduled_gmeet';
+            $tipe = $isGMeet ? 'gmeet' : 'tatap_muka';
+            $tipeLabel = $isGMeet ? '[GMeet Online] ' : '[Tatap Muka Online] ';
+            $namaPemohon = $kon->nama_pemohon ?? ($kon->asn->name ?? 'ASN');
+
             $events[] = [
                 'id' => 'kon-' . $kon->id,
-                'title' => '[Konsultasi] ' . $kon->nama_pemohon . ' - ' . ($kon->kategori->nama_kategori ?? 'Konsultasi'),
-                'nama_pemohon' => $kon->nama_pemohon,
+                'title' => $tipeLabel . $namaPemohon . ' - ' . $kon->judul,
+                'nama_pemohon' => $namaPemohon,
                 'instansi' => $kon->instansi_pemohon ?? '-',
                 'no_hp' => $kon->no_hp_pemohon ?? '-',
                 'waktu' => $kon->jadwal_pertemuan,
                 'keperluan' => $kon->judul . ($kon->catatan_staff ? ' (' . $kon->catatan_staff . ')' : ''),
                 'status' => $kon->status,
-                'type' => $kon->metode_penanganan ?? 'gmeet',
+                'type' => $tipe,
                 'kode_tiket' => $kon->kode_tiket,
                 'link_gmeet' => $kon->link_gmeet,
             ];
@@ -679,7 +738,7 @@ class StaffApiController extends Controller
         $data = [];
 
         if ($jenisLaporan === 'tamu') {
-            $query = \App\Models\Kunjungan::with(['tamu', 'bidangTujuan', 'pegawai', 'appointment'])
+            $query = \App\Models\Kunjungan::with(['tamu', 'bidangTujuan', 'pegawai', 'appointment.kategoriMasalah.bidang', 'appointment.pengaduan.kategori'])
                 ->whereBetween('waktu_checkin', [$start, $end]);
 
             // Role-based filter (identik dengan web)
@@ -698,11 +757,23 @@ class StaffApiController extends Controller
 
             foreach ($records as $row) {
                 $topikApi = '-';
+                $kategoriAduanApi = '-';
+                $bidangApi = $row->bidangTujuan->nama_bidang ?? '-';
+
                 if ($row->appointment && $row->appointment->kategoriMasalah) {
                     $topikApi = $row->appointment->kategoriMasalah->nama_kategori;
-                } elseif ($row->appointment && $row->appointment->pengaduan && $row->appointment->pengaduan->kategori) {
-                    $topikApi = $row->appointment->pengaduan->kategori->nama_kategori;
+                    if ($row->appointment->kategoriMasalah->bidang) {
+                        $bidangApi = $row->appointment->kategoriMasalah->bidang->nama_bidang;
+                    }
                 }
+                if ($row->appointment && $row->appointment->pengaduan && $row->appointment->pengaduan->kategori) {
+                    $kategoriAduanApi = $row->appointment->pengaduan->kategori->nama_kategori;
+                    if ($topikApi === '-') {
+                        $topikApi = $kategoriAduanApi;
+                    }
+                }
+
+                $rincianTeks = ($row->appointment && $row->appointment->pengaduan) ? $row->appointment->pengaduan->isi_aduan : ($row->keperluan ?? '-');
 
                 $data[] = [
                     'nomor_tiket' => $row->appointment->nomor_tiket ?? '-',
@@ -712,9 +783,10 @@ class StaffApiController extends Controller
                     'no_hp' => $row->tamu->no_hp ?? '-',
                     'instansi' => $row->tamu->instansi_opd ?? '-',
                     'topik_masalah' => $topikApi,
-                    'bidang_tujuan' => $row->bidangTujuan->nama_bidang ?? '-',
+                    'kategori_aduan' => $kategoriAduanApi,
+                    'bidang_tujuan' => $bidangApi,
                     'pegawai_tujuan' => $row->pegawai->nama ?? 'Semua Petugas',
-                    'keperluan' => $row->keperluan ?? '-',
+                    'keperluan' => $rincianTeks,
                     'waktu_checkin' => $row->waktu_checkin,
                     'waktu_checkout' => $row->waktu_checkout,
                     'status' => $row->status ?? '-',
@@ -758,10 +830,7 @@ class StaffApiController extends Controller
             if ($user->hasRole('Admin Bidang')) {
                 $query->where('bidang_id', $user->bidang_id);
             } elseif ($user->hasRole('Pegawai')) {
-                $query->where(function($q) use ($user) {
-                    $q->where('staff_id', $user->id)
-                      ->orWhere('bidang_id', $user->bidang_id);
-                });
+                $query->where('staff_id', $user->id);
             }
 
             $records = $query->latest()->get();
@@ -958,6 +1027,13 @@ class StaffApiController extends Controller
             ], 401);
         }
 
+        if (!$user->hasRole('Super Admin') && !$user->hasRole('Resepsionis')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak. Fitur registrasi kunjungan dan check-in hanya untuk Resepsionis atau Super Admin.',
+            ], 403);
+        }
+
         $request->validate([
             'jenis_tamu' => 'required|in:terdaftar,asn,umum',
             'tamu_id' => 'required_if:jenis_tamu,terdaftar|nullable|exists:tamus,id',
@@ -983,7 +1059,8 @@ class StaffApiController extends Controller
             $masalah = \App\Models\LayananOnlineKategori::find($request->masalah_id);
             if ($masalah) {
                 $bidangTujuanId = $masalah->bidang_id;
-                $pegawaiId = $masalah->default_staff_id;
+                $pegawaiModel = \App\Models\Pegawai::where('user_id', $masalah->default_staff_id)->first();
+                $pegawaiId = $pegawaiModel ? $pegawaiModel->id : $masalah->default_staff_id;
             }
         }
 
@@ -1020,6 +1097,7 @@ class StaffApiController extends Controller
             'tamu_id' => $tamu->id,
             'nomor_tiket' => $nomorTiketKns,
             'pengaduan_id' => $pengaduanId,
+            'masalah_id' => $request->masalah_id,
             'bidang_tujuan_id' => $bidangTujuanId,
             'pegawai_id' => $pegawaiId,
             'keperluan' => $request->keperluan,
@@ -1029,7 +1107,7 @@ class StaffApiController extends Controller
 
         // 4. Auto Check-In Logic (Matching Web KunjunganController@storeCheckin)
         if ($shouldAutoCheckIn) {
-            Kunjungan::create([
+            $kunjungan = Kunjungan::create([
                 'tamu_id' => $tamu->id,
                 'appointment_id' => $appointment->id,
                 'bidang_tujuan_id' => $bidangTujuanId,
@@ -1038,6 +1116,16 @@ class StaffApiController extends Controller
                 'waktu_checkin' => Carbon::now(),
                 'status' => 'active',
             ]);
+
+            // Kirim Notifikasi Tamu Check-In ke Staf / Bidang Tujuan
+            $usersToNotify = \App\Models\User::where('bidang_id', $kunjungan->bidang_tujuan_id)->get();
+            if ($usersToNotify->isNotEmpty()) {
+                try {
+                    \Illuminate\Support\Facades\Notification::send($usersToNotify, new \App\Notifications\TamuCheckInNotification($kunjungan));
+                } catch (\Exception $e) {
+                    \Log::warning("Gagal kirim notif checkin: " . $e->getMessage());
+                }
+            }
 
             $message = 'Tamu ' . $tamu->nama . ' berhasil check-in.';
         } else {
@@ -1064,6 +1152,13 @@ class StaffApiController extends Controller
                 'success' => false,
                 'message' => 'Sesi login telah berakhir.',
             ], 401);
+        }
+
+        if (!$user->hasRole('Super Admin') && !$user->hasRole('Resepsionis')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak. Fitur check-out tamu hanya untuk Resepsionis atau Super Admin.',
+            ], 403);
         }
 
         $request->validate([
@@ -1110,6 +1205,18 @@ class StaffApiController extends Controller
 
         // Update Appointment status to selesai
         $appointment->update(['status' => 'selesai']);
+
+        // Kirim Notifikasi Tamu Check-Out ke Staf / Bidang Tujuan
+        if ($kunjungan) {
+            $usersToNotify = \App\Models\User::where('bidang_id', $kunjungan->bidang_tujuan_id)->get();
+            if ($usersToNotify->isNotEmpty()) {
+                try {
+                    \Illuminate\Support\Facades\Notification::send($usersToNotify, new \App\Notifications\TamuCheckOutNotification($kunjungan));
+                } catch (\Exception $e) {
+                    \Log::warning("Gagal kirim notif checkout: " . $e->getMessage());
+                }
+            }
+        }
 
         // Update Pengaduan status if applicable and completed
         if ($appointment->pengaduan && $request->checkout_status === 'selesai') {

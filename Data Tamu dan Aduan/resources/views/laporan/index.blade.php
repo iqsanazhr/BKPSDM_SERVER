@@ -86,13 +86,14 @@
                             <thead>
                                 <tr class="bg-gray-50 dark:bg-gray-800/40 border-b border-gray-100 dark:border-gray-800 text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                     <th class="px-6 py-3.5 whitespace-nowrap">No</th>
-                                    <th class="px-6 py-3.5 whitespace-nowrap">Kode Tiket</th>
-                                    <th class="px-6 py-3.5 whitespace-nowrap">Nama Tamu / Pemohon</th>
-                                    <th class="px-6 py-3.5 whitespace-nowrap">Kategori & Bidang</th>
-                                    <th class="px-6 py-3.5 whitespace-nowrap">Petugas Staff</th>
-                                    <th class="px-6 py-3.5 whitespace-nowrap">Detail Keperluan / Masalah</th>
+                                    <th class="px-6 py-3.5 whitespace-nowrap">Kode Tiket & Tipe</th>
+                                    <th class="px-6 py-3.5 whitespace-nowrap">Nama & NIK/NIP</th>
+                                    <th class="px-6 py-3.5 whitespace-nowrap">Kontak & Instansi</th>
+                                    <th class="px-6 py-3.5 whitespace-nowrap">Topik Masalah</th>
+                                    <th class="px-6 py-3.5 whitespace-nowrap">Bidang & Petugas</th>
+                                    <th class="px-6 py-3.5 whitespace-nowrap">Detail Keperluan / Rincian</th>
+                                    <th class="px-6 py-3.5 whitespace-nowrap">Check-In / Out</th>
                                     <th class="px-6 py-3.5 whitespace-nowrap">Status</th>
-                                    <th class="px-6 py-3.5 whitespace-nowrap">Tanggal Check-In</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-100 dark:divide-gray-800/60 text-sm text-gray-700 dark:text-gray-300">
@@ -111,25 +112,38 @@
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap">
                                             <div class="font-bold text-gray-950 dark:text-white">{{ $row->tamu->nama }}</div>
-                                            <div class="text-[11px] text-gray-400">NIP/Instansi: {{ $row->tamu->instansi_opd ?? $row->tamu->nip ?? '-' }}</div>
+                                            <div class="text-[11px] text-gray-400">NIP/NIK: {{ $row->tamu->nip ?? $row->tamu->nik ?? '-' }}</div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="font-semibold text-gray-900 dark:text-white text-xs">{{ $row->tamu->no_hp ?? '-' }}</div>
+                                            <div class="text-[11px] text-gray-400">{{ $row->tamu->instansi_opd ?? '-' }}</div>
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap">
                                             @php
                                                 $topikNama = null;
+                                                $kategoriAduanNama = null;
                                                 if ($row->appointment && $row->appointment->kategoriMasalah) {
                                                     $topikNama = $row->appointment->kategoriMasalah->nama_kategori;
-                                                } elseif ($row->appointment && $row->appointment->pengaduan && $row->appointment->pengaduan->kategori) {
-                                                    $topikNama = $row->appointment->pengaduan->kategori->nama_kategori;
+                                                }
+                                                if ($row->appointment && $row->appointment->pengaduan && $row->appointment->pengaduan->kategori) {
+                                                    $kategoriAduanNama = $row->appointment->pengaduan->kategori->nama_kategori;
                                                 }
                                             @endphp
-                                            <span class="inline-flex items-center rounded-md bg-blue-50 dark:bg-blue-950/40 px-2 py-0.5 text-[10px] font-semibold text-blue-700 dark:text-blue-300 ring-1 ring-inset ring-blue-600/20">
-                                                {{ $topikNama ?? 'Konsultasi Umum' }}
+                                            <span class="inline-flex items-center rounded-md bg-indigo-50 dark:bg-indigo-950/40 px-2 py-1 text-[11px] font-bold text-indigo-700 dark:text-indigo-300 ring-1 ring-inset ring-indigo-600/20">
+                                                {{ $topikNama ?? ($kategoriAduanNama ?? 'Konsultasi Umum') }}
                                             </span>
-                                            <div class="text-[11px] text-indigo-500 dark:text-indigo-400 font-semibold mt-1">
+                                            @if($kategoriAduanNama && $topikNama)
+                                                <div class="mt-1">
+                                                    <span class="inline-flex items-center rounded-md bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 text-[10px] font-bold text-rose-700 dark:text-rose-300 ring-1 ring-inset ring-rose-600/20">
+                                                        Aduan: {{ $kategoriAduanNama }}
+                                                    </span>
+                                                </div>
+                                            @endif
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400">
                                                 {{ $row->bidangTujuan->nama_bidang ?? 'Sekretariat' }}
                                             </div>
-                                        </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-xs font-semibold text-gray-700 dark:text-gray-300">
                                             @php
                                                 $petugasNama = null;
                                                 if ($row->appointment && $row->appointment->kategoriMasalah && $row->appointment->kategoriMasalah->defaultStaff) {
@@ -140,10 +154,15 @@
                                                     $petugasNama = $row->appointment->pegawai->nama;
                                                 }
                                             @endphp
-                                            {{ $petugasNama ?? 'Semua Petugas' }}
+                                            <div class="text-[11px] text-gray-500 dark:text-gray-400">
+                                                {{ $petugasNama ?? 'Semua Petugas' }}
+                                            </div>
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-gray-500 dark:text-gray-400 max-w-xs truncate font-medium">
-                                            <div class="font-semibold text-gray-900 dark:text-white truncate">{{ $row->keperluan }}</div>
+                                            @php
+                                                $rincianTeks = ($row->appointment && $row->appointment->pengaduan) ? $row->appointment->pengaduan->isi_aduan : $row->keperluan;
+                                            @endphp
+                                            <div class="font-semibold text-gray-900 dark:text-white truncate" title="{{ $rincianTeks }}">{{ $rincianTeks }}</div>
                                             <div class="text-[10px] text-gray-400 uppercase font-bold">
                                                 @if($row->appointment && $row->appointment->pengaduan_id)
                                                     <span class="text-rose-600 dark:text-rose-400">Pengaduan Onsite</span>
@@ -152,15 +171,20 @@
                                                 @endif
                                             </div>
                                         </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-gray-500 dark:text-gray-400 font-medium text-xs">
+                                            <div>In: <span class="font-semibold text-gray-800 dark:text-gray-200">{{ \Carbon\Carbon::parse($row->waktu_checkin)->format('d/m/Y H:i') }}</span></div>
+                                            @if($row->waktu_checkout)
+                                                <div class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">Out: {{ \Carbon\Carbon::parse($row->waktu_checkout)->format('d/m/Y H:i') }}</div>
+                                            @else
+                                                <div class="text-[11px] text-amber-500 font-medium">- Belum Out -</div>
+                                            @endif
+                                        </td>
                                         <td class="px-6 py-4 whitespace-nowrap">
                                             @if($row->waktu_checkout)
                                                 <span class="inline-flex items-center rounded-md bg-emerald-50 dark:bg-emerald-950/30 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-400 ring-1 ring-inset ring-emerald-600/20 uppercase">SELESAI</span>
                                             @else
                                                 <span class="inline-flex items-center rounded-md bg-amber-50 dark:bg-amber-950/30 px-1.5 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-400 ring-1 ring-inset ring-amber-600/20 uppercase">AKTIF</span>
                                             @endif
-                                        </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-gray-500 dark:text-gray-400 font-medium text-xs">
-                                            {{ \Carbon\Carbon::parse($row->waktu_checkin)->format('d/m/Y H:i') }}
                                         </td>
                                     </tr>
                                 @endforeach

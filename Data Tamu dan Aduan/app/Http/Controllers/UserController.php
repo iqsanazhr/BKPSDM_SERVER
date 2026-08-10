@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\Bidang;
+use App\Models\Pegawai;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -75,6 +76,11 @@ class UserController extends Controller
 
         $user->assignRole($validated['role']);
 
+        // Sinkronisasi: jika role Admin Bidang, set sebagai kepala bidang
+        if ($validated['role'] === 'Admin Bidang' && $validated['bidang_id']) {
+            $this->syncBidangKepalaBidang($user, 'Admin Bidang', null);
+        }
+
         return redirect()->route('users.index')->with('success', 'Akun pengguna berhasil ditambahkan.');
     }
 
@@ -107,6 +113,9 @@ class UserController extends Controller
             'is_active' => 'boolean',
         ]);
 
+        // Simpan role lama sebelum update
+        $oldRole = $user->getRoleNames()->first();
+
         $updateData = [
             'name' => $validated['name'],
             'username' => $validated['username'],
@@ -127,7 +136,58 @@ class UserController extends Controller
         // Sync role, menggantikan role lama
         $user->syncRoles([$validated['role']]);
 
+        // Sinkronisasi kepala bidang di tabel bidangs
+        $newRole = $validated['role'];
+        if ($oldRole !== $newRole || $user->wasChanged('bidang_id')) {
+            $this->syncBidangKepalaBidang($user, $newRole, $oldRole);
+        }
+
         return redirect()->route('users.index')->with('success', 'Data akun berhasil diperbarui.');
+    }
+
+    /**
+     * Sinkronisasi kepala bidang di tabel bidangs saat role user berubah.
+     * - Jika user diubah KE 'Admin Bidang': set user sebagai kepala_bidang_id di bidangnya
+     * - Jika user diubah DARI 'Admin Bidang': hapus user dari kepala_bidang_id
+     */
+    private function syncBidangKepalaBidang(User $user, string $newRole, ?string $oldRole)
+    {
+        // Cari pegawai yang terkait dengan user ini
+        $pegawai = Pegawai::where('user_id', $user->id)->first();
+
+        // Jika role berubah DARI Admin Bidang ke role lain
+        if ($oldRole === 'Admin Bidang' && $newRole !== 'Admin Bidang') {
+            // Hapus user dari kepala bidang di semua bidang
+            if ($pegawai) {
+                Bidang::where('kepala_bidang_id', $pegawai->id)->update(['kepala_bidang_id' => null]);
+            }
+        }
+
+        // Jika role berubah KE Admin Bidang
+        if ($newRole === 'Admin Bidang' && $user->bidang_id) {
+            if ($pegawai) {
+                // Copot kepala bidang lama di bidang ini (ubah role-nya ke Pegawai)
+                $bidang = Bidang::find($user->bidang_id);
+                if ($bidang && $bidang->kepala_bidang_id && $bidang->kepala_bidang_id != $pegawai->id) {
+                    $oldKepala = Pegawai::find($bidang->kepala_bidang_id);
+                    if ($oldKepala && $oldKepala->user_id) {
+                        $oldKepalUser = User::find($oldKepala->user_id);
+                        if ($oldKepalUser && $oldKepalUser->hasRole('Admin Bidang')) {
+                            // Cek apakah masih jadi kepala bidang di bidang lain
+                            $masihKepalaLain = Bidang::where('kepala_bidang_id', $oldKepala->id)
+                                ->where('id', '!=', $bidang->id)
+                                ->exists();
+                            if (!$masihKepalaLain) {
+                                $oldKepalUser->syncRoles(['Pegawai']);
+                            }
+                        }
+                    }
+                }
+
+                // Set user ini sebagai kepala bidang baru
+                Bidang::where('id', $user->bidang_id)->update(['kepala_bidang_id' => $pegawai->id]);
+            }
+        }
     }
 
     /**
@@ -143,8 +203,15 @@ class UserController extends Controller
             return redirect()->back()->with('error', 'Tidak dapat menghapus Super Admin terakhir.');
         }
 
+        // Hapus dari kepala bidang jika ada
+        $pegawai = Pegawai::where('user_id', $user->id)->first();
+        if ($pegawai) {
+            Bidang::where('kepala_bidang_id', $pegawai->id)->update(['kepala_bidang_id' => null]);
+        }
+
         $user->delete();
 
         return redirect()->route('users.index')->with('success', 'Akun pengguna berhasil dihapus.');
     }
 }
+

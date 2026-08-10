@@ -98,10 +98,17 @@ class AppointmentController extends Controller
         });
 
         // Ambil Jadwal Konsultasi Online (Tatap Muka & Google Meet)
-        $konsultasiScheduled = \App\Models\KonsultasiOnline::with(['asn', 'bidang', 'staff'])
+        $konsultasiQuery = \App\Models\KonsultasiOnline::with(['asn', 'bidang', 'staff'])
             ->whereNotNull('jadwal_pertemuan')
-            ->whereIn('status', ['scheduled_office', 'scheduled_gmeet', 'closed'])
-            ->get();
+            ->whereIn('status', ['scheduled_office', 'scheduled_gmeet', 'closed']);
+
+        if ($user->hasRole('Admin Bidang')) {
+            $konsultasiQuery->where('bidang_id', $user->bidang_id);
+        } elseif ($user->hasRole('Pegawai')) {
+            $konsultasiQuery->where('staff_id', $user->id);
+        }
+
+        $konsultasiScheduled = $konsultasiQuery->get();
 
         $onlineEvents = $konsultasiScheduled->map(function ($konsul) {
             $isGMeet = $konsul->metode_penanganan === 'gmeet' || $konsul->status === 'scheduled_gmeet';
@@ -147,13 +154,26 @@ class AppointmentController extends Controller
             'waktu_diajukan' => 'required|date|after:now',
         ]);
 
+        $bidangTujuanId = $request->bidang_tujuan_id;
+        $pegawaiId = $request->pegawai_id;
+
+        if ($request->filled('masalah_id') && is_numeric($request->masalah_id)) {
+            $masalah = \App\Models\LayananOnlineKategori::find($request->masalah_id);
+            if ($masalah) {
+                $bidangTujuanId = $masalah->bidang_id;
+                $pegawaiModel = \App\Models\Pegawai::where('user_id', $masalah->default_staff_id)->first();
+                $pegawaiId = $pegawaiModel ? $pegawaiModel->id : $masalah->default_staff_id;
+            }
+        }
+
         $nomorTiket = 'KNS-' . date('Ymd') . '-' . strtoupper(Str::random(4));
 
         $appointment = Appointment::create([
             'tamu_id' => $request->tamu_id,
             'nomor_tiket' => $nomorTiket,
-            'bidang_tujuan_id' => $request->bidang_tujuan_id,
-            'pegawai_id' => $request->pegawai_id,
+            'masalah_id' => $request->masalah_id,
+            'bidang_tujuan_id' => $bidangTujuanId,
+            'pegawai_id' => $pegawaiId,
             'keperluan' => $request->keperluan,
             'waktu_diajukan' => $request->waktu_diajukan,
             'status' => 'pending',

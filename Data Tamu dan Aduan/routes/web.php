@@ -119,6 +119,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/bidang', [BidangController::class, 'index'])->name('admin.bidang.index');
         Route::post('/admin/bidang', [BidangController::class, 'store'])->name('admin.bidang.store');
         Route::put('/admin/bidang/{bidang}', [BidangController::class, 'update'])->name('admin.bidang.update');
+        Route::put('/admin/bidang/{bidang}/staff', [BidangController::class, 'updateStaff'])->name('admin.bidang.updateStaff');
+        Route::get('/admin/bidang/{bidang}/staff-data', [BidangController::class, 'getStaffData'])->name('admin.bidang.staffData');
         Route::patch('/admin/bidang/{bidang}/toggle', [BidangController::class, 'toggle'])->name('admin.bidang.toggle');
         Route::delete('/admin/bidang/{bidang}', [BidangController::class, 'destroy'])->name('admin.bidang.destroy');
     });

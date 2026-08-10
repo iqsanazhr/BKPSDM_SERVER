@@ -22,7 +22,7 @@ class ChatStorageAdminController extends Controller
         $query = KonsultasiMessage::whereNotNull('attachment_path')
             ->where('attachment_path', '!=', '')
             ->whereHas('konsultasi', function ($q) {
-                $q->where('status', 'selesai');
+                $q->whereIn('status', ['closed', 'selesai', 'completed']);
             });
 
         $completedMessages = $query->with('konsultasi')->get();
@@ -70,7 +70,7 @@ class ChatStorageAdminController extends Controller
         $cleanableQuery = KonsultasiMessage::whereNotNull('attachment_path')
             ->where('attachment_path', '!=', '')
             ->whereHas('konsultasi', function ($q) use ($cutoffDate) {
-                $q->where('status', 'selesai')
+                $q->whereIn('status', ['closed', 'selesai', 'completed'])
                   ->where(function($sub) use ($cutoffDate) {
                       $sub->whereDate('closed_at', '<=', $cutoffDate)
                           ->orWhereDate('updated_at', '<=', $cutoffDate);
@@ -94,7 +94,7 @@ class ChatStorageAdminController extends Controller
         }
 
         // 5. Recent Completed Tickets List with Attachments
-        $recentTickets = KonsultasiOnline::where('status', 'selesai')
+        $recentTickets = KonsultasiOnline::whereIn('status', ['closed', 'selesai', 'completed'])
             ->whereHas('messages', function ($q) {
                 $q->whereNotNull('attachment_path')->where('attachment_path', '!=', '');
             })
@@ -152,7 +152,7 @@ class ChatStorageAdminController extends Controller
         $query = KonsultasiMessage::whereNotNull('attachment_path')
             ->where('attachment_path', '!=', '')
             ->whereHas('konsultasi', function ($q) use ($scope, $retentionDays) {
-                $q->where('status', 'selesai');
+                $q->whereIn('status', ['closed', 'selesai', 'completed']);
                 if ($scope === 'retention_only') {
                     $cutoff = Carbon::now()->subDays($retentionDays);
                     $q->where(function($sub) use ($cutoff) {

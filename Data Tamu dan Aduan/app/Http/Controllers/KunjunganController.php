@@ -196,7 +196,9 @@ class KunjunganController extends Controller
             $masalah = \App\Models\LayananOnlineKategori::find($request->masalah_id);
             if ($masalah) {
                 $bidangTujuanId = $masalah->bidang_id;
-                $pegawaiId = $masalah->default_staff_id;
+                // default_staff_id menyimpan ID User (misal User 21 = Haris). Convert User ID ke Pegawai ID.
+                $pegawaiModel = \App\Models\Pegawai::where('user_id', $masalah->default_staff_id)->first();
+                $pegawaiId = $pegawaiModel ? $pegawaiModel->id : $masalah->default_staff_id;
             }
         }
 
@@ -237,6 +239,7 @@ class KunjunganController extends Controller
                 'tamu_id' => $tamu->id,
                 'nomor_tiket' => $nomorTiketKns,
                 'pengaduan_id' => $pengaduanId,
+                'masalah_id' => $request->masalah_id,
                 'bidang_tujuan_id' => $bidangTujuanId,
                 'pegawai_id' => $pegawaiId,
                 'keperluan' => $request->keperluan,

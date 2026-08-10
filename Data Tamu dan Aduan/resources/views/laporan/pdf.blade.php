@@ -150,37 +150,37 @@
             <thead>
                 @if($jenis_laporan === 'tamu')
                     <tr>
-                        <th style="width: 4%;">No</th>
-                        <th style="width: 12%;">No. Tiket</th>
-                        <th style="width: 7%;">Tipe</th>
-                        <th style="width: 14%;">Nama Tamu</th>
-                        <th style="width: 11%;">Instansi/OPD</th>
-                        <th style="width: 14%;">Tipe Masalah</th>
+                        <th style="width: 3%;">No</th>
+                        <th style="width: 11%;">No. Tiket</th>
+                        <th style="width: 6%;">Tipe</th>
+                        <th style="width: 13%;">Nama Tamu</th>
+                        <th style="width: 10%;">Instansi/OPD</th>
+                        <th style="width: 15%;">Tipe Masalah</th>
                         <th style="width: 12%;">Bidang Tujuan</th>
-                        <th style="width: 12%;">Petugas Tujuan</th>
-                        <th style="width: 8%;">Waktu Check-In</th>
-                        <th style="width: 6%;">Status</th>
+                        <th style="width: 11%;">Petugas Tujuan</th>
+                        <th style="width: 11%;">Waktu Check-In/Out</th>
+                        <th style="width: 8%;">Status</th>
                     </tr>
                 @elseif($jenis_laporan === 'pengaduan')
                     <tr>
-                        <th style="width: 5%;">No</th>
-                        <th style="width: 15%;">Nomor Tiket</th>
-                        <th style="width: 15%;">Nama Pelapor</th>
-                        <th style="width: 12%;">Kontak</th>
-                        <th style="width: 15%;">Kategori</th>
-                        <th style="width: 15%;">Bidang Penanggung Jawab</th>
-                        <th style="width: 25%;">Isi Pengaduan</th>
-                        <th style="width: 10%;">Status</th>
+                        <th style="width: 4%;">No</th>
+                        <th style="width: 14%;">Nomor Tiket</th>
+                        <th style="width: 14%;">Nama Pelapor</th>
+                        <th style="width: 11%;">Kontak</th>
+                        <th style="width: 14%;">Tipe Masalah</th>
+                        <th style="width: 14%;">Bidang Jawab</th>
+                        <th style="width: 21%;">Isi Pengaduan</th>
+                        <th style="width: 8%;">Status</th>
                     </tr>
                 @else
                     <tr>
                         <th style="width: 4%;">No</th>
                         <th style="width: 12%;">Kode Tiket</th>
                         <th style="width: 15%;">Nama ASN / NIP</th>
-                        <th style="width: 12%;">Kategori</th>
+                        <th style="width: 14%;">Tipe Masalah</th>
                         <th style="width: 12%;">Bidang Jawab</th>
                         <th style="width: 12%;">Petugas Staff</th>
-                        <th style="width: 18%;">Judul & Metode</th>
+                        <th style="width: 16%;">Judul & Metode</th>
                         <th style="width: 8%;">Status</th>
                         <th style="width: 7%;">Tanggal</th>
                     </tr>
@@ -216,7 +216,12 @@
                             @endphp
                             <td>{{ $row->bidangTujuan->nama_bidang ?? '-' }}</td>
                             <td>{{ $petugasNamaPdf ?? 'Semua Petugas' }}</td>
-                            <td>{{ \Carbon\Carbon::parse($row->waktu_checkin)->format('d-m-Y H:i') }}</td>
+                            <td>
+                                In: {{ \Carbon\Carbon::parse($row->waktu_checkin)->format('d-m-Y H:i') }}
+                                @if($row->waktu_checkout)
+                                    <br><span style="color: #059669;">Out: {{ \Carbon\Carbon::parse($row->waktu_checkout)->format('d-m-Y H:i') }}</span>
+                                @endif
+                            </td>
                             <td>{{ strtoupper($row->status) }}</td>
                         </tr>
                     @elseif($jenis_laporan === 'pengaduan')

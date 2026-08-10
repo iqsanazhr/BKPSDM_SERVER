@@ -147,12 +147,12 @@ class MasterDataSeeder extends Seeder
         // 5. Data Kepala Bidang & Staf per Bidang
 
         // A. Sekretariat
-        $createStaffUser('HELING SUHONO, M.Pd., M.M', 'Sekretaris', 'Sekretariat', true);
+        $createStaffUser('HELING SUHONO, M.Pd., M.M', 'Sekretaris', 'Sekretariat');
         $createStaffUser('Itsna Ihyana, S.H', 'Ka Sub Bag Perencanaan dan Keuangan', 'Sekretariat');
-        $createStaffUser('Juwariyah, S.E.', 'Ka Sub Bag Umum dan Kepegawaian', 'Sekretariat');
+        $createStaffUser('Juwariyah, S.E.', 'Ka Sub Bag Umum dan Kepegawaian', 'Sekretariat', true);
         $createStaffUser('Matsnay Asyaroh, S.Pd.Ing', 'Staf Sekretariat', 'Sekretariat');
         $createStaffUser('LINDA AYU LISTIYANI, S.E.', 'Staf Sekretariat', 'Sekretariat');
-        $createStaffUser('MU’AZ NUR OKTIANI, S.E', 'Staf Sekretariat', 'Sekretariat');
+        $createStaffUser('MU\'AZ NUR OKTIANI, S.E', 'Staf Sekretariat', 'Sekretariat');
         $createStaffUser('Neman', 'Staf Sekretariat', 'Sekretariat');
         $createStaffUser('Edi Siyanto', 'Staf Sekretariat', 'Sekretariat');
         $createStaffUser('Mahmudin', 'Staf Sekretariat', 'Sekretariat');
@@ -162,9 +162,9 @@ class MasterDataSeeder extends Seeder
 
         // B. Bidang Pengadaan, Pengembangan Kompetensi dan Informasi
         $bidang2 = 'Bidang Pengadaan, Pengembangan Kompetensi dan Informasi';
-        $createStaffUser('RATNAJATI SETIANINGSIH, S.H', 'Kepala Bidang', $bidang2, true);
+        $createStaffUser('RATNAJATI SETIANINGSIH, S.H', 'Kepala Bidang', $bidang2);
         $createStaffUser('Teguh Eko Pramono, S.IP', 'Ketua Tim Pengembangan Kompetensi / Analis SDM Aparatur Ahli Muda', $bidang2);
-        $createStaffUser('Noviar Bagus Sulistyanto, S.Kom', 'Ketua Tim Formasi dan Pengadaan / Analis SDM Aparatur Ahli Muda', $bidang2);
+        $createStaffUser('Noviar Bagus Sulistyanto, S.Kom', 'Ketua Tim Formasi dan Pengadaan / Analis SDM Aparatur Ahli Muda', $bidang2, true);
         $createStaffUser('Edy Wibowo, S.Hut, M.Eng', 'Ketua Tim Data dan Sistem Informasi Kepegawaian / Pranata Komputer Ahli Muda', $bidang2);
         $createStaffUser('Husnan Wibowo, A.Md', 'Staf Bidang Pengadaan', $bidang2);
         $createStaffUser('Haris Widodo, S.Kom', 'Staf Bidang Pengadaan', $bidang2);
@@ -173,9 +173,9 @@ class MasterDataSeeder extends Seeder
 
         // C. Bidang Mutasi dan Promosi
         $bidang3 = 'Bidang Mutasi dan Promosi';
-        $createStaffUser('HERMAWAN WIJAYA, S.Sos', 'Kepala Bidang', $bidang3, true);
+        $createStaffUser('HERMAWAN WIJAYA, S.Sos', 'Kepala Bidang', $bidang3);
         $createStaffUser('YOVI ANDRIANI, S.Sos., M.I.Kom', 'Ketua Tim Mutasi dan Pemberhentian / Analis SDM Aparatur Ahli Madya', $bidang3);
-        $createStaffUser('HERMY DWI UTAMI, SH, M.Hum', 'Ketua Tim Pengembangan Fungsional dan Kepangkatan / Analis SDM Aparatur Ahli Muda', $bidang3);
+        $createStaffUser('HERMY DWI UTAMI, SH, M.Hum', 'Ketua Tim Pengembangan Fungsional dan Kepangkatan / Analis SDM Aparatur Ahli Muda', $bidang3, true);
         $createStaffUser('Praptono Christiandani, S.E', 'Staf Bidang Mutasi', $bidang3);
         $createStaffUser('MEGY RIZAL HERMANTO, S.Kom.', 'Staf Bidang Mutasi', $bidang3);
         $createStaffUser('EVI SETIYANI, S.E', 'Staf Bidang Mutasi', $bidang3);
@@ -183,9 +183,9 @@ class MasterDataSeeder extends Seeder
 
         // D. Bidang Penilaian Kinerja Aparatur dan Penghargaan
         $bidang4 = 'Bidang Penilaian Kinerja Aparatur dan Penghargaan';
-        $createStaffUser('SRI WAHYUNINGSIH, S.Psi, M.Psi.', 'Kepala Bidang', $bidang4, true);
+        $createStaffUser('SRI WAHYUNINGSIH, S.Psi, M.Psi.', 'Kepala Bidang', $bidang4);
         $createStaffUser('EMAN SEPTIANA PANCA NUGRAHA, S.Sos.', 'Ketua Tim Penilaian Kinerja Aparatur', $bidang4);
-        $createStaffUser('SEPTA IMINDIA LUSIANI, SE', 'Ketua Tim Kesejahteraan dan Penghargaan / Analis SDM Aparatur Ahli Muda', $bidang4);
+        $createStaffUser('SEPTA IMINDIA LUSIANI, SE', 'Ketua Tim Kesejahteraan dan Penghargaan / Analis SDM Aparatur Ahli Muda', $bidang4, true);
         $createStaffUser('ISNAWAN SOEPRIADI, S.AP', 'Staf Bidang Penilaian Kinerja', $bidang4);
         $createStaffUser('Susi Soimah', 'Staf Bidang Penilaian Kinerja', $bidang4);
     }

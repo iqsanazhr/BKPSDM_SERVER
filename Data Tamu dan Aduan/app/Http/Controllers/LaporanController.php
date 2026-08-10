@@ -132,12 +132,12 @@ class LaporanController extends Controller implements HasMiddleware
         ];
 
         if ($jenis_laporan === 'tamu') {
-            $columns = ['No', 'Nomor Tiket', 'Tipe', 'Nama Tamu', 'NIK/NIP', 'No. HP', 'Instansi', 'Bidang Tujuan', 'Pegawai Tujuan', 'Keperluan', 'Tanggal Checkin', 'Tanggal Checkout', 'Status'];
+            $columns = ['No', 'Nomor Tiket', 'Tipe', 'Nama Tamu', 'NIK/NIP', 'No. HP', 'Instansi', 'Topik Masalah', 'Kategori Aduan', 'Bidang Tujuan', 'Pegawai Tujuan', 'Keperluan / Rincian Aduan', 'Tanggal Checkin', 'Tanggal Checkout', 'Status'];
             $callback = function() use($start, $end, $columns) {
                 $file = fopen('php://output', 'w');
                 fputcsv($file, $columns);
                 
-                $query = Kunjungan::with(['tamu', 'bidangTujuan', 'pegawai', 'appointment'])
+                $query = Kunjungan::with(['tamu', 'bidangTujuan', 'pegawai', 'appointment.kategoriMasalah.bidang', 'appointment.pengaduan.kategori'])
                     ->whereBetween('waktu_checkin', [$start, $end]);
                     
                 $user = auth()->user();
@@ -152,17 +152,38 @@ class LaporanController extends Controller implements HasMiddleware
                 $records = $query->get();
 
                 foreach ($records as $index => $row) {
+                    $topikNama = '-';
+                    $kategoriAduanNama = '-';
+                    $bidangNama = $row->bidangTujuan->nama_bidang ?? '-';
+
+                    if ($row->appointment && $row->appointment->kategoriMasalah) {
+                        $topikNama = $row->appointment->kategoriMasalah->nama_kategori;
+                        if ($row->appointment->kategoriMasalah->bidang) {
+                            $bidangNama = $row->appointment->kategoriMasalah->bidang->nama_bidang;
+                        }
+                    }
+                    if ($row->appointment && $row->appointment->pengaduan && $row->appointment->pengaduan->kategori) {
+                        $kategoriAduanNama = $row->appointment->pengaduan->kategori->nama_kategori;
+                        if ($topikNama === '-') {
+                            $topikNama = $kategoriAduanNama;
+                        }
+                    }
+
+                    $rincianTeks = ($row->appointment && $row->appointment->pengaduan) ? $row->appointment->pengaduan->isi_aduan : $row->keperluan;
+
                     fputcsv($file, [
                         $index + 1,
                         $row->appointment->nomor_tiket ?? '-',
                         ($row->appointment && $row->appointment->pengaduan_id) ? 'Aduan' : 'Konsultasi',
-                        $row->tamu->nama,
+                        $row->tamu->nama ?? '-',
                         $row->tamu->nip ?? $row->tamu->nik ?? '-',
-                        $row->tamu->no_hp,
+                        $row->tamu->no_hp ?? '-',
                         $row->tamu->instansi_opd ?? '-',
-                        $row->bidangTujuan->nama_bidang ?? '-',
+                        $topikNama,
+                        $kategoriAduanNama,
+                        $bidangNama,
                         $row->pegawai->nama ?? 'Semua Pegawai',
-                        $row->keperluan,
+                        $rincianTeks,
                         $row->waktu_checkin,
                         $row->waktu_checkout ?? '-',
                         $row->status

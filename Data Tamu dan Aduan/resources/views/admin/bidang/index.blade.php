@@ -121,6 +121,10 @@
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-right">
                                         <div class="flex items-center justify-end gap-3">
+                                            <button type="button" onclick="openStaffModal({{ $bidang->id }}, '{{ addslashes($bidang->nama_bidang) }}')" class="inline-flex items-center text-xs font-semibold text-sky-600 dark:text-sky-400 hover:text-sky-500 transition">
+                                                <svg class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" /></svg>
+                                                Staff
+                                            </button>
                                             <button type="button" onclick="openEditModal({{ $bidang->id }}, '{{ addslashes($bidang->nama_bidang) }}', {{ $bidang->kepala_bidang_id ?? 'null' }}, {{ $bidang->is_active ? 'true' : 'false' }})" class="inline-flex items-center text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 transition">
                                                 <svg class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.83 20.013a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" /></svg>
                                                 Edit
@@ -225,6 +229,74 @@
         </div>
     </div>
 
+    {{-- Modal: Kelola Staff Bidang --}}
+    <div id="modal-staff" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onclick="if(event.target===this) this.classList.add('hidden')">
+        <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-xl border border-gray-200 dark:border-gray-800 overflow-hidden" onclick="event.stopPropagation()">
+            <div class="px-6 py-5 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50">
+                <h3 class="text-base font-bold text-gray-900 dark:text-white">
+                    <svg class="inline h-5 w-5 mr-1 text-sky-500" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" /></svg>
+                    Kelola Anggota Staff
+                </h3>
+                <p class="text-xs text-gray-500 mt-0.5" id="staff-modal-subtitle">Pilih pegawai yang menjadi anggota bidang ini</p>
+            </div>
+            <form id="form-staff" method="POST">
+                @csrf
+                @method('PUT')
+                <div class="p-6 space-y-4">
+                    {{-- Search --}}
+                    <div class="relative">
+                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" /></svg>
+                        <input type="text" id="staff-search" placeholder="Cari nama pegawai..." oninput="filterStaffList()" class="block w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 pl-10 pr-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-200 placeholder:text-gray-400 focus:border-sky-500 focus:outline-none transition shadow-sm">
+                    </div>
+
+                    {{-- Counter --}}
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-gray-500">Terpilih: <span id="staff-count" class="font-bold text-sky-600">0</span> orang</span>
+                        <span class="text-[10px] text-amber-600 dark:text-amber-400 font-medium">⚠️ 1 orang hanya bisa di 1 bidang</span>
+                    </div>
+
+                    {{-- Staff List --}}
+                    <div id="staff-list" class="max-h-72 overflow-y-auto space-y-1 rounded-lg border border-gray-200 dark:border-gray-800 p-2">
+                        @foreach($allUsers as $staffUser)
+                            <label data-user-id="{{ $staffUser->id }}" data-name="{{ strtolower($staffUser->name) }}" data-bidang="{{ $staffUser->bidang_id }}" class="staff-item flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-800/40 cursor-pointer transition group">
+                                <input type="checkbox" name="staff_ids[]" value="{{ $staffUser->id }}" onchange="updateStaffCount()" class="h-4 w-4 rounded border-gray-300 dark:border-gray-600 text-sky-600 focus:ring-sky-500 transition">
+                                <div class="flex-1 min-w-0">
+                                    <div class="text-sm font-medium text-gray-900 dark:text-white truncate">{{ $staffUser->name }}</div>
+                                    <div class="text-[11px] text-gray-500 flex items-center gap-2">
+                                        <span>{{ $staffUser->getRoleNames()->first() ?? 'Pegawai' }}</span>
+                                        @if($staffUser->bidang)
+                                            <span class="text-amber-600 dark:text-amber-400">· {{ $staffUser->bidang->nama_bidang }}</span>
+                                        @else
+                                            <span class="text-gray-400">· Belum ada bidang</span>
+                                        @endif
+                                    </div>
+                                </div>
+                                @if($staffUser->bidang)
+                                    <span class="staff-bidang-badge hidden shrink-0 inline-flex items-center rounded-md bg-amber-50 dark:bg-amber-900/30 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-400 ring-1 ring-inset ring-amber-600/20" data-other-bidang="true">
+                                        Bidang lain
+                                    </span>
+                                @endif
+                            </label>
+                        @endforeach
+                    </div>
+
+                    @if($allUsers->isEmpty())
+                        <p class="text-xs text-gray-400 text-center py-4">Tidak ada data pegawai yang tersedia.</p>
+                    @endif
+                </div>
+                <div class="px-6 py-4 border-t border-gray-100 dark:border-gray-800 flex justify-end gap-3 bg-gray-50/30 dark:bg-gray-900/30">
+                    <button type="button" onclick="document.getElementById('modal-staff').classList.add('hidden')" class="inline-flex items-center justify-center rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2 text-xs font-semibold text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="inline-flex items-center justify-center rounded-lg bg-sky-600 dark:bg-sky-600 px-5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-90 transition">
+                        <svg class="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        Simpan Anggota Staff
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script>
         function openEditModal(id, nama, kepalaId, isActive) {
             document.getElementById('form-edit').action = '/admin/bidang/' + id;
@@ -233,5 +305,61 @@
             document.getElementById('edit-status').value = isActive ? '1' : '0';
             document.getElementById('modal-edit').classList.remove('hidden');
         }
+
+        function openStaffModal(bidangId, namaBidang) {
+            document.getElementById('form-staff').action = '/admin/bidang/' + bidangId + '/staff';
+            document.getElementById('staff-modal-subtitle').textContent = 'Pilih pegawai yang menjadi anggota "' + namaBidang + '"';
+            document.getElementById('staff-search').value = '';
+
+            // Reset semua checkbox
+            document.querySelectorAll('#staff-list input[type="checkbox"]').forEach(cb => {
+                cb.checked = false;
+            });
+
+            // Update badge "Bidang lain"
+            document.querySelectorAll('.staff-item').forEach(item => {
+                const userBidangId = item.dataset.bidang;
+                const badge = item.querySelector('.staff-bidang-badge');
+                if (badge) {
+                    if (userBidangId && userBidangId != bidangId && userBidangId != 'null' && userBidangId !== '') {
+                        badge.classList.remove('hidden');
+                    } else {
+                        badge.classList.add('hidden');
+                    }
+                }
+                item.classList.remove('hidden');
+            });
+
+            // Load current staff via AJAX
+            fetch('/admin/bidang/' + bidangId + '/staff-data')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.staff_ids) {
+                        data.staff_ids.forEach(id => {
+                            const cb = document.querySelector('#staff-list input[value="' + id + '"]');
+                            if (cb) cb.checked = true;
+                        });
+                    }
+                    updateStaffCount();
+                })
+                .catch(err => console.error('Failed to load staff:', err));
+
+            document.getElementById('modal-staff').classList.remove('hidden');
+            updateStaffCount();
+        }
+
+        function filterStaffList() {
+            const query = document.getElementById('staff-search').value.toLowerCase();
+            document.querySelectorAll('.staff-item').forEach(item => {
+                const name = item.dataset.name;
+                item.classList.toggle('hidden', !name.includes(query));
+            });
+        }
+
+        function updateStaffCount() {
+            const count = document.querySelectorAll('#staff-list input[type="checkbox"]:checked').length;
+            document.getElementById('staff-count').textContent = count;
+        }
     </script>
+
 </x-app-layout>
