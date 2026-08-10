@@ -89,7 +89,8 @@
                                     <th class="px-6 py-3.5 whitespace-nowrap">Tipe & Tiket</th>
                                     <th class="px-6 py-3.5 whitespace-nowrap">Nama Tamu</th>
                                     <th class="px-6 py-3.5 whitespace-nowrap">Instansi</th>
-                                    <th class="px-6 py-3.5 whitespace-nowrap">Topik Masalah & Petugas</th>
+                                    <th class="px-6 py-3.5 whitespace-nowrap">Topik Masalah</th>
+                                    <th class="px-6 py-3.5 whitespace-nowrap">Bidang & Petugas</th>
                                     <th class="px-6 py-3.5 whitespace-nowrap">Keperluan</th>
                                     <th class="px-6 py-3.5 whitespace-nowrap">Waktu Masuk</th>
                                     <th class="px-6 py-3.5 whitespace-nowrap">Waktu Keluar</th>
@@ -115,7 +116,7 @@
                                         <td class="px-6 py-4 whitespace-nowrap text-gray-500 dark:text-gray-400 font-medium">
                                             {{ $row->tamu->instansi_opd ?? '-' }}
                                         </td>
-                                        <td class="px-6 py-4 whitespace-nowrap whitespace-nowrap">
+                                        <td class="px-6 py-4 whitespace-nowrap">
                                             @php
                                                 $topikNama = null;
                                                 if ($row->appointment && $row->appointment->kategoriMasalah) {
@@ -125,10 +126,14 @@
                                                 }
                                             @endphp
                                             @if($topikNama)
-                                                <div class="inline-flex items-center rounded-md bg-purple-50 dark:bg-purple-950/40 px-2 py-0.5 text-[10px] font-semibold text-purple-700 dark:text-purple-300 ring-1 ring-inset ring-purple-600/20 mb-1">
+                                                <span class="inline-flex items-center rounded-md bg-purple-50 dark:bg-purple-950/40 px-2.5 py-1 text-xs font-bold text-purple-700 dark:text-purple-300 ring-1 ring-inset ring-purple-600/20">
                                                     {{ $topikNama }}
-                                                </div>
+                                                </span>
+                                            @else
+                                                <span class="text-gray-400 text-xs font-medium">-</span>
                                             @endif
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
                                             <div class="font-semibold text-indigo-600 dark:text-indigo-400 text-xs">{{ $row->bidangTujuan->nama_bidang ?? '-' }}</div>
                                             <div class="text-[11px] text-gray-500 dark:text-gray-400 font-medium mt-0.5">{{ $row->pegawai->nama ?? 'Semua Petugas' }}</div>
                                         </td>
