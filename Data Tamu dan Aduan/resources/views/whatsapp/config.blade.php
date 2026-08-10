@@ -218,6 +218,12 @@
                             this.fetchStatus();
                         }
                     }, 3000);
+
+                    window.addEventListener('beforeunload', () => {
+                        if (this.pollingInterval) {
+                            clearInterval(this.pollingInterval);
+                        }
+                    });
                 },
 
                 async fetchStatus() {

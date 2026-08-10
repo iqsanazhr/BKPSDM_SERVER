@@ -144,11 +144,11 @@
         }
     }, true);
 
-    // Global Interceptor for clickable links/buttons with inline onclick confirm(...)
+    // Global Interceptor untuk aksi yang memerlukan konfirmasi inline
     document.addEventListener('click', function(e) {
-        const link = e.target.closest('a[onclick*="confirm("], button[onclick*="confirm("]');
-        if (link && !link.dataset.macConfirmed) {
-            const onclickAttr = link.getAttribute('onclick');
+        const targetBtn = e.target.closest('[onclick*="confirm("]');
+        if (targetBtn && !targetBtn.dataset.macConfirmed) {
+            const onclickAttr = targetBtn.getAttribute('onclick');
             if (onclickAttr && onclickAttr.includes('confirm(')) {
                 e.preventDefault();
                 e.stopImmediatePropagation();
@@ -166,8 +166,8 @@
                     confirmText: 'Ya, Lanjutkan',
                     cancelText: 'Batal',
                     onConfirm: function() {
-                        link.dataset.macConfirmed = 'true';
-                        link.click();
+                        targetBtn.dataset.macConfirmed = 'true';
+                        targetBtn.click();
                     }
                 });
                 return false;
