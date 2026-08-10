@@ -32,4 +32,10 @@ class Kunjungan extends Model
     {
         return $this->belongsTo(User::class, 'resepsionis_id');
     }
+
+    public function getKeperluanAttribute($value)
+    {
+        if ($value) return $value;
+        return $this->appointment->keperluan ?? $this->appointment->pengaduan->isi_aduan ?? 'Konsultasi Kepegawaian';
+    }
 }
