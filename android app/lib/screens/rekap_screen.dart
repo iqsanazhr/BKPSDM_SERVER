@@ -664,9 +664,12 @@ class _RekapScreenState extends State<RekapScreen> {
     final String tiket = item['nomor_tiket'] ?? '-';
     final String nama = item['nama_tamu'] ?? '-';
     final String topik = item['topik_masalah'] ?? '-';
+    final String kategoriAduan = item['kategori_aduan'] ?? '-';
     final String bidang = item['bidang_tujuan'] ?? '-';
     final String pegawai = item['pegawai_tujuan'] ?? '-';
     final String keperluan = item['keperluan'] ?? '-';
+    final String nikNip = item['nik_nip'] ?? '-';
+    final String noHp = item['no_hp'] ?? '-';
     final String instansi = item['instansi'] ?? '-';
     final String checkin = _formatDateTime(item['waktu_checkin']);
     final String? checkout = item['waktu_checkout'] != null ? _formatDateTime(item['waktu_checkout']) : null;
@@ -746,26 +749,57 @@ class _RekapScreenState extends State<RekapScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            if (instansi != '-')
-              Text(
-                instansi,
-                style: GoogleFonts.plusJakartaSans(fontSize: 11, fontWeight: FontWeight.w600, color: AppTheme.textMuted),
-              ),
+            Row(
+              children: [
+                if (nikNip != '-') ...[
+                  Text('NIP/NIK: $nikNip', style: GoogleFonts.plusJakartaSans(fontSize: 11, fontWeight: FontWeight.w600, color: AppTheme.textMuted)),
+                  if (noHp != '-' || instansi != '-') Text('  •  ', style: GoogleFonts.plusJakartaSans(fontSize: 11, color: AppTheme.textMuted)),
+                ],
+                if (noHp != '-') ...[
+                  Text('HP: $noHp', style: GoogleFonts.plusJakartaSans(fontSize: 11, fontWeight: FontWeight.w600, color: AppTheme.textMuted)),
+                  if (instansi != '-') Text('  •  ', style: GoogleFonts.plusJakartaSans(fontSize: 11, color: AppTheme.textMuted)),
+                ],
+                if (instansi != '-')
+                  Expanded(
+                    child: Text(instansi, style: GoogleFonts.plusJakartaSans(fontSize: 11, fontWeight: FontWeight.w600, color: AppTheme.textMuted), overflow: TextOverflow.ellipsis),
+                  ),
+              ],
+            ),
             const SizedBox(height: 8),
 
-            // Topik Masalah (jika ada)
-            if (topik != '-') ...[
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF3E8FF),
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0xFFE9D5FF), width: 0.8),
-                ),
-                child: Text(
-                  topik,
-                  style: GoogleFonts.plusJakartaSans(fontSize: 10, fontWeight: FontWeight.w800, color: const Color(0xFF7E22CE)),
-                ),
+            // Topik Masalah & Kategori Aduan Badges
+            if (topik != '-' || kategoriAduan != '-') ...[
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                children: [
+                  if (topik != '-')
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF3E8FF),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: const Color(0xFFE9D5FF), width: 0.8),
+                      ),
+                      child: Text(
+                        topik,
+                        style: GoogleFonts.plusJakartaSans(fontSize: 10, fontWeight: FontWeight.w800, color: const Color(0xFF7E22CE)),
+                      ),
+                    ),
+                  if (kategoriAduan != '-')
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFEF2F2),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: const Color(0xFFFCA5A5), width: 0.8),
+                      ),
+                      child: Text(
+                        'Aduan: $kategoriAduan',
+                        style: GoogleFonts.plusJakartaSans(fontSize: 10, fontWeight: FontWeight.w800, color: const Color(0xFFDC2626)),
+                      ),
+                    ),
+                ],
               ),
               const SizedBox(height: 6),
             ],

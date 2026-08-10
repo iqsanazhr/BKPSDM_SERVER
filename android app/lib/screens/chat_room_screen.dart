@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import '../models/message_model.dart';
+import '../providers/auth_provider.dart';
 import '../providers/konsultasi_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/full_screen_image_viewer.dart';
@@ -271,13 +272,14 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
               ElevatedButton(
                 style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primaryRoyalBlue, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                 onPressed: selectedStaffId == null ? null : () async {
-                  Navigator.pop(ctx);
+                  final targetId = selectedStaffId!;
+                  Navigator.pop(ctx); // Tutup dialog modal
                   try {
-                    final res = await ApiService.transferKonsultasi(id: widget.konsultasiId, targetStaffId: selectedStaffId!);
+                    final res = await ApiService.transferKonsultasi(id: widget.konsultasiId, targetStaffId: targetId);
                     if (mounted) {
                       if (res['success'] == true) {
                         GlassNotification.show(context, message: res['message'] ?? 'Berhasil dialihkan', type: GlassType.success);
-                        Navigator.pop(context); // Kembali ke list
+                        Navigator.of(context).pop(true); // Kembali ke list konsultasi
                       } else {
                         GlassNotification.show(context, message: res['message'] ?? 'Gagal mengalihkan', type: GlassType.error);
                       }
@@ -339,10 +341,21 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
           ],
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.swap_horiz_rounded, color: Colors.white),
-            tooltip: 'Alihkan Penanganan Staf',
-            onPressed: _showTransferDialog,
+          Builder(
+            builder: (ctx) {
+              final isClosed = konsultasi?.status == 'closed';
+              final isTransferred = konsultasi?.status == 'transferred';
+
+              if (isTransferred || isClosed) {
+                return const SizedBox.shrink();
+              }
+
+              return IconButton(
+                icon: const Icon(Icons.swap_horiz_rounded, color: Colors.white),
+                tooltip: 'Alihkan Penanganan Staf',
+                onPressed: _showTransferDialog,
+              );
+            },
           ),
           IconButton(
             icon: const Icon(Icons.info_outline_rounded, color: Colors.white),
@@ -395,33 +408,47 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   Text(konsultasi.judul, style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 15, color: AppTheme.textDark)),
                   const SizedBox(height: 4),
                   Text(konsultasi.deskripsi, style: GoogleFonts.plusJakartaSans(fontSize: 12, color: AppTheme.textMuted)),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 8,
-                    children: [
-                      ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.primaryRoyalBlue,
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                        ),
-                        icon: const Icon(Icons.calendar_today_rounded, size: 14, color: Colors.white),
-                        label: Text('Atur Jadwal', style: GoogleFonts.plusJakartaSans(fontSize: 11, color: Colors.white, fontWeight: FontWeight.bold)),
-                        onPressed: _showScheduleModal,
-                      ),
-                      if (konsultasi.status != 'closed')
-                        ElevatedButton.icon(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppTheme.statusGreenText,
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  Builder(
+                    builder: (ctx) {
+                      final isClosed = konsultasi.status == 'closed';
+                      final isReadOnly = isClosed || konsultasi.status == 'transferred';
+
+                      if (isReadOnly) {
+                        return const SizedBox.shrink();
+                      }
+
+                      return Column(
+                        children: [
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 10,
+                            runSpacing: 8,
+                            children: [
+                              ElevatedButton.icon(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppTheme.primaryRoyalBlue,
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                ),
+                                icon: const Icon(Icons.calendar_today_rounded, size: 14, color: Colors.white),
+                                label: Text('Atur Jadwal', style: GoogleFonts.plusJakartaSans(fontSize: 11, color: Colors.white, fontWeight: FontWeight.bold)),
+                                onPressed: _showScheduleModal,
+                              ),
+                              ElevatedButton.icon(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppTheme.statusGreenText,
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                ),
+                                icon: const Icon(Icons.check_circle_rounded, size: 14, color: Colors.white),
+                                label: Text('Tutup Tiket', style: GoogleFonts.plusJakartaSans(fontSize: 11, color: Colors.white, fontWeight: FontWeight.bold)),
+                                onPressed: _showCloseConfirm,
+                              ),
+                            ],
                           ),
-                          icon: const Icon(Icons.check_circle_rounded, size: 14, color: Colors.white),
-                          label: Text('Tutup Tiket', style: GoogleFonts.plusJakartaSans(fontSize: 11, color: Colors.white, fontWeight: FontWeight.bold)),
-                          onPressed: _showCloseConfirm,
-                        ),
-                    ],
+                        ],
+                      );
+                    },
                   ),
                 ],
               ),
@@ -452,106 +479,114 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                     },
                   ),
           ),
-          if (konsultasi?.status != 'closed' && konsultasi?.status != 'transferred')
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(color: Colors.black12, blurRadius: 10, offset: Offset(0, -2)),
-                ],
-              ),
-              child: SafeArea(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_selectedFiles.isNotEmpty)
-                      Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: AppTheme.softBlueTint,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: AppTheme.borderBlue),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
+          Builder(
+            builder: (ctx) {
+              final isClosed = konsultasi?.status == 'closed';
+              final isTransferred = konsultasi?.status == 'transferred';
+
+              if (!isClosed && !isTransferred) {
+                return Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    boxShadow: [
+                      BoxShadow(color: Colors.black12, blurRadius: 10, offset: Offset(0, -2)),
+                    ],
+                  ),
+                  child: SafeArea(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (_selectedFiles.isNotEmpty)
+                          Container(
+                            margin: const EdgeInsets.only(bottom: 8),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: AppTheme.softBlueTint,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: AppTheme.borderBlue),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.image_rounded, size: 16, color: AppTheme.primaryRoyalBlue),
+                                const SizedBox(width: 6),
+                                Text(
+                                  '${_selectedFiles.length} foto dipilih',
+                                  style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.bold, color: AppTheme.primaryRoyalBlue),
+                                ),
+                                const SizedBox(width: 8),
+                                InkWell(
+                                  onTap: () => setState(() => _selectedFiles.clear()),
+                                  child: const Icon(Icons.cancel, size: 16, color: Colors.redAccent),
+                                ),
+                              ],
+                            ),
+                          ),
+                        Row(
                           children: [
-                            const Icon(Icons.image_rounded, size: 16, color: AppTheme.primaryRoyalBlue),
-                            const SizedBox(width: 6),
-                            Text(
-                              '${_selectedFiles.length} foto dipilih',
-                              style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.bold, color: AppTheme.primaryRoyalBlue),
+                            IconButton(
+                              icon: const Icon(Icons.attach_file_rounded, color: AppTheme.primaryRoyalBlue),
+                              onPressed: _pickImages,
+                            ),
+                            Expanded(
+                              child: TextField(
+                                controller: _messageController,
+                                style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w600),
+                                decoration: InputDecoration(
+                                  hintText: 'Ketik balasan pesan untuk ASN...',
+                                  hintStyle: GoogleFonts.plusJakartaSans(color: AppTheme.textLight, fontSize: 13),
+                                  filled: true,
+                                  fillColor: AppTheme.scaffoldBg,
+                                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(24),
+                                    borderSide: BorderSide.none,
+                                  ),
+                                ),
+                              ),
                             ),
                             const SizedBox(width: 8),
-                            InkWell(
-                              onTap: () => setState(() => _selectedFiles.clear()),
-                              child: const Icon(Icons.cancel, size: 16, color: Colors.redAccent),
+                            Container(
+                              decoration: const BoxDecoration(
+                                color: AppTheme.primaryRoyalBlue,
+                                shape: BoxShape.circle,
+                              ),
+                              child: IconButton(
+                                icon: provider.isSendingMessage
+                                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                                    : const Icon(Icons.send_rounded, color: Colors.white, size: 18),
+                                onPressed: provider.isSendingMessage ? null : _handleSend,
+                              ),
                             ),
                           ],
                         ),
-                      ),
-                    Row(
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.attach_file_rounded, color: AppTheme.primaryRoyalBlue),
-                          onPressed: _pickImages,
-                        ),
-                        Expanded(
-                          child: TextField(
-                            controller: _messageController,
-                            style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w600),
-                            decoration: InputDecoration(
-                              hintText: 'Ketik balasan pesan untuk ASN...',
-                              hintStyle: GoogleFonts.plusJakartaSans(color: AppTheme.textLight, fontSize: 13),
-                              filled: true,
-                              fillColor: AppTheme.scaffoldBg,
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(24),
-                                borderSide: BorderSide.none,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          decoration: const BoxDecoration(
-                            color: AppTheme.primaryRoyalBlue,
-                            shape: BoxShape.circle,
-                          ),
-                          child: IconButton(
-                            icon: provider.isSendingMessage
-                                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                                : const Icon(Icons.send_rounded, color: Colors.white, size: 18),
-                            onPressed: provider.isSendingMessage ? null : _handleSend,
-                          ),
-                        ),
                       ],
                     ),
-                  ],
-                ),
-              ),
-            )
-          else
-            Container(
-              padding: const EdgeInsets.all(14),
-              width: double.infinity,
-              color: konsultasi?.status == 'transferred' ? const Color(0xFFFFF7ED) : const Color(0xFFF1F5F9),
-              child: SafeArea(
-                child: Text(
-                  konsultasi?.status == 'transferred'
-                      ? '🔄 Penanganan permohonan ini telah dialihkan. Chat bersifat read-only bagi Anda.'
-                      : 'Konsultasi ini telah ditutup & diselesaikan. Chat bersifat read-only.',
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: konsultasi?.status == 'transferred' ? const Color(0xFFC2410C) : AppTheme.textMuted,
                   ),
-                ),
-              ),
-            ),
+                );
+              } else {
+                return Container(
+                  padding: const EdgeInsets.all(14),
+                  width: double.infinity,
+                  color: isTransferred ? const Color(0xFFFFF7ED) : const Color(0xFFF1F5F9),
+                  child: SafeArea(
+                    child: Text(
+                      isTransferred
+                          ? '🔄 Penanganan permohonan ini telah dialihkan. Chat bersifat read-only bagi Anda.'
+                          : 'Konsultasi ini telah ditutup & diselesaikan. Chat bersifat read-only.',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: isTransferred ? const Color(0xFFC2410C) : AppTheme.textMuted,
+                      ),
+                    ),
+                  ),
+                );
+              }
+            },
+          ),
         ],
       ),
     );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import '../providers/auth_provider.dart';
 import '../providers/tamu_provider.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
@@ -60,6 +61,12 @@ class _TamuListScreenState extends State<TamuListScreen> {
   @override
   Widget build(BuildContext context) {
     final tamuProvider = Provider.of<TamuProvider>(context);
+    final authProvider = Provider.of<AuthProvider>(context);
+    final user = authProvider.user;
+
+    final bool canManageCheckinout = user != null &&
+        (user.isSuperAdmin || user.roles.contains('Resepsionis') || user.roles.contains('Super Admin'));
+
     final stats = tamuProvider.stats;
 
     final todayCount = (stats['today'] ?? 0) as int;
@@ -68,24 +75,26 @@ class _TamuListScreenState extends State<TamuListScreen> {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 75.0),
-        child: FloatingActionButton.extended(
-          onPressed: () async {
-            final result = await Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const CreateKunjunganScreen()),
-            );
-            if (result == true) {
-              tamuProvider.fetchTamu(filter: _selectedFilter, search: _searchController.text);
-            }
-          },
-          backgroundColor: AppTheme.primaryRoyalBlue,
-          elevation: 6,
-          icon: const Icon(Icons.add_rounded, color: Colors.white),
-          label: Text('Kunjungan', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, color: Colors.white)),
-        ),
-      ),
+      floatingActionButton: canManageCheckinout
+          ? Padding(
+              padding: const EdgeInsets.only(bottom: 75.0),
+              child: FloatingActionButton.extended(
+                onPressed: () async {
+                  final result = await Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const CreateKunjunganScreen()),
+                  );
+                  if (result == true) {
+                    tamuProvider.fetchTamu(filter: _selectedFilter, search: _searchController.text);
+                  }
+                },
+                backgroundColor: AppTheme.primaryRoyalBlue,
+                elevation: 6,
+                icon: const Icon(Icons.add_rounded, color: Colors.white),
+                label: Text('Kunjungan', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, color: Colors.white)),
+              ),
+            )
+          : null,
       appBar: AppBar(
         backgroundColor: AppTheme.primaryRoyalBlue,
         elevation: 0,
@@ -214,7 +223,7 @@ class _TamuListScreenState extends State<TamuListScreen> {
                           itemCount: tamuProvider.tamuList.length,
                           itemBuilder: (ctx, idx) {
                             final item = tamuProvider.tamuList[idx];
-                            return _buildTamuTile(item);
+                            return _buildTamuTile(item, canManageCheckinout);
                           },
                         ),
             ),
@@ -291,7 +300,7 @@ class _TamuListScreenState extends State<TamuListScreen> {
     );
   }
 
-  Widget _buildTamuTile(dynamic rawItem) {
+  Widget _buildTamuTile(dynamic rawItem, bool canManageCheckinout) {
     final Map<String, dynamic> item = rawItem is Map ? Map<String, dynamic>.from(rawItem) : {};
     final Map<String, dynamic> tamuInfo = (item['tamu'] is Map) ? Map<String, dynamic>.from(item['tamu']) : {};
     final Map<String, dynamic> bidangInfo = (item['bidang_tujuan'] is Map) ? Map<String, dynamic>.from(item['bidang_tujuan']) : {};
@@ -516,7 +525,7 @@ class _TamuListScreenState extends State<TamuListScreen> {
               ],
             ),
 
-            if (status != 'selesai' && status != 'ditolak') ...[
+            if (canManageCheckinout && status != 'selesai' && status != 'ditolak') ...[
               const SizedBox(height: 12),
               SizedBox(
                 width: double.infinity,

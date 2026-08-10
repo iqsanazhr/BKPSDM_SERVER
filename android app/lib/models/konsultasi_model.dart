@@ -16,6 +16,7 @@ class KonsultasiModel {
   final String? kategoriName;
   final String? bidangName;
   final String? staffName;
+  final int? staffId;
   final String createdAt;
 
   KonsultasiModel({
@@ -36,6 +37,7 @@ class KonsultasiModel {
     this.kategoriName,
     this.bidangName,
     this.staffName,
+    this.staffId,
     required this.createdAt,
   });
 
@@ -67,6 +69,7 @@ class KonsultasiModel {
       kategoriName: json['kategori']?['nama_kategori'] ?? 'Umum',
       bidangName: json['bidang']?['nama_bidang'] ?? 'BKPSDM',
       staffName: json['staff']?['name'] ?? 'Staf Pelaksana',
+      staffId: json['staff_id'],
       createdAt: json['created_at'] ?? '',
     );
   }

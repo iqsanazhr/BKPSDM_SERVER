@@ -31,4 +31,8 @@ class UserModel {
       isSuperAdmin: json['is_super_admin'] ?? false,
     );
   }
+
+  bool hasRole(String roleName) {
+    return roles.contains(roleName);
+  }
 }

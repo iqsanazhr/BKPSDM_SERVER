@@ -22,6 +22,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _soundVibrate = true;
 
   @override
+  void initState() {
+    super.initState();
+    _loadNotificationSettings();
+  }
+
+  Future<void> _loadNotificationSettings() async {
+    final notifChat = await NotificationService.getSetting('notif_konsultasi', defaultValue: true);
+    final notifPerm = await NotificationService.getSetting('notif_permohonan', defaultValue: true);
+    final soundVib = await NotificationService.getSetting('sound_vibrate', defaultValue: true);
+    if (mounted) {
+      setState(() {
+        _notifKonsultasi = notifChat;
+        _notifPermohonan = notifPerm;
+        _soundVibrate = soundVib;
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
     final user = authProvider.user;
@@ -157,7 +176,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: Text('Notifikasi Chat Konsultasi', style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.textDark)),
                     subtitle: Text('Pemberitahuan saat ASN mengirim pesan baru', style: GoogleFonts.plusJakartaSans(fontSize: 11, color: AppTheme.textMuted)),
                     value: _notifKonsultasi,
-                    onChanged: (val) => setState(() => _notifKonsultasi = val),
+                    onChanged: (val) async {
+                      setState(() => _notifKonsultasi = val);
+                      await NotificationService.setSetting('notif_konsultasi', val);
+                      if (mounted) {
+                        GlassNotification.show(context, message: val ? 'Notifikasi chat aktif' : 'Notifikasi chat dinonaktifkan', type: GlassType.info);
+                      }
+                    },
                   ),
                   const Divider(height: 1, color: Color(0xFFF1F5F9)),
                   SwitchListTile(
@@ -165,7 +190,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: Text('Notifikasi Permohonan Baru', style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.textDark)),
                     subtitle: Text('Pemberitahuan pengajuan konsultasi & registrasi tamu', style: GoogleFonts.plusJakartaSans(fontSize: 11, color: AppTheme.textMuted)),
                     value: _notifPermohonan,
-                    onChanged: (val) => setState(() => _notifPermohonan = val),
+                    onChanged: (val) async {
+                      setState(() => _notifPermohonan = val);
+                      await NotificationService.setSetting('notif_permohonan', val);
+                      if (mounted) {
+                        GlassNotification.show(context, message: val ? 'Notifikasi permohonan aktif' : 'Notifikasi permohonan dinonaktifkan', type: GlassType.info);
+                      }
+                    },
                   ),
                   const Divider(height: 1, color: Color(0xFFF1F5F9)),
                   SwitchListTile(
@@ -173,7 +204,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: Text('Suara & Getar Alarm', style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.textDark)),
                     subtitle: Text('Bunyi nada dering dan getaran notifikasi', style: GoogleFonts.plusJakartaSans(fontSize: 11, color: AppTheme.textMuted)),
                     value: _soundVibrate,
-                    onChanged: (val) => setState(() => _soundVibrate = val),
+                    onChanged: (val) async {
+                      setState(() => _soundVibrate = val);
+                      await NotificationService.setSetting('sound_vibrate', val);
+                      if (mounted) {
+                        GlassNotification.show(context, message: val ? 'Suara & getar aktif' : 'Suara & getar dinonaktifkan', type: GlassType.info);
+                      }
+                    },
                   ),
                 ],
               ),
@@ -193,20 +230,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               child: Column(
                 children: [
-                  ListTile(
-                    onTap: () {
-                      Navigator.push(context, MaterialPageRoute(builder: (_) => const DatabaseTamuScreen()));
-                    },
-                    leading: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(color: const Color(0xFFECFDF5), borderRadius: BorderRadius.circular(10)),
-                      child: const Icon(Icons.badge_rounded, color: Color(0xFF059669), size: 20),
+                  if (user != null && (user.isSuperAdmin || user.hasRole('Resepsionis'))) ...[
+                    ListTile(
+                      onTap: () {
+                        Navigator.push(context, MaterialPageRoute(builder: (_) => const DatabaseTamuScreen()));
+                      },
+                      leading: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(color: const Color(0xFFECFDF5), borderRadius: BorderRadius.circular(10)),
+                        child: const Icon(Icons.badge_rounded, color: Color(0xFF059669), size: 20),
+                      ),
+                      title: Text('Database Tamu', style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.textDark)),
+                      subtitle: Text('Master direktori data tamu terdaftar & ASN', style: GoogleFonts.plusJakartaSans(fontSize: 11, color: AppTheme.textMuted)),
+                      trailing: const Icon(Icons.chevron_right_rounded, color: AppTheme.textMuted),
                     ),
-                    title: Text('Database Tamu', style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.textDark)),
-                    subtitle: Text('Master direktori data tamu terdaftar & ASN', style: GoogleFonts.plusJakartaSans(fontSize: 11, color: AppTheme.textMuted)),
-                    trailing: const Icon(Icons.chevron_right_rounded, color: AppTheme.textMuted),
-                  ),
-                  const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                    const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                  ],
                   ListTile(
                     onTap: () {
                       Navigator.push(context, MaterialPageRoute(builder: (_) => const RekapScreen()));

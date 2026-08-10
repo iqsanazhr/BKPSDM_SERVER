@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class NotificationService {
   static final FlutterLocalNotificationsPlugin _notificationsPlugin =
@@ -92,6 +93,22 @@ class NotificationService {
     } catch (e) {
       debugPrint('NotificationService show error: $e');
       return false;
+    }
+  }
+
+  static Future<void> setSetting(String key, bool value) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(key, value);
+    } catch (_) {}
+  }
+
+  static Future<bool> getSetting(String key, {bool defaultValue = true}) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getBool(key) ?? defaultValue;
+    } catch (_) {
+      return defaultValue;
     }
   }
 }

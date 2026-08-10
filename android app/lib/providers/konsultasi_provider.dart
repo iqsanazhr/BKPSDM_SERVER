@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../models/konsultasi_model.dart';
 import '../models/message_model.dart';
 import '../services/api_service.dart';
+import '../services/notification_service.dart';
 
 class KonsultasiProvider with ChangeNotifier {
   Map<String, dynamic> _stats = {};
@@ -76,6 +77,20 @@ class KonsultasiProvider with ChangeNotifier {
                 changed = true;
                 break;
               }
+            }
+          }
+
+          if (changed && _activeMessages.isNotEmpty) {
+            final lastMsg = newMessages.last;
+            if (!lastMsg.isStaff) {
+              NotificationService.getSetting('notif_konsultasi', defaultValue: true).then((enabled) {
+                if (enabled) {
+                  NotificationService.showNotification(
+                    title: '💬 Pesan Baru Dari ASN',
+                    body: '${lastMsg.senderName ?? "ASN"}: ${lastMsg.message}',
+                  );
+                }
+              });
             }
           }
 
