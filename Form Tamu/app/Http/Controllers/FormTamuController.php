@@ -86,27 +86,8 @@ class FormTamuController extends Controller
         $modeKunjungan = AppSetting::getValue('mode_kunjungan', 'checkin_checkout');
         $isHanyaCheckin = $modeKunjungan === 'hanya_checkin';
 
-        // 2. Create Pengaduan if jenis_kunjungan is pengaduan
+        // 2. Set pengaduanId = null (Tiket tunggal berbasis KNS-)
         $pengaduanId = null;
-        if ($request->jenis_kunjungan === 'pengaduan') {
-            $dateStr = Carbon::now()->format('Ymd');
-            $randomStr = strtoupper(Str::random(4));
-            $nomorTiket = "ADUAN-{$dateStr}-{$randomStr}";
-
-            $pengaduan = Pengaduan::create([
-                'nomor_tiket' => $nomorTiket,
-                'pelapor_nip' => $tamu->nip,
-                'pelapor_nama' => $tamu->nama,
-                'pelapor_instansi' => $tamu->instansi_opd,
-                'pelapor_kontak' => $tamu->no_hp,
-                'kategori_id' => $request->kategori_id,
-                'bidang_tujuan_id' => $bidangTujuanId,
-                'isi_aduan' => $request->isi_aduan,
-                'status' => $isHanyaCheckin ? 'selesai' : 'diproses',
-            ]);
-
-            $pengaduanId = $pengaduan->id;
-        }
 
         // 3. Create Appointment (Waktu Otomatis = now())
         $now = Carbon::now();
