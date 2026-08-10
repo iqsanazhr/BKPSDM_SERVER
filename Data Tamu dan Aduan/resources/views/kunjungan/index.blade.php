@@ -454,7 +454,7 @@
                                 <!-- Topik / Masalah Lanjutan -->
                                 <div class="space-y-1.5">
                                     <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Topik Layanan / Masalah Lanjutan <span class="text-rose-500">*</span></label>
-                                    <select name="masalah_selanjutnya_id" required class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 dark:bg-gray-900 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:outline-none transition shadow-sm">
+                                    <select name="masalah_selanjutnya_id" :required="checkoutStatus === 'pertemuan_lanjutan'" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 dark:bg-gray-900 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:outline-none transition shadow-sm">
                                         <option value="">-- Pilih Topik Masalah / Layanan Lanjutan --</option>
                                         @foreach($masalahs as $m)
                                             <option value="{{ $m->id }}">{{ $m->nama_kategori }} {{ $m->bidang ? '('.$m->bidang->nama_bidang.')' : '' }}</option>
