@@ -40,8 +40,8 @@
                 <!-- Card Header dengan Tombol Tambah Kategori -->
                 <div class="p-4 sm:px-6 border-b border-gray-100 dark:border-gray-700 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-gray-50/50 dark:bg-gray-800/50">
                     <div>
-                        <h3 class="font-bold text-base text-gray-900 dark:text-white">Daftar Kategori Layanan Online</h3>
-                        <p class="text-xs text-gray-500">Kelola topik masalah dan pemetaan otomatis ke bidang/staf penanggung jawab.</p>
+                        <h3 class="font-bold text-base text-gray-900 dark:text-white">Daftar Topik Masalah Layanan</h3>
+                        <p class="text-xs text-gray-500">Kelola master topik masalah untuk Buku Tamu & Layanan Online beserta pemetaan otomatis ke bidang/staf penanggung jawab.</p>
                     </div>
                     <button type="button" onclick="document.getElementById('modalTambah').classList.remove('hidden')" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl transition shadow-sm flex items-center justify-center gap-1.5 shrink-0">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>

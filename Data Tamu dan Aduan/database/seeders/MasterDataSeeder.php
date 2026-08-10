@@ -68,9 +68,10 @@ class MasterDataSeeder extends Seeder
             $nip = '19880101201503' . sprintf('%04d', $counter);
             $role = $isKabid ? 'Admin Bidang' : 'Pegawai';
 
-            $user = User::firstOrCreate(
-                ['username' => $username],
-                [
+            $user = User::where('username', $username)->first();
+            if (!$user) {
+                $user = User::create([
+                    'username' => $username,
                     'name' => $nama,
                     'email' => $username . '@bkpsdm.banjarnegarakab.go.id',
                     'password' => Hash::make('password123'),
@@ -78,8 +79,8 @@ class MasterDataSeeder extends Seeder
                     'is_active' => true,
                     'nip' => $nip,
                     'no_hp' => '0812' . rand(10000000, 99999999),
-                ]
-            );
+                ]);
+            }
             
             if (!$user->hasAnyRole(['Admin Bidang', 'Pegawai', 'Super Admin', 'Kepala BKPSDM'])) {
                 $user->assignRole($role);
@@ -94,6 +95,10 @@ class MasterDataSeeder extends Seeder
                     'bidang_id' => $bidangId,
                 ]
             );
+
+            if ($isKabid && $bidangId) {
+                Bidang::where('id', $bidangId)->update(['kepala_bidang_id' => $user->id]);
+            }
 
             return $user;
         };

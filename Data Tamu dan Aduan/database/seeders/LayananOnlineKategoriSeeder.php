@@ -66,7 +66,7 @@ class LayananOnlineKategoriSeeder extends Seeder
         ];
 
         foreach ($kategoriList as $kat) {
-            LayananOnlineKategori::firstOrCreate(['nama_kategori' => $kat['nama_kategori']], $kat);
+            LayananOnlineKategori::updateOrCreate(['nama_kategori' => $kat['nama_kategori']], $kat);
         }
 
         // 2. Seed Data Dummy Transaksi Konsultasi (Real-world Scenario)
