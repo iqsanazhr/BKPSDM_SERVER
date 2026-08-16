@@ -155,21 +155,27 @@ class StaffKonsultasiController extends Controller
         // Kirim notifikasi WA ke Staf Baru
         if ($newStaff->no_hp) {
             try {
+                $targetPhone = preg_replace('/[^0-9]/', '', $newStaff->no_hp);
+                if (str_starts_with($targetPhone, '0')) {
+                    $targetPhone = '62' . substr($targetPhone, 1);
+                }
+
                 $baseUrl = rtrim(config('services.wa_bot.url', 'http://127.0.0.1:3000'), '/');
                 $waUrl = "{$baseUrl}/send";
                 $waText = "🔔 *PENGALIHAN KONSULTASI BARU*\n\n" .
                     "Yth. " . $newStaff->name . ",\n" .
                     "Penanganan permohonan konsultasi *" . $konsultasi->kode_tiket . "* (" . $konsultasi->judul . ") telah dialihkan kepada Anda oleh " . $oldStaffName . ".\n\n" .
-                    "Mohon segera ditindaklanjuti melalui Dashboard Admin BKPSDM.";
+                    "Mohon segera ditindaklanjuti melalui Dashboard Admin.";
 
-                Http::timeout(3)->post($waUrl, [
-                    'target' => $newStaff->no_hp,
+                Http::timeout(8)->post($waUrl, [
+                    'target' => $targetPhone,
                     'message' => $waText,
                 ]);
             } catch (\Exception $e) {
                 \Log::warning("Gagal kirim WA pengalihan: " . $e->getMessage());
             }
         }
+
 
         return redirect()->route('staff.konsultasi.index')->with('success', 'Penanganan konsultasi berhasil dialihkan ke ' . $newStaff->name . '.');
     }

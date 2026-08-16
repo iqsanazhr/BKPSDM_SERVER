@@ -31,18 +31,18 @@ class WhatsAppWebhookController extends Controller
         if (!$user) {
             // Cek apakah perintah bantuan bagi user belum terdaftar
             if (in_array($message, ['bantuan', 'help', 'menu', 'panduan', '?'])) {
-                $helpText = "🤖 *PANDUAN PENAUTAN AKUN BOT BKPSDM*\n\nPerangkat WhatsApp Anda belum terhubung ke sistem.\n\n📌 *Perintah Penautan:*\n*TAUTKAN <Nomor HP Anda> <Password Web Anda*\nContoh: *TAUTKAN 08812073198 password123*\n\nSetelah akun terhubung, Anda dapat menggunakan perintah:\n• *BANTUAN* : Menampilkan daftar menu & perintah.\n• *INFO* : Cek profil & status akun Anda.\n• *JADWAL* : Cek jadwal tamu & konsultasi.\n• *REKAP* : Cek statistik rekapitulasi bulanan.";
+                $helpText = "🤖 *PANDUAN PENAUTAN AKUN BOT*\n\nPerangkat WhatsApp Anda belum terhubung ke sistem.\n\n📌 *Perintah Penautan:*\n*TAUTKAN <Nomor HP Anda> <Password Web Anda*\nContoh: *TAUTKAN 08xxxxxxx password123*\n\nSetelah akun terhubung, Anda dapat menggunakan perintah:\n• *BANTUAN* : Menampilkan daftar menu & perintah.\n• *INFO* : Cek profil & status akun Anda.\n• *JADWAL* : Cek jadwal tamu & konsultasi.\n• *REKAP* : Cek statistik rekapitulasi bulanan.";
                 $this->reply($sender, $helpText);
                 return response()->json(['status' => 'success']);
             }
 
-            // Cek apakah perintah adalah penautan (contoh: TAUTKAN 08812073198 password123)
+            // Cek apakah perintah adalah penautan (contoh: TAUTKAN 08xxxxxxx password123)
             if (str_starts_with($message, 'tautkan ')) {
                 // Hapus kata 'tautkan ' lalu pisahkan berdasarkan spasi
                 $args = explode(' ', trim(substr($message, 8)));
                 
                 if (count($args) < 2) {
-                    $this->reply($sender, "Format salah. Silakan ketik: *TAUTKAN <Nomor HP> <Password Web Anda>*\nContoh: TAUTKAN 08812073198 password123");
+                    $this->reply($sender, "Format salah. Silakan ketik: *TAUTKAN <Nomor HP> <Password Web Anda>*\nContoh: TAUTKAN 08xxxxxxx password123");
                     return response()->json(['status' => 'invalid format']);
                 }
 
@@ -78,12 +78,13 @@ class WhatsAppWebhookController extends Controller
             }
 
             // Jika bukan perintah TAUTKAN, beri petunjuk
-            $this->reply($sender, "Sistem mendeteksi Anda menggunakan perangkat baru atau fitur privasi WhatsApp.\n\nSilakan balas dengan perintah *TAUTKAN <Nomor HP Anda> <Password Web Anda>* (Contoh: TAUTKAN 08812073198 password123) untuk mengenali perangkat ini.\n\nKetik *BANTUAN* untuk melihat panduan lengkap.");
+            $this->reply($sender, "Sistem mendeteksi Anda menggunakan perangkat baru atau fitur privasi WhatsApp.\n\nSilakan balas dengan perintah *TAUTKAN <Nomor HP Anda> <Password Web Anda>* (Contoh: TAUTKAN 08xxxxxxx password123) untuk mengenali perangkat ini.\n\nKetik *BANTUAN* untuk melihat panduan lengkap.");
+
             return response()->json(['status' => 'unregistered user']);
         }
 
         if (in_array($message, ['bantuan', 'help', 'menu', 'panduan', '?'])) {
-            $helpMsg = "🤖 *PANDUAN & DAFTAR PERINTAH BOT BKPSDM*\n\nHalo *{$user->name}*, berikut adalah daftar perintah yang dapat Anda gunakan:\n\n1. 📌 *BANTUAN* / *HELP* / *MENU*\n   Menampilkan daftar perintah bantuan ini.\n\n2. 👤 *INFO* / *CEK*\n   Melihat informasi profil & hak akses akun Anda.\n\n3. 📅 *JADWAL*\n   Melihat daftar jadwal kunjungan/konsultasi tamu hari ini.\n   • *JADWAL MINGGUAN* : Jadwal 7 hari ke depan.\n   • *JADWAL BULANAN*  : Jadwal 30 hari ke depan.\n\n4. 📊 *REKAP* / *REKAP BULANAN*\n   Melihat rekapitulasi statistik kunjungan bulan ini.\n\n5. 🔗 *TAUTKAN <No HP> <Password>\n   Menautkan nomor/perangkat baru ke akun Web Anda.\n\n---\n_Ketik salah satu perintah di atas untuk menggunakan fitur Bot BKPSDM._";
+            $helpMsg = "🤖 *PANDUAN & DAFTAR PERINTAH BOT*\n\nHalo *{$user->name}*, berikut adalah daftar perintah yang dapat Anda gunakan:\n\n1. 📌 *BANTUAN* / *HELP* / *MENU*\n   Menampilkan daftar perintah bantuan ini.\n\n2. 👤 *INFO* / *CEK*\n   Melihat informasi profil & hak akses akun Anda.\n\n3. 📅 *JADWAL*\n   Melihat daftar jadwal kunjungan/konsultasi tamu hari ini.\n   • *JADWAL MINGGUAN* : Jadwal 7 hari ke depan.\n   • *JADWAL BULANAN*  : Jadwal 30 hari ke depan.\n\n4. 📊 *REKAP* / *REKAP BULANAN*\n   Melihat rekapitulasi statistik kunjungan bulan ini.\n\n5. 🔗 *TAUTKAN <No HP> <Password>\n   Menautkan nomor/perangkat baru ke akun Web Anda.\n\n---\n_Ketik salah satu perintah di atas untuk menggunakan fitur Bot._";
             $this->reply($sender, $helpMsg);
             return response()->json(['status' => 'success']);
         }
@@ -108,11 +109,12 @@ class WhatsAppWebhookController extends Controller
                 }
             }
 
-            $replyText = "Halo *{$user->name}*!\n\nNomor Anda telah terhubung. Berikut data akun Anda di sistem BKPSDM:\n- *Role/Akses:* {$roleNames}\n- *Unit/Bidang:* {$bidangName}\n\nKetik *BANTUAN* untuk melihat daftar semua perintah, atau *JADWAL* untuk cek jadwal hari ini.";
+            $replyText = "Halo *{$user->name}*!\n\nNomor Anda telah terhubung. Berikut data akun Anda di sistem:\n- *Role/Akses:* {$roleNames}\n- *Unit/Bidang:* {$bidangName}\n\nKetik *BANTUAN* untuk melihat daftar semua perintah, atau *JADWAL* untuk cek jadwal hari ini.";
             
             $this->reply($sender, $replyText);
             return response()->json(['status' => 'success']);
         }
+
 
         // Command tidak dikenal, abaikan secara diam-diam agar tidak membalas chat sembarangan
         return response()->json(['status' => 'unknown command']);

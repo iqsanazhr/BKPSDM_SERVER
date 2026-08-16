@@ -22,6 +22,12 @@ Route::middleware('guest')->group(function () {
 
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
 
+    Route::post('login/wa-otp/send', [AuthenticatedSessionController::class, 'sendWaOtp'])
+        ->name('login.wa-otp.send');
+    Route::post('login/wa-otp/verify', [AuthenticatedSessionController::class, 'loginWaOtp'])
+        ->name('login.wa-otp.verify');
+
+
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');
 

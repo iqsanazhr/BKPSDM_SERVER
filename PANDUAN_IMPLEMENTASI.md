@@ -27,9 +27,23 @@ cd "D:\lokal bkpsdm"
 
 ---
 
-### **Langkah 2: Konfigurasi File Environment (`.env`)**
+### **Langkah 2: Konfigurasi File Environment (`.env`) & Key Generation**
 
-Setiap modul Laravel memerlukan file `.env`. Buat file `.env` di masing-masing folder layanan utama dengan konfigurasi berikut:
+Setiap modul Laravel memerlukan file `.env`. 
+
+> [!IMPORTANT]
+> **Apakah harus membuat/generate `APP_KEY`?**
+> - **Jika Anda menyalin file `.env` yang sudah terisi nilai `APP_KEY` (seperti di bawah):** Anda **tidak perlu** generate key lagi.
+> - **Jika Anda membuat `.env` baru dari `.env.example` (di mana `APP_KEY` masih kosong):** Anda **wajib** menjalankan perintah `php artisan key:generate` di setiap folder modul agar Laravel tidak error *`No application encryption key has been specified`*.
+> - **Storage Symlink:** Pastikan juga menjalankan `php artisan storage:link` di setiap folder modul agar file/foto yang diunggah dapat diakses.
+
+#### **Penyesuaian untuk Akses Jaringan Lokal (LAN / Wi-Fi):**
+Jika server ingin diakses dari komputer/HP lain di dalam jaringan kantor/lokal:
+1. Cari IP Address komputer server (misal: `192.168.1.50` melalui perintah `ipconfig` di Command Prompt).
+2. Ganti `localhost` atau `127.0.0.1` pada variabel URL di file `.env` dengan IP server tersebut (contoh: `http://192.168.1.50:8000`).
+3. Pastikan **Windows Firewall** mengizinkan port `8000`, `8001`, `8002`, `8003`, dan `3000`.
+
+---
 
 #### **A. File `.env` pada `Data Tamu dan Aduan\.env`**
 ```ini
@@ -87,7 +101,21 @@ DB_DATABASE=bkpsdm_tamu_aduan
 DB_USERNAME=root
 DB_PASSWORD=
 
+SESSION_DRIVER=database
+SESSION_LIFETIME=120
+SESSION_ENCRYPT=false
+SESSION_PATH=/
+SESSION_DOMAIN=null
+
+BROADCAST_CONNECTION=log
 FILESYSTEM_DISK=public
+
+DATATAMU_APP_URL=http://localhost:8000
+LAYANANONLINE_APP_URL=http://localhost:8002
+SURVEY_APP_URL=http://localhost:8001
+WA_BOT_URL=http://localhost:3000
+
+VITE_APP_NAME="${APP_NAME}"
 ```
 
 #### **C. File `.env` pada `Layanan Online\.env`**
@@ -105,7 +133,21 @@ DB_DATABASE=bkpsdm_tamu_aduan
 DB_USERNAME=root
 DB_PASSWORD=
 
+SESSION_DRIVER=database
+SESSION_LIFETIME=120
+SESSION_ENCRYPT=false
+SESSION_PATH=/
+SESSION_DOMAIN=null
+
+BROADCAST_CONNECTION=log
 FILESYSTEM_DISK=public
+
+DATATAMU_APP_URL=http://localhost:8000
+LAYANANONLINE_APP_URL=http://localhost:8002
+SURVEY_APP_URL=http://localhost:8001
+WA_BOT_URL=http://localhost:3000
+
+VITE_APP_NAME="${APP_NAME}"
 ```
 
 #### **D. File `.env` pada `Form Tamu\.env`**
@@ -123,7 +165,47 @@ DB_DATABASE=bkpsdm_tamu_aduan
 DB_USERNAME=root
 DB_PASSWORD=
 
+SESSION_DRIVER=database
+SESSION_LIFETIME=120
+SESSION_ENCRYPT=false
+SESSION_PATH=/
+SESSION_DOMAIN=null
+
+BROADCAST_CONNECTION=log
 FILESYSTEM_DISK=public
+
+DATATAMU_APP_URL=http://localhost:8000
+LAYANANONLINE_APP_URL=http://localhost:8002
+SURVEY_APP_URL=http://localhost:8001
+WA_BOT_URL=http://localhost:3000
+
+VITE_APP_NAME="${APP_NAME}"
+```
+
+---
+
+#### **E. Perintah Cepat Generate Key & Storage Link (Jika Deploy Fresh)**
+Jika membuat `.env` dari awal tanpa menyalin key:
+```powershell
+# 1. Data Tamu dan Aduan
+cd "D:\lokal bkpsdm\Data Tamu dan Aduan"
+php artisan key:generate
+php artisan storage:link
+
+# 2. Survey IKM
+cd "D:\lokal bkpsdm\survey"
+php artisan key:generate
+php artisan storage:link
+
+# 3. Layanan Online
+cd "D:\lokal bkpsdm\Layanan Online"
+php artisan key:generate
+php artisan storage:link
+
+# 4. Form Tamu
+cd "D:\lokal bkpsdm\Form Tamu"
+php artisan key:generate
+php artisan storage:link
 ```
 
 ---

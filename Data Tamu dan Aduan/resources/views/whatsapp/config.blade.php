@@ -134,16 +134,58 @@
                             </div>
                         </template>
 
-                        <template x-if="status === 'waiting_for_qr' && qrCode">
-                            <div class="text-center transform transition-all duration-500">
-                                <div class="relative p-4 bg-white rounded-3xl shadow-2xl inline-block mb-5 border border-gray-100 group-hover:scale-105 transition-transform duration-300">
-                                    <div class="absolute -inset-1 bg-gradient-to-br from-blue-400 via-sky-400 to-cyan-400 rounded-3xl blur opacity-30 group-hover:opacity-60 transition duration-500 animate-pulse"></div>
-                                    <img :src="qrCode" alt="Scan QR Code" class="relative w-64 h-64 object-contain rounded-2xl bg-white" />
+                        <template x-if="status === 'waiting_for_qr'">
+                            <div class="text-center transform transition-all duration-500 w-full max-w-sm">
+                                <!-- Mode Switcher Tabs -->
+                                <div class="flex items-center justify-center p-1 mb-6 bg-gray-200/60 dark:bg-gray-700/60 rounded-2xl">
+                                    <button @click="pairingMode = 'qr'" :class="pairingMode === 'qr' ? 'bg-white dark:bg-gray-800 text-blue-600 dark:text-blue-400 shadow-md font-bold' : 'text-gray-600 dark:text-gray-400 font-medium'" class="flex-1 py-2 px-3 text-xs rounded-xl transition-all">
+                                        Scan QR Code
+                                    </button>
+                                    <button @click="pairingMode = 'phone'" :class="pairingMode === 'phone' ? 'bg-white dark:bg-gray-800 text-blue-600 dark:text-blue-400 shadow-md font-bold' : 'text-gray-600 dark:text-gray-400 font-medium'" class="flex-1 py-2 px-3 text-xs rounded-xl transition-all">
+                                        Tautkan No HP
+                                    </button>
                                 </div>
-                                <h4 class="text-2xl font-bold text-gray-900 dark:text-white heading-font">Tautkan Perangkat</h4>
-                                <p class="text-sm mt-2 text-gray-500 dark:text-gray-400 font-medium">Buka WhatsApp > Tautkan Perangkat di HP Anda</p>
+
+                                <!-- Mode QR Code -->
+                                <div x-show="pairingMode === 'qr'">
+                                    <div class="relative p-4 bg-white rounded-3xl shadow-2xl inline-block mb-4 border border-gray-100 group-hover:scale-105 transition-transform duration-300">
+                                        <div class="absolute -inset-1 bg-gradient-to-br from-blue-400 via-sky-400 to-cyan-400 rounded-3xl blur opacity-30 group-hover:opacity-60 transition duration-500 animate-pulse"></div>
+                                        <img :src="qrCode" alt="Scan QR Code" class="relative w-60 h-60 object-contain rounded-2xl bg-white" />
+                                    </div>
+                                    <h4 class="text-xl font-bold text-gray-900 dark:text-white heading-font">Scan QR Code</h4>
+                                    <p class="text-xs mt-1 text-gray-500 dark:text-gray-400 font-medium">Buka WhatsApp > Perangkat Tertaut > Scan Kode QR</p>
+                                </div>
+
+                                <!-- Mode Phone Pairing Code -->
+                                <div x-show="pairingMode === 'phone'" class="space-y-4">
+                                    <div x-show="!pairingCode">
+                                        <h4 class="text-xl font-bold text-gray-900 dark:text-white heading-font mb-2">Tautkan dengan Nomor HP</h4>
+                                        <p class="text-xs text-gray-500 dark:text-gray-400 mb-4">Masukkan nomor HP akun WhatsApp Bot yang akan ditautkan</p>
+                                        
+                                        <div class="space-y-3">
+                                            <input type="text" x-model="pairingPhone" placeholder="Contoh: 08xxxxxxxxxx" 
+                                                   class="w-full text-center text-sm font-semibold rounded-xl border-gray-300 dark:border-gray-700 dark:bg-gray-900 text-gray-900 dark:text-gray-100 focus:border-blue-500 focus:ring-blue-500" />
+                                            <button @click="getPairingCode" :disabled="isRequestingCode || !pairingPhone"
+                                                    class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-md transition disabled:opacity-50 flex items-center justify-center gap-2">
+                                                <svg x-show="isRequestingCode" class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                                                <span x-text="isRequestingCode ? 'Meminta Kode...' : 'Dapatkan Kode Penautan'"></span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Tampilan Pairing Code -->
+                                    <div x-show="pairingCode" class="bg-blue-50/80 dark:bg-blue-950/50 p-5 rounded-2xl border border-blue-200 dark:border-blue-800 text-center">
+                                        <p class="text-xs font-semibold text-blue-700 dark:text-blue-300 uppercase tracking-wider mb-2">Kode Penautan WhatsApp</p>
+                                        <div class="text-3xl font-mono font-black text-blue-600 dark:text-blue-400 tracking-widest my-2 select-all" x-text="pairingCode"></div>
+                                        <p class="text-xs text-gray-600 dark:text-gray-300 mt-2 font-medium">Buka WhatsApp HP > Perangkat Tertaut > Tautkan dengan nomor telepon > Masukkan kode 8 digit di atas.</p>
+                                        <button @click="pairingCode = null" class="mt-4 text-xs font-bold text-gray-500 hover:text-gray-700 dark:text-gray-400 underline">Gunakan nomor lain</button>
+                                    </div>
+
+                                    <div x-show="pairingError" class="p-3 bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 rounded-xl text-xs font-medium" x-text="pairingError"></div>
+                                </div>
                             </div>
                         </template>
+
 
                         <template x-if="status === 'authenticated'">
                             <div class="text-center transform transition-all duration-500">
@@ -209,6 +251,12 @@
                 isRestarting: false,
                 pollingInterval: null,
                 failedCount: 0,
+                pairingMode: 'qr', // 'qr' or 'phone'
+                pairingPhone: '',
+                pairingCode: null,
+                isRequestingCode: false,
+                pairingError: null,
+
                 
                 initPolling() {
                     this.fetchStatus();
@@ -278,9 +326,39 @@
                         this.isRestarting = false;
                         this.fetchStatus();
                     }, 2500);
+                },
+
+                async getPairingCode() {
+                    if (!this.pairingPhone) return;
+                    this.isRequestingCode = true;
+                    this.pairingError = null;
+                    this.pairingCode = null;
+
+                    try {
+                        const response = await fetch("{{ route('admin.whatsapp.pairing-code') }}", {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                            },
+                            body: JSON.stringify({ phone_number: this.pairingPhone })
+                        });
+
+                        const data = await response.json();
+                        if (data.status && data.code) {
+                            this.pairingCode = data.code;
+                        } else {
+                            this.pairingError = data.error || 'Gagal meminta kode pairing.';
+                        }
+                    } catch (error) {
+                        this.pairingError = 'Terjadi kesalahan jaringan.';
+                    } finally {
+                        this.isRequestingCode = false;
+                    }
                 }
             };
         }
+
     </script>
     @endpush
 </x-app-layout>

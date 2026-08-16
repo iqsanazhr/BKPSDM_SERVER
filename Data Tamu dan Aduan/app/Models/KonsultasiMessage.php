@@ -62,21 +62,9 @@ class KonsultasiMessage extends Model
         }
 
         $path = ltrim($this->attachment_path, '/');
-
-        // Pengecekan file fisik di storage lokal Data Tamu & Aduan
-        $localExists = \Illuminate\Support\Facades\Storage::disk('public')->exists($path);
-        if ($localExists) {
-            return asset('storage/' . $path);
-        }
-
-        // Jika file tidak ada di storage lokal Data Tamu (dikirim oleh ASN dari Layanan Online)
-        if (str_starts_with($path, 'layanan_online/')) {
-            $layananUrl = env('LAYANANONLINE_APP_URL', 'http://127.0.0.1:8002');
-            return rtrim($layananUrl, '/') . '/storage/' . $path;
-        }
-
-        return asset('storage/' . $path);
+        return url('storage/' . $path);
     }
+
 
     public function konsultasi()
     {

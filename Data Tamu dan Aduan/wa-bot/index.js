@@ -47,11 +47,8 @@ function createClient() {
 
     const newClient = new Client({
         authStrategy: new LocalAuth(),
-        webVersionCache: {
-            type: 'remote',
-            remotePath: 'https://raw.githubusercontent.com/wppconnect-team/wa-version/main/html/2.2412.54.html',
-        },
         puppeteer: {
+
             executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined,
             args: [
                 '--no-sandbox', 
@@ -200,20 +197,234 @@ app.post('/send', async (req, res) => {
             return res.status(400).json({ status: false, error: 'target dan message harus diisi' });
         }
 
-        const targetId = (target.includes('@c.us') || target.includes('@lid') || target.includes('@g.us')) 
-                            ? target 
-                            : `${target}@c.us`;
-        await client.sendMessage(targetId, message);
-        console.log(`[OUTBOUND] Notifikasi terkirim ke ${target}`);
-        
+        let targetId = target.trim();
+        if (targetId.includes('@')) {
+            await client.sendMessage(targetId, message);
+        } else {
+            let digits = targetId.replace(/[^0-9]/g, '');
+            if (digits.startsWith('0')) {
+                digits = '62' + digits.slice(1);
+            }
+            try {
+                const numberDetails = await client.getNumberId(digits);
+                if (numberDetails && numberDetails._serialized) {
+                    targetId = numberDetails._serialized;
+                } else {
+                    targetId = `${digits}@c.us`;
+                }
+            } catch (e) {
+                targetId = `${digits}@c.us`;
+            }
+            await client.sendMessage(targetId, message);
+        }
+        console.log(`[OUTBOUND] Notifikasi terkirim ke ${targetId}`);
+
         return res.json({ status: true, message: 'sent' });
+
     } catch (err) {
         console.error('[OUTBOUND ERROR]', err.message);
         return res.status(500).json({ status: false, error: err.message });
     }
 });
 
+// 4. Endpoint Request Pairing Code (Tautkan dengan Nomor Telepon)
+app.post('/pairing-code', async (req, res) => {
+    try {
+        let { phoneNumber } = req.body;
+        if (!phoneNumber) {
+            return res.status(400).json({ status: false, error: 'Nomor HP harus diisi' });
+        }
+
+        // Format nomor HP ke 62...
+        let cleanPhone = phoneNumber.replace(/[^0-9]/g, '');
+        if (cleanPhone.startsWith('0')) {
+            cleanPhone = '62' + cleanPhone.slice(1);
+        }
+
+        if (!client) {
+            return res.status(503).json({ status: false, error: 'Client WhatsApp belum diinisialisasi' });
+        }
+
+        console.log(`[PAIRING] Meminta kode pairing untuk nomor: ${cleanPhone}`);
+        
+        if (!client.pupPage) {
+            return res.status(503).json({ status: false, error: 'Browser WhatsApp belum siap. Harap tunggu sebentar.' });
+        }
+
+        const page = client.pupPage;
+
+        // 0. Cek apakah halaman WhatsApp Web SUDAH menampilkan kode pairing aktif
+        let existingCode = await page.evaluate(() => {
+            const linkCodeEl = document.querySelector('[data-link-code]');
+            if (linkCodeEl) {
+                return linkCodeEl.getAttribute('data-link-code') || linkCodeEl.innerText;
+            }
+            return null;
+        });
+
+        if (existingCode) {
+            let rawCodeStr = Array.isArray(existingCode) ? existingCode.join('') : String(existingCode);
+            let cleanCode = rawCodeStr.replace(/[^A-Z0-9]/gi, '').toUpperCase();
+            if (cleanCode.length === 8) {
+                cleanCode = cleanCode.slice(0, 4) + '-' + cleanCode.slice(4);
+                console.log(`[PAIRING] Menggunakan kode pairing aktif pada halaman: ${cleanCode}`);
+                return res.json({ status: true, code: cleanCode, phoneNumber: cleanPhone });
+            }
+        }
+
+        // Buka WhatsApp Web jika tertahan di halaman banner ("Continue to WhatsApp Web" / "Lanjutkan ke WhatsApp Web")
+        await page.evaluate(() => {
+            const elements = Array.from(document.querySelectorAll('span, button, a, div'));
+            for (const el of elements) {
+                const txt = (el.innerText || el.textContent || '').trim().toLowerCase();
+                if (txt === 'continue to whatsapp web' || txt.includes('lanjutkan ke whatsapp web') || txt.includes('continue to whatsapp')) {
+                    el.click();
+                    break;
+                }
+                if (txt.includes('log in with qr') || txt.includes('masuk dengan kode qr')) {
+                    el.click();
+                    break;
+                }
+            }
+        }).catch(() => {});
+
+        await new Promise(r => setTimeout(r, 1500));
+
+        // 1. Cari & Klik tombol "Link with phone number" / "Tautkan dengan nomor telepon" dengan retry
+        let clicked = false;
+        for (let attempt = 0; attempt < 8; attempt++) {
+            clicked = await page.evaluate(() => {
+                const banner = Array.from(document.querySelectorAll('span, button, a, div')).find(el => {
+                    const txt = (el.innerText || el.textContent || '').trim().toLowerCase();
+                    return txt === 'continue to whatsapp web' || txt.includes('lanjutkan ke whatsapp web');
+                });
+                if (banner) banner.click();
+
+                const elements = Array.from(document.querySelectorAll('span, div[role="button"], button, a'));
+                for (const el of elements) {
+                    const txt = (el.innerText || el.textContent || '').trim().toLowerCase();
+                    if (
+                        txt.includes('link with phone') || 
+                        txt.includes('tautkan dengan nomor') ||
+                        txt.includes('link with phone number') ||
+                        txt === 'tautkan dengan nomor telepon'
+                    ) {
+                        el.click();
+                        return true;
+                    }
+                }
+                return false;
+            });
+            if (clicked) break;
+            await new Promise(r => setTimeout(r, 1500));
+        }
+
+
+
+        if (!clicked) {
+            const pageText = await page.evaluate(() => document.body.innerText).catch(() => '');
+            console.log('[DEBUG WA WEB PAGE TEXT]:', pageText.replace(/\s+/g, ' ').slice(0, 400));
+            return res.status(400).json({ status: false, error: 'Tombol penautan nomor HP belum siap. Harap tunggu QR code selesai dimuat lalu coba lagi.' });
+        }
+
+
+
+        // 3. Masukkan nomor telepon & Klik Next / Lanjut dengan retry
+        let phoneSubmitted = false;
+        for (let attempt = 0; attempt < 6; attempt++) {
+            await new Promise(r => setTimeout(r, 1000));
+            phoneSubmitted = await page.evaluate((phone) => {
+                const inputs = Array.from(document.querySelectorAll('input[type="text"]'));
+                if (inputs.length === 0) return false;
+                
+                const phoneInput = inputs[inputs.length - 1];
+                phoneInput.focus();
+                
+                // Set nomor HP
+                const nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+                nativeInputValueSetter.call(phoneInput, phone);
+                phoneInput.dispatchEvent(new Event('input', { bubbles: true }));
+
+                // Klik Next
+                setTimeout(() => {
+                    const btns = Array.from(document.querySelectorAll('button, div[role="button"]'));
+                    for (const b of btns) {
+                        const t = (b.innerText || b.textContent || '').trim().toLowerCase();
+                        if (t === 'next' || t === 'lanjut') {
+                            b.click();
+                            break;
+                        }
+                    }
+                }, 500);
+
+                return true;
+            }, cleanPhone);
+
+            if (phoneSubmitted) break;
+        }
+
+        if (!phoneSubmitted) {
+
+            return res.status(400).json({ status: false, error: 'Gagal menginput nomor HP di halaman WhatsApp Web' });
+        }
+
+
+        // 4. Polling membaca 8 karakter kode pairing
+        let code = null;
+        for (let i = 0; i < 20; i++) {
+            await new Promise(r => setTimeout(r, 600));
+            code = await page.evaluate(() => {
+                const linkCodeEl = document.querySelector('[data-link-code]');
+                if (linkCodeEl) {
+                    return linkCodeEl.getAttribute('data-link-code') || linkCodeEl.innerText;
+                }
+                const codeContainers = Array.from(document.querySelectorAll('div[aria-details], div[data-ref]'));
+                for (const c of codeContainers) {
+                    const attr = c.getAttribute('data-link-code');
+                    if (attr) return attr;
+                }
+                return null;
+            });
+
+            if (code) break;
+        }
+
+        if (!code) {
+            const pageText = await page.evaluate(() => document.body.innerText).catch(() => '');
+            console.log('[DEBUG CODE WAIT TEXT]:', pageText.replace(/\s+/g, ' ').slice(0, 400));
+            
+            if (pageText.includes('Too many attempts') || pageText.includes('Terlalu banyak percobaan')) {
+                return res.status(429).json({
+                    status: false,
+                    error: 'WhatsApp membatasi percobaan penautan nomor HP (Too Many Attempts). Silakan gunakan tab "Scan QR Code" atau coba beberapa menit lagi.'
+                });
+            }
+
+            return res.status(500).json({ status: false, error: 'Kode pairing tidak berhasil didapatkan dari WhatsApp Web. Silakan coba lagi.' });
+        }
+
+
+
+        let rawCodeStr = Array.isArray(code) ? code.join('') : String(code);
+        let cleanCode = rawCodeStr.replace(/[^A-Z0-9]/gi, '').toUpperCase();
+        if (cleanCode.length === 8) {
+            cleanCode = cleanCode.slice(0, 4) + '-' + cleanCode.slice(4);
+        }
+
+        console.log(`[PAIRING] Kode pairing berhasil dibuat: ${cleanCode}`);
+
+        return res.json({ status: true, code: cleanCode, phoneNumber: cleanPhone });
+
+
+    } catch (err) {
+        console.error('[PAIRING CODE ERROR]', err.message);
+        return res.status(500).json({ status: false, error: err.message || 'Gagal meminta kode pairing' });
+    }
+});
+
+
 // Inisialisasi awal client
+
 client = createClient();
 
 app.listen(BOT_PORT, '0.0.0.0', () => {

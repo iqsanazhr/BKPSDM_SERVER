@@ -48,4 +48,37 @@ class WhatsAppConfigController extends Controller
             return response()->json(['status' => false, 'message' => 'Server bot tidak merespon']);
         }
     }
+
+    public function pairingCode(Request $request)
+    {
+        if (!auth()->user()->hasRole('Super Admin')) {
+            return response()->json(['status' => false, 'message' => 'Akses ditolak'], 403);
+        }
+
+        $request->validate([
+            'phone_number' => 'required|string',
+        ]);
+
+        try {
+            $baseUrl = rtrim(config('services.wa_bot.url', 'http://127.0.0.1:3000'), '/');
+            $response = Http::timeout(15)->post("{$baseUrl}/pairing-code", [
+                'phoneNumber' => $request->input('phone_number'),
+            ]);
+
+            if ($response->successful()) {
+                return response()->json($response->json());
+            }
+
+            return response()->json([
+                'status' => false,
+                'error' => $response->json('error') ?? 'Gagal meminta kode pairing dari WhatsApp Bot'
+            ], 400);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'error' => 'Gagal menghubungi WhatsApp Bot microservice: ' . $e->getMessage()
+            ], 500);
+        }
+    }
 }
+

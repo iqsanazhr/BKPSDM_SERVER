@@ -361,21 +361,46 @@ class LandingOnlineController
     private static function sendWaNotificationToStaff($konsultasi)
     {
         try {
-            $staff = $konsultasi->staff ?? User::find($konsultasi->staff_id);
-            if (!$staff || !$staff->no_hp) return;
+            $staff = User::find($konsultasi->staff_id);
+            if (!$staff) {
+                $kategori = LayananOnlineKategori::find($konsultasi->kategori_id);
+                if ($kategori && $kategori->default_staff_id) {
+                    $staff = User::find($kategori->default_staff_id);
+                }
+            }
+            if (!$staff) return;
 
-            $waUrl = config('app.wa_bot_url', 'http://127.0.0.1:3000/send');
+            // Utamakan wa_id (LID) jika ada, atau fallback ke no_hp
+            $target = !empty($staff->wa_id) ? $staff->wa_id : $staff->no_hp;
+            if (!$target) return;
 
-            $text = "🔔 *LAYANAN ONLINE BKPSDM - TIKET KONSULTASI BARU*\n\n" .
+            if (!str_contains($target, '@')) {
+                $target = preg_replace('/[^0-9]/', '', $target);
+                if (str_starts_with($target, '0')) {
+                    $target = '62' . substr($target, 1);
+                }
+            }
+
+            $botUrl = env('WA_BOT_URL', 'http://127.0.0.1:3000');
+            $waUrl = rtrim($botUrl, '/') . '/send';
+
+            $kategoriName = '-';
+            if ($konsultasi->kategori_id) {
+                $kat = LayananOnlineKategori::find($konsultasi->kategori_id);
+                if ($kat) $kategoriName = $kat->nama_kategori;
+            }
+
+            $text = "🔔 *LAYANAN ONLINE - TIKET KONSULTASI BARU*\n\n" .
                 "Yth. " . $staff->name . ",\n" .
                 "Permohonan konsultasi baru telah dibuat oleh ASN:\n" .
                 "• Kode Tiket: *" . $konsultasi->kode_tiket . "*\n" .
+                "• Pemohon: " . ($konsultasi->nama_pemohon ?? 'ASN') . "\n" .
                 "• Judul: " . $konsultasi->judul . "\n" .
-                "• Kategori: " . ($konsultasi->kategori?->nama_kategori ?? '-') . "\n\n" .
-                "Mohon segera ditinjau via Dashboard Admin BKPSDM.";
+                "• Kategori: " . $kategoriName . "\n\n" .
+                "Mohon segera ditinjau via Dashboard Admin.";
 
-            Http::timeout(3)->post($waUrl, [
-                'target' => $staff->no_hp,
+            Http::timeout(8)->post($waUrl, [
+                'target' => $target,
                 'message' => $text,
             ]);
         } catch (\Exception $e) {
@@ -383,3 +408,4 @@ class LandingOnlineController
         }
     }
 }
+

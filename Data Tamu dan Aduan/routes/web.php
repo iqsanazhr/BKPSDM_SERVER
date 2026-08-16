@@ -89,6 +89,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/whatsapp', [\App\Http\Controllers\WhatsAppConfigController::class, 'index'])->name('admin.whatsapp.config');
         Route::get('/admin/whatsapp/status', [\App\Http\Controllers\WhatsAppConfigController::class, 'status'])->name('admin.whatsapp.status');
         Route::post('/admin/whatsapp/restart', [\App\Http\Controllers\WhatsAppConfigController::class, 'restart'])->name('admin.whatsapp.restart');
+        Route::post('/admin/whatsapp/pairing-code', [\App\Http\Controllers\WhatsAppConfigController::class, 'pairingCode'])->name('admin.whatsapp.pairing-code');
+
 
         // Manajemen Survey & Format Pertanyaan
         Route::get('/admin/survey', [\App\Http\Controllers\SurveyAdminController::class, 'index'])->name('survey_admin.index');
