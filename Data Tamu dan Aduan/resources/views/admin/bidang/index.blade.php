@@ -150,8 +150,8 @@
 
     {{-- Modal: Tambah Bidang --}}
     <div id="modal-create" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onclick="if(event.target===this) this.classList.add('hidden')">
-        <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-lg border border-gray-200 dark:border-gray-800 overflow-hidden" onclick="event.stopPropagation()">
-            <div class="px-6 py-5 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50">
+        <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-lg border border-gray-200 dark:border-gray-800 overflow-visible" onclick="event.stopPropagation()">
+            <div class="px-6 py-5 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50 rounded-t-2xl">
                 <h3 class="text-base font-bold text-gray-900 dark:text-white">Tambah Bidang Baru</h3>
                 <p class="text-xs text-gray-500 mt-0.5">Isi data bidang / unit kerja baru</p>
             </div>
@@ -212,7 +212,7 @@
                         </p>
                     </div>
                 </div>
-                <div class="px-6 py-4 border-t border-gray-100 dark:border-gray-800 flex justify-end gap-3 bg-gray-50/30 dark:bg-gray-900/30">
+                <div class="px-6 py-4 border-t border-gray-100 dark:border-gray-800 flex justify-end gap-3 bg-gray-50/30 dark:bg-gray-900/30 rounded-b-2xl">
                     <button type="button" onclick="document.getElementById('modal-create').classList.add('hidden')" class="inline-flex items-center justify-center rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2 text-xs font-bold text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 transition">
                         Batal
                     </button>
@@ -250,8 +250,8 @@
          x-cloak
          class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
          style="display: none;">
-        <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-lg border border-gray-200 dark:border-gray-800 overflow-hidden" @click.outside="isOpen = false">
-            <div class="px-6 py-5 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50">
+        <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-lg border border-gray-200 dark:border-gray-800 overflow-visible" @click.outside="isOpen = false">
+            <div class="px-6 py-5 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50 rounded-t-2xl">
                 <h3 class="text-base font-bold text-gray-900 dark:text-white">Edit Bidang</h3>
                 <p class="text-xs text-gray-500 mt-0.5">Perbarui data bidang / unit kerja</p>
             </div>
@@ -344,7 +344,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="px-6 py-4 border-t border-gray-100 dark:border-gray-800 flex justify-end gap-3 bg-gray-50/30 dark:bg-gray-900/30">
+                <div class="px-6 py-4 border-t border-gray-100 dark:border-gray-800 flex justify-end gap-3 bg-gray-50/30 dark:bg-gray-900/30 rounded-b-2xl">
                     <button type="button" @click="isOpen = false" class="inline-flex items-center justify-center rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2 text-xs font-bold text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 transition">
                         Batal
                     </button>
