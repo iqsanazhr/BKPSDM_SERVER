@@ -1,4 +1,4 @@
-<div wire:poll.3s="$refresh" class="w-full h-full flex flex-col space-y-3" 
+<div class="w-full h-full flex flex-col space-y-3" 
     x-data="{ 
         showInfo: false,
         lightboxOpen: false,
@@ -148,7 +148,7 @@
     <div class="flex-1 min-h-0 bg-slate-100 rounded-2xl shadow-inner border border-slate-200 flex flex-col overflow-hidden relative">
         
         <!-- Chat Messages Area -->
-        <div id="asnChatContainer" class="flex-1 p-4 sm:p-6 overflow-y-auto space-y-3.5">
+        <div wire:poll.3s="$refresh" id="asnChatContainer" class="flex-1 p-4 sm:p-6 overflow-y-auto space-y-3.5">
             
             <!-- Date Divider -->
             <div class="flex justify-center my-2">
@@ -392,7 +392,7 @@
                     </div>
                 @endif
 
-                <input type="text" wire:key="asn-msg-input-{{ $konsultasi->kode_tiket }}" wire:model.live="message" placeholder="Ketik pesan konsultasi..." class="flex-1 rounded-xl border-slate-200 text-sm p-3 focus:ring-[#2b4bab] focus:border-[#2b4bab]">
+                <input type="text" wire:key="asn-msg-input-{{ $konsultasi->kode_tiket }}" wire:model="message" placeholder="Ketik pesan konsultasi..." class="flex-1 rounded-xl border-slate-200 text-sm p-3 focus:ring-[#2b4bab] focus:border-[#2b4bab]">
 
                 <button type="submit" wire:loading.attr="disabled" class="px-5 py-3 bg-[#2b4bab] hover:bg-[#1e3b8a] text-white font-extrabold text-xs rounded-xl shadow-md transition flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-50">
                     <span wire:loading.remove wire:target="sendMessage">Kirim</span>

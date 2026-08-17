@@ -40,7 +40,8 @@ class AsnChatRoom extends Component
 
     private function getStorageDisk()
     {
-        return 's3';
+        $hasAws = (bool) (env('AWS_ACCESS_KEY_ID') || env('AWS_ENDPOINT') || config('filesystems.disks.s3.key'));
+        return ($hasAws || config('filesystems.default') === 's3') ? 's3' : config('filesystems.default', 'public');
     }
 
     private function compressAndStoreImage($file, $pathPrefix = 'layanan_online/attachments')
@@ -147,7 +148,14 @@ class AsnChatRoom extends Component
                         $attachmentPath = $file->store('layanan_online/attachments', $disk);
                     }
                 } catch (\Throwable $e) {
-                    continue;
+                    \Log::error('AsnChatRoom upload error: ' . $e->getMessage());
+                    try {
+                        $attachmentPath = $file->store('layanan_online/attachments', 'public');
+                        $attachmentType = str_contains($file->getMimeType(), 'image') ? 'image' : 'document';
+                    } catch (\Throwable $e2) {
+                        \Log::error('AsnChatRoom fallback store failed: ' . $e2->getMessage());
+                        continue;
+                    }
                 }
 
                 $msgContent = ($idx === 0) ? $messageText : '';
