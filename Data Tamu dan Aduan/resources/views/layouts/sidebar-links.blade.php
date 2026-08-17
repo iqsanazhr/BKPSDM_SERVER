@@ -69,7 +69,7 @@
     </ul>
 </li>
 
-@hasanyrole('Super Admin|Kepala BKPSDM|Admin Bidang')
+@hasanyrole('Super Admin|Admin|Kepala BKPSDM|Admin Bidang|Pegawai|Resepsionis')
 <li>
     <span class="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest px-3 mb-2 block">Pengaduan & Analitik</span>
     <ul class="-mx-2 space-y-1">

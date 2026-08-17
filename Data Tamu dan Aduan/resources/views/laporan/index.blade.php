@@ -6,10 +6,25 @@
     <div class="space-y-6">
         <!-- Filter Card -->
         <div class="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm p-6">
-            <div class="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-gray-100 dark:border-gray-800/80 pb-4">
+            <div class="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-gray-100 dark:border-gray-800/80 pb-4">
                 <div>
                     <h3 class="text-base font-bold text-gray-950 dark:text-white heading-font">Filter & Parameter Rekapitulasi</h3>
                     <p class="text-xs text-gray-500 mt-0.5 font-medium">Tentukan parameter rentang tanggal dan modul layanan yang ingin ditampilkan atau diekspor</p>
+                </div>
+                <div>
+                    @if(auth()->user()->hasRole('Pegawai'))
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 text-xs font-bold border border-indigo-200/80 dark:border-indigo-800">
+                            👤 <span>Cakupan: Tugas Pribadi ({{ auth()->user()->name }})</span>
+                        </span>
+                    @elseif(auth()->user()->hasRole('Admin Bidang'))
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 text-xs font-bold border border-sky-200/80 dark:border-sky-800">
+                            🏢 <span>Cakupan: {{ auth()->user()->bidang->nama_bidang ?? 'Bidang Kerja' }}</span>
+                        </span>
+                    @else
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold border border-emerald-200/80 dark:border-emerald-800">
+                            🌐 <span>Cakupan: Seluruh BKPSDM</span>
+                        </span>
+                    @endif
                 </div>
             </div>
 
