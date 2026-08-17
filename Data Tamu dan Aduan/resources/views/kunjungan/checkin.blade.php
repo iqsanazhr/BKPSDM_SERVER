@@ -168,13 +168,59 @@
                 <div class="p-6 space-y-6">
                     @if(!$selectedAppointment)
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <!-- Jenis Kunjungan -->
-                            <div class="space-y-1.5">
+                            <!-- Jenis Kunjungan (Custom Floating Popover Dropdown) -->
+                            <div class="space-y-1.5" x-data="{ openJenis: false }">
                                 <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Jenis Kunjungan <span class="text-rose-500">*</span></label>
-                                <select id="jenis_kunjungan" name="jenis_kunjungan" x-model="jenisKunjungan" required class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 text-sm font-semibold text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm cursor-pointer">
-                                    <option value="konsultasi">Konsultasi / Bertamu Biasa</option>
-                                    <option value="pengaduan">Pengajuan Aduan</option>
-                                </select>
+                                <input type="hidden" name="jenis_kunjungan" :value="jenisKunjungan" required>
+                                
+                                <div class="relative">
+                                    <button type="button" @click="openJenis = !openJenis" @click.outside="openJenis = false"
+                                            class="w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 text-left shadow-sm hover:border-indigo-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition flex items-center justify-between cursor-pointer">
+                                        <div class="flex items-center gap-2.5 truncate">
+                                            <template x-if="jenisKunjungan === 'konsultasi'">
+                                                <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a.75.75 0 01-1.018-.802c.135-.826.43-1.63.856-2.355C3.89 16.368 3 14.28 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"/></svg>
+                                            </template>
+                                            <template x-if="jenisKunjungan === 'pengaduan'">
+                                                <svg class="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 110-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 01-1.44-4.282m3.102.069a18.03 18.03 0 01-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 018.835 2.535M10.34 6.66a23.847 23.847 0 008.835-2.535m0 0A23.74 23.74 0 0018.795 3m.38 1.125a23.91 23.91 0 011.01 5.395m-1.01-5.395c.356.362.687.747.99 1.151m-.99-1.151a24.015 24.015 0 00-1.01 5.395m1.01-5.395l.178.181m0 0a24.364 24.364 0 011.012 5.214m-1.012-5.214a23.95 23.95 0 00-.99 1.15m.99-1.15l.178.181"/></svg>
+                                            </template>
+                                            <span class="text-sm font-semibold truncate text-gray-900 dark:text-white" x-text="jenisKunjungan === 'konsultasi' ? 'Konsultasi / Bertamu Biasa' : 'Pengajuan Aduan'"></span>
+                                        </div>
+                                        <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ml-2" :class="openJenis ? 'rotate-180 text-indigo-600' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                        </svg>
+                                    </button>
+
+                                    <div x-show="openJenis"
+                                         x-transition:enter="transition ease-out duration-200"
+                                         x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
+                                         x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                         x-transition:leave="transition ease-in duration-150"
+                                         x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                         x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
+                                         class="absolute z-50 w-full mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 space-y-0.5"
+                                         style="display: none;">
+                                        <div @click="jenisKunjungan = 'konsultasi'; openJenis = false;"
+                                             class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition flex items-center justify-between cursor-pointer group">
+                                            <div class="flex items-center gap-2.5 truncate">
+                                                <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a.75.75 0 01-1.018-.802c.135-.826.43-1.63.856-2.355C3.89 16.368 3 14.28 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"/></svg>
+                                                <span>Konsultasi / Bertamu Biasa</span>
+                                            </div>
+                                            <svg x-show="jenisKunjungan === 'konsultasi'" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        </div>
+                                        <div @click="jenisKunjungan = 'pengaduan'; openJenis = false;"
+                                             class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition flex items-center justify-between cursor-pointer group">
+                                            <div class="flex items-center gap-2.5 truncate">
+                                                <svg class="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 110-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 01-1.44-4.282m3.102.069a18.03 18.03 0 01-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 018.835 2.535M10.34 6.66a23.847 23.847 0 008.835-2.535m0 0A23.74 23.74 0 0018.795 3m.38 1.125a23.91 23.91 0 011.01 5.395m-1.01-5.395c.356.362.687.747.99 1.151m-.99-1.151a24.015 24.015 0 00-1.01 5.395m1.01-5.395l.178.181m0 0a24.364 24.364 0 011.012 5.214m-1.012-5.214a23.95 23.95 0 00-.99 1.15m.99-1.15l.178.181"/></svg>
+                                                <span>Pengajuan Aduan</span>
+                                            </div>
+                                            <svg x-show="jenisKunjungan === 'pengaduan'" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        </div>
+                                    </div>
+                                </div>
                                 @if($errors->has('jenis_kunjungan'))
                                     <p class="text-xs text-rose-600 dark:text-rose-400 mt-1.5 font-medium">{{ $errors->first('jenis_kunjungan') }}</p>
                                 @endif

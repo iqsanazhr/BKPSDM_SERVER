@@ -125,7 +125,7 @@
                         <div class="md:col-span-12 space-y-1.5">
                             <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Target Layanan SKM <span class="text-rose-500">*</span></label>
                             <select name="survey_service_id" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm font-semibold text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm cursor-pointer">
-                                <option value="">🌐 Semua Layanan (Pertanyaan Global / Umum)</option>
+                                <option value="">Semua Layanan (Pertanyaan Global / Umum)</option>
                                 @foreach($services as $srv)
                                     <option value="{{ $srv->id }}" {{ $serviceId == $srv->id ? 'selected' : '' }}>
                                         {{ $srv->jenis_layanan }} ({{ $srv->nama_survei }})
@@ -147,8 +147,8 @@
                         <div class="md:col-span-5 space-y-1.5">
                             <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Format Jawaban <span class="text-rose-500">*</span></label>
                             <select name="tipe" x-model="tipe" required class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm font-semibold text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm cursor-pointer">
-                                <option value="rating">Rating Bintang (1 - 5 ⭐)</option>
-                                <option value="emoticons">Emoji Kepuasan (😞 🙁 😐 🙂 😀)</option>
+                                <option value="rating">Rating Skala Bintang (1 - 5)</option>
+                                <option value="emoticons">Ikon Kepuasan (Sangat Tidak Puas s.d Sangat Puas)</option>
                                 <option value="choice">Pilihan Ganda (Opsi Custom)</option>
                                 <option value="boolean">Ya / Tidak</option>
                                 <option value="text">Teks Bebas / Esai</option>
@@ -369,7 +369,7 @@
                             <div class="space-y-1.5">
                                 <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Target Layanan SKM</label>
                                 <select name="survey_service_id" x-model="editingQuestion.survey_service_id" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm font-semibold text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm cursor-pointer">
-                                    <option value="">🌐 Semua Layanan (Global)</option>
+                                    <option value="">Semua Layanan (Global)</option>
                                     @foreach($services as $srv)
                                         <option value="{{ $srv->id }}">{{ $srv->jenis_layanan }}</option>
                                     @endforeach
@@ -384,8 +384,8 @@
                             <div class="space-y-1.5">
                                 <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Format Jawaban</label>
                                 <select name="tipe" x-model="editingQuestion.tipe" required class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm font-semibold text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm cursor-pointer">
-                                    <option value="rating">Rating Bintang (1 - 5 ⭐)</option>
-                                    <option value="emoticons">Emoji Kepuasan (😞 🙁 😐 🙂 😀)</option>
+                                    <option value="rating">Rating Skala Bintang (1 - 5)</option>
+                                    <option value="emoticons">Ikon Kepuasan (Sangat Tidak Puas s.d Sangat Puas)</option>
                                     <option value="choice">Pilihan Ganda (Opsi Custom)</option>
                                     <option value="boolean">Ya / Tidak</option>
                                     <option value="text">Teks Bebas / Esai</option>

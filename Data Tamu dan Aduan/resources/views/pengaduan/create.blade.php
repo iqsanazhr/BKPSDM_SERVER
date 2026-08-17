@@ -90,7 +90,7 @@
                                 @foreach($kategoris as $kategori)
                                     <option value="{{ $kategori->id }}">{{ $kategori->nama_kategori }}</option>
                                 @endforeach
-                                <option value="lainnya">📌 Lainnya / Kategori Lainnya</option>
+                                <option value="lainnya">Lainnya / Kategori Lainnya</option>
                             </select>
                             @if($errors->has('kategori_id'))
                                 <p class="text-xs text-rose-600 dark:text-rose-400 mt-1.5 font-medium">{{ $errors->first('kategori_id') }}</p>
@@ -102,7 +102,7 @@
                             <label for="bidang_tujuan_id" class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Bidang Tujuan <span class="text-rose-500">*</span></label>
                             <select id="bidang_tujuan_id" name="bidang_tujuan_id" x-model="bidangId" @change="fetchPegawais" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 text-sm font-semibold text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm cursor-pointer" required>
                                 <option value="">-- Pilih Bidang --</option>
-                                <option value="disposisi" class="font-bold text-indigo-600 dark:text-indigo-400">❓ Belum Jelas (Butuh Disposisi Pimpinan)</option>
+                                <option value="disposisi" class="font-bold text-indigo-600 dark:text-indigo-400">Belum Jelas (Butuh Disposisi Pimpinan)</option>
                                 @foreach($bidangs as $bidang)
                                     <option value="{{ $bidang->id }}">{{ $bidang->nama_bidang }}</option>
                                 @endforeach
