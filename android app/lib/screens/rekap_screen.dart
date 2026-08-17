@@ -17,7 +17,7 @@ class RekapScreen extends StatefulWidget {
 }
 
 class _RekapScreenState extends State<RekapScreen> {
-  String _jenisLaporan = 'tamu';
+  String _jenisLaporan = 'semua';
   late DateTime _periodeMulai;
   late DateTime _periodeSelesai;
   bool _isLoading = false;
@@ -391,8 +391,10 @@ class _RekapScreenState extends State<RekapScreen> {
                       icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppTheme.primaryRoyalBlue),
                       style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.textDark),
                       items: const [
+                        DropdownMenuItem(value: 'semua', child: Text('Semua Jenis Layanan')),
                         DropdownMenuItem(value: 'tamu', child: Text('Buku Tamu & Kunjungan')),
                         DropdownMenuItem(value: 'konsultasi', child: Text('Layanan Online ASN')),
+                        DropdownMenuItem(value: 'pengaduan', child: Text('Pengaduan Masyarakat')),
                       ],
                       onChanged: (val) {
                         if (val != null) setState(() => _jenisLaporan = val);
@@ -545,12 +547,22 @@ class _RekapScreenState extends State<RekapScreen> {
                             padding: const EdgeInsets.fromLTRB(16, 4, 16, 95),
                             itemCount: _data.length,
                             itemBuilder: (ctx, index) {
-                              if (_jenisLaporan == 'tamu') {
-                                return _buildTamuCard(_data[index], index);
+                              final item = _data[index];
+                              if (_jenisLaporan == 'semua') {
+                                final kanal = item['kanal'] ?? '';
+                                if (kanal == 'Layanan Online ASN' || item.containsKey('kode_tiket') || item.containsKey('metode_penanganan')) {
+                                  return _buildKonsultasiCard(item, index);
+                                } else if (kanal == 'Pengaduan Masyarakat') {
+                                  return _buildPengaduanCard(item, index);
+                                } else {
+                                  return _buildTamuCard(item, index);
+                                }
+                              } else if (_jenisLaporan == 'tamu') {
+                                return _buildTamuCard(item, index);
                               } else if (_jenisLaporan == 'pengaduan') {
-                                return _buildPengaduanCard(_data[index], index);
+                                return _buildPengaduanCard(item, index);
                               } else {
-                                return _buildKonsultasiCard(_data[index], index);
+                                return _buildKonsultasiCard(item, index);
                               }
                             },
                           ),

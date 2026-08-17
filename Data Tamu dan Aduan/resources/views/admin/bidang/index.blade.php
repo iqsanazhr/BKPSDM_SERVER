@@ -160,24 +160,24 @@
                 <div class="p-6 space-y-4">
                     <div class="space-y-1.5">
                         <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Nama Bidang <span class="text-rose-500">*</span></label>
-                        <input type="text" name="nama_bidang" required placeholder="Contoh: Bidang Pengembangan SDM" class="block w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-200 placeholder:text-gray-400 focus:border-indigo-500 focus:outline-none transition shadow-sm">
+                        <input type="text" name="nama_bidang" required placeholder="Contoh: Bidang Pengembangan SDM" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm text-gray-900 dark:text-gray-200 placeholder:text-gray-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm">
                     </div>
                     <div class="space-y-1.5">
                         <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Kepala Bidang</label>
-                        <select name="kepala_bidang_id" class="block w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:outline-none transition shadow-sm">
+                        <select name="kepala_bidang_id" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm font-semibold text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm cursor-pointer">
                             <option value="">-- Pilih Kepala Bidang (Opsional) --</option>
                             @foreach($pegawais as $pegawai)
                                 <option value="{{ $pegawai->id }}">{{ $pegawai->nama }} {{ $pegawai->jabatan ? '- '.$pegawai->jabatan : '' }}</option>
                             @endforeach
                         </select>
-                        <p class="text-[10px] text-gray-500">💡 Pilih dari daftar pegawai yang sudah terdaftar di database</p>
+                        <p class="text-[11px] text-gray-500 mt-1">💡 Pilih dari daftar pegawai yang sudah terdaftar di database</p>
                     </div>
                 </div>
                 <div class="px-6 py-4 border-t border-gray-100 dark:border-gray-800 flex justify-end gap-3 bg-gray-50/30 dark:bg-gray-900/30">
-                    <button type="button" onclick="document.getElementById('modal-create').classList.add('hidden')" class="inline-flex items-center justify-center rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2 text-xs font-semibold text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 transition">
+                    <button type="button" onclick="document.getElementById('modal-create').classList.add('hidden')" class="inline-flex items-center justify-center rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2 text-xs font-bold text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 transition">
                         Batal
                     </button>
-                    <button type="submit" class="inline-flex items-center justify-center rounded-lg bg-[#2b4bab] dark:bg-indigo-600 px-5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-90 transition">
+                    <button type="submit" class="inline-flex items-center justify-center rounded-xl bg-[#2b4bab] hover:bg-[#1e3b8a] px-5 py-2 text-xs font-bold text-white shadow-md transition">
                         Simpan Bidang
                     </button>
                 </div>
@@ -198,11 +198,11 @@
                 <div class="p-6 space-y-4">
                     <div class="space-y-1.5">
                         <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Nama Bidang <span class="text-rose-500">*</span></label>
-                        <input type="text" id="edit-nama" name="nama_bidang" required class="block w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:outline-none transition shadow-sm">
+                        <input type="text" id="edit-nama" name="nama_bidang" required class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm">
                     </div>
                     <div class="space-y-1.5">
                         <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Kepala Bidang</label>
-                        <select id="edit-kepala" name="kepala_bidang_id" class="block w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:outline-none transition shadow-sm">
+                        <select id="edit-kepala" name="kepala_bidang_id" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm font-semibold text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm cursor-pointer">
                             <option value="">-- Pilih Kepala Bidang (Opsional) --</option>
                             @foreach($pegawais as $pegawai)
                                 <option value="{{ $pegawai->id }}">{{ $pegawai->nama }} {{ $pegawai->jabatan ? '- '.$pegawai->jabatan : '' }}</option>
@@ -211,17 +211,17 @@
                     </div>
                     <div class="space-y-1.5">
                         <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Status</label>
-                        <select id="edit-status" name="is_active" class="block w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:outline-none transition shadow-sm">
+                        <select id="edit-status" name="is_active" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm font-semibold text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm cursor-pointer">
                             <option value="1">Aktif</option>
                             <option value="0">Nonaktif</option>
                         </select>
                     </div>
                 </div>
                 <div class="px-6 py-4 border-t border-gray-100 dark:border-gray-800 flex justify-end gap-3 bg-gray-50/30 dark:bg-gray-900/30">
-                    <button type="button" onclick="document.getElementById('modal-edit').classList.add('hidden')" class="inline-flex items-center justify-center rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2 text-xs font-semibold text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 transition">
+                    <button type="button" onclick="document.getElementById('modal-edit').classList.add('hidden')" class="inline-flex items-center justify-center rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2 text-xs font-bold text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 transition">
                         Batal
                     </button>
-                    <button type="submit" class="inline-flex items-center justify-center rounded-lg bg-[#2b4bab] dark:bg-indigo-600 px-5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-90 transition">
+                    <button type="submit" class="inline-flex items-center justify-center rounded-xl bg-[#2b4bab] hover:bg-[#1e3b8a] px-5 py-2 text-xs font-bold text-white shadow-md transition">
                         Simpan Perubahan
                     </button>
                 </div>

@@ -122,9 +122,9 @@
                     
                     <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
                         <!-- Layanan Target -->
-                        <div class="md:col-span-12">
-                            <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-2">Target Layanan SKM <span class="text-rose-500">*</span></label>
-                            <select name="survey_service_id" class="w-full bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-2xl px-4 py-3 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm">
+                        <div class="md:col-span-12 space-y-1.5">
+                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Target Layanan SKM <span class="text-rose-500">*</span></label>
+                            <select name="survey_service_id" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm font-semibold text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm cursor-pointer">
                                 <option value="">🌐 Semua Layanan (Pertanyaan Global / Umum)</option>
                                 @foreach($services as $srv)
                                     <option value="{{ $srv->id }}" {{ $serviceId == $srv->id ? 'selected' : '' }}>
@@ -138,15 +138,15 @@
                         </div>
 
                         <!-- Teks Pertanyaan -->
-                        <div class="md:col-span-7">
-                            <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-2">Teks Pertanyaan <span class="text-rose-500">*</span></label>
-                            <input type="text" name="pertanyaan" required placeholder="Contoh: Bagaimana kesesuaian persyaratan pelayanan dengan jenis pelayanannya?" class="w-full bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-2xl px-4 py-3 text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm">
+                        <div class="md:col-span-7 space-y-1.5">
+                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Teks Pertanyaan <span class="text-rose-500">*</span></label>
+                            <input type="text" name="pertanyaan" required placeholder="Contoh: Bagaimana kesesuaian persyaratan pelayanan dengan jenis pelayanannya?" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm text-gray-900 dark:text-gray-200 placeholder:text-gray-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm">
                         </div>
 
                         <!-- Tipe / Format Jawaban -->
-                        <div class="md:col-span-5">
-                            <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-2">Format Jawaban <span class="text-rose-500">*</span></label>
-                            <select name="tipe" x-model="tipe" required class="w-full bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-2xl px-4 py-3 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-sm">
+                        <div class="md:col-span-5 space-y-1.5">
+                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Format Jawaban <span class="text-rose-500">*</span></label>
+                            <select name="tipe" x-model="tipe" required class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm font-semibold text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm cursor-pointer">
                                 <option value="rating">Rating Bintang (1 - 5 ⭐)</option>
                                 <option value="emoticons">Emoji Kepuasan (😞 🙁 😐 🙂 😀)</option>
                                 <option value="choice">Pilihan Ganda (Opsi Custom)</option>
@@ -157,19 +157,19 @@
                     </div>
 
                     <!-- Additional Input for Choice Options -->
-                    <div x-show="tipe === 'choice'" x-transition class="bg-indigo-50/50 dark:bg-indigo-950/30 p-5 rounded-2xl border border-indigo-100 dark:border-indigo-900/50 space-y-2">
-                        <label class="block text-xs font-bold text-indigo-900 dark:text-indigo-300 uppercase tracking-wider">
+                    <div x-show="tipe === 'choice'" x-transition class="bg-indigo-50/50 dark:bg-indigo-950/30 p-5 rounded-2xl border border-indigo-100 dark:border-indigo-900/50 space-y-1.5">
+                        <label class="block text-xs font-semibold text-indigo-900 dark:text-indigo-300 uppercase tracking-wider">
                             Opsi Pilihan Ganda (Pisahkan dengan koma) <span class="text-rose-500">*</span>
                         </label>
-                        <input type="text" name="opsi_jawaban_raw" placeholder="Contoh: Sangat Sesuai, Sesuai, Kurang Sesuai, Tidak Sesuai" class="w-full bg-white dark:bg-gray-900 border border-indigo-200 dark:border-indigo-800 rounded-xl px-4 py-2.5 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:border-indigo-500 shadow-sm">
+                        <input type="text" name="opsi_jawaban_raw" placeholder="Contoh: Sangat Sesuai, Sesuai, Kurang Sesuai, Tidak Sesuai" class="block w-full rounded-xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-gray-900 px-4 py-2.5 text-sm text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm">
                     </div>
 
                     <div class="flex justify-end">
-                        <button type="submit" class="inline-flex items-center px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm rounded-xl shadow-lg shadow-indigo-500/25 transition-all">
-                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <button type="submit" class="inline-flex items-center gap-2 px-6 py-2.5 bg-[#2b4bab] hover:bg-[#1e3b8a] text-white font-bold text-xs rounded-xl shadow-md hover:shadow-lg transition cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                             </svg>
-                            Tambah Pertanyaan
+                            <span>Tambah Pertanyaan</span>
                         </button>
                     </div>
                 </form>
@@ -366,9 +366,9 @@
                             @csrf
                             @method('PUT')
 
-                            <div>
-                                <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-2">Target Layanan SKM</label>
-                                <select name="survey_service_id" x-model="editingQuestion.survey_service_id" class="w-full bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-xl px-4 py-2.5 text-sm text-gray-900 dark:text-gray-100">
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Target Layanan SKM</label>
+                                <select name="survey_service_id" x-model="editingQuestion.survey_service_id" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm font-semibold text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm cursor-pointer">
                                     <option value="">🌐 Semua Layanan (Global)</option>
                                     @foreach($services as $srv)
                                         <option value="{{ $srv->id }}">{{ $srv->jenis_layanan }}</option>
@@ -376,14 +376,14 @@
                                 </select>
                             </div>
 
-                            <div>
-                                <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-2">Teks Pertanyaan</label>
-                                <input type="text" name="pertanyaan" x-model="editingQuestion.pertanyaan" required class="w-full bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-xl px-4 py-2.5 text-sm text-gray-900 dark:text-gray-100">
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Teks Pertanyaan</label>
+                                <input type="text" name="pertanyaan" x-model="editingQuestion.pertanyaan" required class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm">
                             </div>
 
-                            <div>
-                                <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-2">Format Jawaban</label>
-                                <select name="tipe" x-model="editingQuestion.tipe" required class="w-full bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-xl px-4 py-2.5 text-sm text-gray-900 dark:text-gray-100">
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Format Jawaban</label>
+                                <select name="tipe" x-model="editingQuestion.tipe" required class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm font-semibold text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm cursor-pointer">
                                     <option value="rating">Rating Bintang (1 - 5 ⭐)</option>
                                     <option value="emoticons">Emoji Kepuasan (😞 🙁 😐 🙂 😀)</option>
                                     <option value="choice">Pilihan Ganda (Opsi Custom)</option>
@@ -392,14 +392,14 @@
                                 </select>
                             </div>
 
-                            <div x-show="editingQuestion.tipe === 'choice'" class="space-y-2">
-                                <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Opsi Pilihan (Pisahkan Koma)</label>
-                                <input type="text" name="opsi_jawaban_raw" x-model="editingQuestion.opsi_jawaban_raw" placeholder="Sangat Baik, Baik, Kurang Baik" class="w-full bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-xl px-4 py-2.5 text-sm text-gray-900 dark:text-gray-100">
+                            <div x-show="editingQuestion.tipe === 'choice'" class="space-y-1.5">
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Opsi Pilihan (Pisahkan Koma)</label>
+                                <input type="text" name="opsi_jawaban_raw" x-model="editingQuestion.opsi_jawaban_raw" placeholder="Sangat Baik, Baik, Kurang Baik" class="block w-full rounded-xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-gray-900 px-4 py-2.5 text-sm text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm">
                             </div>
 
                             <div class="flex justify-end gap-3 pt-4 border-t border-gray-100 dark:border-gray-800">
-                                <button type="button" @click="editingQuestion = null" class="px-5 py-2.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-xl text-xs font-bold">Batal</button>
-                                <button type="submit" class="px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-500 shadow-md">Simpan Perubahan</button>
+                                <button type="button" @click="editingQuestion = null" class="px-5 py-2.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-xl text-xs font-bold hover:bg-gray-200 transition">Batal</button>
+                                <button type="submit" class="px-5 py-2.5 bg-[#2b4bab] hover:bg-[#1e3b8a] text-white rounded-xl text-xs font-bold shadow-md transition">Simpan Perubahan</button>
                             </div>
                         </form>
                     </div>

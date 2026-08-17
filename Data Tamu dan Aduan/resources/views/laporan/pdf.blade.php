@@ -128,7 +128,7 @@
 
     <!-- Judul Laporan -->
     <div class="report-title">
-        <h3>Laporan Rekapitulasi {{ $jenis_laporan === 'tamu' ? 'Kunjungan Tamu' : ($jenis_laporan === 'pengaduan' ? 'Pengaduan ASN' : 'Layanan Online ASN (Konsultasi)') }}</h3>
+        <h3>Laporan Rekapitulasi {{ ($jenis_laporan === 'semua' || $jenis_laporan === 'all') ? 'Semua Jenis Layanan (Buku Tamu & Layanan Online ASN)' : ($jenis_laporan === 'tamu' ? 'Kunjungan Tamu' : ($jenis_laporan === 'pengaduan' ? 'Pengaduan ASN' : 'Layanan Online ASN (Konsultasi)')) }}</h3>
         <p>Periode: {{ \Carbon\Carbon::parse($periode_mulai)->format('d-m-Y') }} s.d. {{ \Carbon\Carbon::parse($periode_selesai)->format('d-m-Y') }}</p>
     </div>
 
@@ -142,53 +142,31 @@
         </tr>
     </table>
 
-    <!-- Tabel Data -->
-    @if($records->isEmpty())
-        <p style="text-align: center; padding: 20px; border: 1px solid #000;">Tidak ada data pada periode ini.</p>
-    @else
-        <table class="data-table">
-            <thead>
-                @if($jenis_laporan === 'tamu')
+    @if($jenis_laporan === 'semua' || $jenis_laporan === 'all')
+        <!-- BAGIAN 1: BUKU TAMU & KUNJUNGAN -->
+        <h4 style="margin: 15px 0 8px 0; font-size: 12px; text-transform: uppercase; border-bottom: 1px solid #000; padding-bottom: 4px;">
+            1. Rekapitulasi Buku Tamu & Kunjungan Tatap Muka (Total: {{ $records->count() }} Data)
+        </h4>
+        @if($records->isEmpty())
+            <p style="text-align: center; padding: 10px; border: 1px dashed #999; font-size: 11px; margin-bottom: 15px;">Tidak ada data buku tamu pada periode ini.</p>
+        @else
+            <table class="data-table">
+                <thead>
                     <tr>
                         <th style="width: 3%;">No</th>
                         <th style="width: 11%;">No. Tiket</th>
                         <th style="width: 6%;">Tipe</th>
-                        <th style="width: 13%;">Nama Tamu</th>
-                        <th style="width: 10%;">Instansi/OPD</th>
-                        <th style="width: 15%;">Tipe Masalah</th>
+                        <th style="width: 14%;">Nama Tamu</th>
+                        <th style="width: 11%;">Instansi/OPD</th>
+                        <th style="width: 14%;">Topik Masalah</th>
                         <th style="width: 12%;">Bidang Tujuan</th>
                         <th style="width: 11%;">Petugas Tujuan</th>
-                        <th style="width: 11%;">Waktu Check-In/Out</th>
+                        <th style="width: 10%;">Waktu Check-In/Out</th>
                         <th style="width: 8%;">Status</th>
                     </tr>
-                @elseif($jenis_laporan === 'pengaduan')
-                    <tr>
-                        <th style="width: 4%;">No</th>
-                        <th style="width: 14%;">Nomor Tiket</th>
-                        <th style="width: 14%;">Nama Pelapor</th>
-                        <th style="width: 11%;">Kontak</th>
-                        <th style="width: 14%;">Tipe Masalah</th>
-                        <th style="width: 14%;">Bidang Jawab</th>
-                        <th style="width: 21%;">Isi Pengaduan</th>
-                        <th style="width: 8%;">Status</th>
-                    </tr>
-                @else
-                    <tr>
-                        <th style="width: 4%;">No</th>
-                        <th style="width: 12%;">Kode Tiket</th>
-                        <th style="width: 15%;">Nama ASN / NIP</th>
-                        <th style="width: 14%;">Tipe Masalah</th>
-                        <th style="width: 12%;">Bidang Jawab</th>
-                        <th style="width: 12%;">Petugas Staff</th>
-                        <th style="width: 16%;">Judul & Metode</th>
-                        <th style="width: 8%;">Status</th>
-                        <th style="width: 7%;">Tanggal</th>
-                    </tr>
-                @endif
-            </thead>
-            <tbody>
-                @foreach($records as $index => $row)
-                    @if($jenis_laporan === 'tamu')
+                </thead>
+                <tbody>
+                    @foreach($records as $index => $row)
                         <tr>
                             <td>{{ $index + 1 }}</td>
                             <td style="font-weight: bold; font-family: monospace;">{{ $row->appointment->nomor_tiket ?? '-' }}</td>
@@ -203,20 +181,10 @@
                                     $topikNamaPdf = $row->appointment->pengaduan->kategori->nama_kategori;
                                 }
                             @endphp
-                            <td style="font-weight: bold; color: #4f46e5;">{{ $topikNamaPdf }}</td>
-                            @php
-                                $petugasNamaPdf = null;
-                                if ($row->appointment && $row->appointment->kategoriMasalah && $row->appointment->kategoriMasalah->defaultStaff) {
-                                    $petugasNamaPdf = $row->appointment->kategoriMasalah->defaultStaff->name;
-                                } elseif ($row->pegawai) {
-                                    $petugasNamaPdf = $row->pegawai->nama;
-                                } elseif ($row->appointment && $row->appointment->pegawai) {
-                                    $petugasNamaPdf = $row->appointment->pegawai->nama;
-                                }
-                            @endphp
+                            <td style="font-weight: bold; color: #1e3b8a;">{{ $topikNamaPdf }}</td>
                             <td>{{ $row->bidangTujuan->nama_bidang ?? '-' }}</td>
-                            <td>{{ $petugasNamaPdf ?? 'Semua Petugas' }}</td>
-                            <td>
+                            <td>{{ $row->pegawai->nama ?? ($row->appointment->pegawai->nama ?? 'Semua Petugas') }}</td>
+                            <td style="font-size: 10px;">
                                 In: {{ \Carbon\Carbon::parse($row->waktu_checkin)->format('d-m-Y H:i') }}
                                 @if($row->waktu_checkout)
                                     <br><span style="color: #059669;">Out: {{ \Carbon\Carbon::parse($row->waktu_checkout)->format('d-m-Y H:i') }}</span>
@@ -224,18 +192,34 @@
                             </td>
                             <td>{{ strtoupper($row->status) }}</td>
                         </tr>
-                    @elseif($jenis_laporan === 'pengaduan')
-                        <tr>
-                            <td>{{ $index + 1 }}</td>
-                            <td style="font-weight: bold; font-family: monospace;">{{ $row->nomor_tiket }}</td>
-                            <td>{{ $row->pelapor_nama }}</td>
-                            <td>{{ $row->pelapor_kontak }}</td>
-                            <td>{{ $row->kategori->nama_kategori ?? '-' }}</td>
-                            <td>{{ $row->bidang->nama_bidang ?? 'Belum Didisposisi' }}</td>
-                            <td>{{ $row->isi_aduan }}</td>
-                            <td style="text-transform: uppercase; font-weight: bold;">{{ $row->status }}</td>
-                        </tr>
-                    @else
+                    @endforeach
+                </tbody>
+            </table>
+        @endif
+
+        <!-- BAGIAN 2: LAYANAN ONLINE ASN -->
+        <h4 style="margin: 20px 0 8px 0; font-size: 12px; text-transform: uppercase; border-bottom: 1px solid #000; padding-bottom: 4px;">
+            2. Rekapitulasi Layanan Online ASN (Total: {{ $konsultasiRecords->count() }} Data)
+        </h4>
+        @if($konsultasiRecords->isEmpty())
+            <p style="text-align: center; padding: 10px; border: 1px dashed #999; font-size: 11px; margin-bottom: 15px;">Tidak ada data layanan online ASN pada periode ini.</p>
+        @else
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th style="width: 4%;">No</th>
+                        <th style="width: 12%;">Kode Tiket</th>
+                        <th style="width: 16%;">Nama ASN & NIP</th>
+                        <th style="width: 12%;">Instansi</th>
+                        <th style="width: 14%;">Kategori Layanan</th>
+                        <th style="width: 12%;">Bidang</th>
+                        <th style="width: 12%;">Petugas Staff</th>
+                        <th style="width: 12%;">Judul Konsultasi</th>
+                        <th style="width: 8%;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($konsultasiRecords as $index => $row)
                         <tr>
                             <td>{{ $index + 1 }}</td>
                             <td style="font-weight: bold; font-family: monospace;">{{ $row->kode_tiket }}</td>
@@ -243,20 +227,135 @@
                                 <strong>{{ $row->nama_pemohon }}</strong><br>
                                 <span style="font-size: 10px; color: #555;">NIP: {{ $row->nip_pemohon ?? '-' }}</span>
                             </td>
+                            <td>{{ $row->instansi_pemohon ?? '-' }}</td>
                             <td>{{ $row->kategori->nama_kategori ?? '-' }}</td>
                             <td>{{ $row->bidang->nama_bidang ?? 'Umum' }}</td>
                             <td>{{ $row->staff->name ?? 'Belum Ditentukan' }}</td>
-                            <td>
-                                <strong>{{ $row->judul }}</strong><br>
-                                <span style="font-size: 9px; text-transform: uppercase; color: #666;">Metode: {{ str_replace('_', ' ', $row->metode_penanganan ?? 'Chat') }}</span>
-                            </td>
+                            <td>{{ $row->judul }}</td>
                             <td style="text-transform: uppercase; font-weight: bold; font-size: 9px;">{{ str_replace('_', ' ', $row->status) }}</td>
-                            <td style="font-size: 10px;">{{ \Carbon\Carbon::parse($row->created_at)->format('d-m-Y') }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        @endif
+
+    @else
+        <!-- Tabel Data Single Mode -->
+        @if($records->isEmpty())
+            <p style="text-align: center; padding: 20px; border: 1px solid #000;">Tidak ada data pada periode ini.</p>
+        @else
+            <table class="data-table">
+                <thead>
+                    @if($jenis_laporan === 'tamu')
+                        <tr>
+                            <th style="width: 3%;">No</th>
+                            <th style="width: 11%;">No. Tiket</th>
+                            <th style="width: 6%;">Tipe</th>
+                            <th style="width: 13%;">Nama Tamu</th>
+                            <th style="width: 10%;">Instansi/OPD</th>
+                            <th style="width: 15%;">Tipe Masalah</th>
+                            <th style="width: 12%;">Bidang Tujuan</th>
+                            <th style="width: 11%;">Petugas Tujuan</th>
+                            <th style="width: 11%;">Waktu Check-In/Out</th>
+                            <th style="width: 8%;">Status</th>
+                        </tr>
+                    @elseif($jenis_laporan === 'pengaduan')
+                        <tr>
+                            <th style="width: 4%;">No</th>
+                            <th style="width: 14%;">Nomor Tiket</th>
+                            <th style="width: 14%;">Nama Pelapor</th>
+                            <th style="width: 11%;">Kontak</th>
+                            <th style="width: 14%;">Tipe Masalah</th>
+                            <th style="width: 14%;">Bidang Jawab</th>
+                            <th style="width: 21%;">Isi Pengaduan</th>
+                            <th style="width: 8%;">Status</th>
+                        </tr>
+                    @else
+                        <tr>
+                            <th style="width: 4%;">No</th>
+                            <th style="width: 12%;">Kode Tiket</th>
+                            <th style="width: 15%;">Nama ASN / NIP</th>
+                            <th style="width: 14%;">Tipe Masalah</th>
+                            <th style="width: 12%;">Bidang Jawab</th>
+                            <th style="width: 12%;">Petugas Staff</th>
+                            <th style="width: 16%;">Judul & Metode</th>
+                            <th style="width: 8%;">Status</th>
+                            <th style="width: 7%;">Tanggal</th>
                         </tr>
                     @endif
-                @endforeach
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @foreach($records as $index => $row)
+                        @if($jenis_laporan === 'tamu')
+                            <tr>
+                                <td>{{ $index + 1 }}</td>
+                                <td style="font-weight: bold; font-family: monospace;">{{ $row->appointment->nomor_tiket ?? '-' }}</td>
+                                <td>{{ ($row->appointment && $row->appointment->pengaduan_id) ? 'Aduan' : 'Konsultasi' }}</td>
+                                <td style="font-weight: bold;">{{ $row->tamu->nama }}</td>
+                                <td>{{ $row->tamu->instansi_opd ?? '-' }}</td>
+                                @php
+                                    $topikNamaPdf = '-';
+                                    if ($row->appointment && $row->appointment->kategoriMasalah) {
+                                        $topikNamaPdf = $row->appointment->kategoriMasalah->nama_kategori;
+                                    } elseif ($row->appointment && $row->appointment->pengaduan && $row->appointment->pengaduan->kategori) {
+                                        $topikNamaPdf = $row->appointment->pengaduan->kategori->nama_kategori;
+                                    }
+                                @endphp
+                                <td style="font-weight: bold; color: #4f46e5;">{{ $topikNamaPdf }}</td>
+                                @php
+                                    $petugasNamaPdf = null;
+                                    if ($row->appointment && $row->appointment->kategoriMasalah && $row->appointment->kategoriMasalah->defaultStaff) {
+                                        $petugasNamaPdf = $row->appointment->kategoriMasalah->defaultStaff->name;
+                                    } elseif ($row->pegawai) {
+                                        $petugasNamaPdf = $row->pegawai->nama;
+                                    } elseif ($row->appointment && $row->appointment->pegawai) {
+                                        $petugasNamaPdf = $row->appointment->pegawai->nama;
+                                    }
+                                @endphp
+                                <td>{{ $row->bidangTujuan->nama_bidang ?? '-' }}</td>
+                                <td>{{ $petugasNamaPdf ?? 'Semua Petugas' }}</td>
+                                <td>
+                                    In: {{ \Carbon\Carbon::parse($row->waktu_checkin)->format('d-m-Y H:i') }}
+                                    @if($row->waktu_checkout)
+                                        <br><span style="color: #059669;">Out: {{ \Carbon\Carbon::parse($row->waktu_checkout)->format('d-m-Y H:i') }}</span>
+                                    @endif
+                                </td>
+                                <td>{{ strtoupper($row->status) }}</td>
+                            </tr>
+                        @elseif($jenis_laporan === 'pengaduan')
+                            <tr>
+                                <td>{{ $index + 1 }}</td>
+                                <td style="font-weight: bold; font-family: monospace;">{{ $row->nomor_tiket }}</td>
+                                <td>{{ $row->pelapor_nama }}</td>
+                                <td>{{ $row->pelapor_kontak }}</td>
+                                <td>{{ $row->kategori->nama_kategori ?? '-' }}</td>
+                                <td>{{ $row->bidang->nama_bidang ?? 'Belum Didisposisi' }}</td>
+                                <td>{{ $row->isi_aduan }}</td>
+                                <td style="text-transform: uppercase; font-weight: bold;">{{ $row->status }}</td>
+                            </tr>
+                        @else
+                            <tr>
+                                <td>{{ $index + 1 }}</td>
+                                <td style="font-weight: bold; font-family: monospace;">{{ $row->kode_tiket }}</td>
+                                <td>
+                                    <strong>{{ $row->nama_pemohon }}</strong><br>
+                                    <span style="font-size: 10px; color: #555;">NIP: {{ $row->nip_pemohon ?? '-' }}</span>
+                                </td>
+                                <td>{{ $row->kategori->nama_kategori ?? '-' }}</td>
+                                <td>{{ $row->bidang->nama_bidang ?? 'Umum' }}</td>
+                                <td>{{ $row->staff->name ?? 'Belum Ditentukan' }}</td>
+                                <td>
+                                    <strong>{{ $row->judul }}</strong><br>
+                                    <span style="font-size: 9px; text-transform: uppercase; color: #666;">Metode: {{ str_replace('_', ' ', $row->metode_penanganan ?? 'Chat') }}</span>
+                                </td>
+                                <td style="text-transform: uppercase; font-weight: bold; font-size: 9px;">{{ str_replace('_', ' ', $row->status) }}</td>
+                                <td style="font-size: 10px;">{{ \Carbon\Carbon::parse($row->created_at)->format('d-m-Y') }}</td>
+                            </tr>
+                        @endif
+                    @endforeach
+                </tbody>
+            </table>
+        @endif
     @endif
 
     <!-- Tanda Tangan -->

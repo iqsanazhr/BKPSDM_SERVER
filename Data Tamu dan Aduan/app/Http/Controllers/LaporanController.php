@@ -27,7 +27,7 @@ class LaporanController extends Controller implements HasMiddleware
 
     public function index(Request $request)
     {
-        $jenis_laporan = $request->get('jenis_laporan', 'tamu');
+        $jenis_laporan = $request->get('jenis_laporan', 'semua');
         $periode_mulai = $request->get('periode_mulai', Carbon::today()->startOfMonth()->toDateString());
         $periode_selesai = $request->get('periode_selesai', Carbon::today()->toDateString());
 
@@ -39,10 +39,11 @@ class LaporanController extends Controller implements HasMiddleware
         ]);
 
         $records = collect();
+        $konsultasiRecords = collect();
 
         // Validasi input
         $request->validate([
-            'jenis_laporan' => 'required|in:tamu,pengaduan,konsultasi',
+            'jenis_laporan' => 'required|in:semua,all,tamu,pengaduan,konsultasi',
             'periode_mulai' => 'required|date',
             'periode_selesai' => 'required|date|after_or_equal:periode_mulai',
         ]);
@@ -51,22 +52,45 @@ class LaporanController extends Controller implements HasMiddleware
         $end = Carbon::parse($periode_selesai)->endOfDay();
         $user = auth()->user();
 
-        if ($jenis_laporan === 'tamu') {
-            $query = Kunjungan::with(['tamu', 'bidangTujuan', 'pegawai', 'resepsionis', 'appointment.kategoriMasalah.defaultStaff', 'appointment.pengaduan.kategori', 'appointment.pegawai'])
-                ->whereBetween('waktu_checkin', [$start, $end]);
-                
-            if ($user->hasRole('Admin Bidang')) {
-                $query->where('bidang_tujuan_id', $user->bidang_id);
-            } elseif ($user->hasRole('Pegawai')) {
-                $pegawai = \App\Models\Pegawai::where('nip', $user->nip)->orWhere('user_id', $user->id)->first();
-                if ($pegawai) {
-                    $query->where('pegawai_id', $pegawai->id);
-                } else {
-                    $query->where('id', 0);
-                }
+        // Base Tamu Query
+        $tamuQuery = Kunjungan::with(['tamu', 'bidangTujuan', 'pegawai', 'resepsionis', 'appointment.kategoriMasalah.defaultStaff', 'appointment.pengaduan.kategori', 'appointment.pegawai'])
+            ->whereBetween('waktu_checkin', [$start, $end]);
+            
+        if ($user->hasRole('Admin Bidang')) {
+            $tamuQuery->where('bidang_tujuan_id', $user->bidang_id);
+        } elseif ($user->hasRole('Pegawai')) {
+            $pegawai = \App\Models\Pegawai::where('nip', $user->nip)->orWhere('user_id', $user->id)->first();
+            if ($pegawai) {
+                $tamuQuery->where('pegawai_id', $pegawai->id);
+            } else {
+                $tamuQuery->where('id', 0);
             }
-                
-            $records = $query->latest()->paginate(15);
+        }
+
+        // Base Konsultasi Query
+        $konsulQuery = \App\Models\KonsultasiOnline::with(['kategori', 'bidang', 'staff', 'asn'])
+            ->whereBetween('created_at', [$start, $end]);
+
+        if ($user->hasRole('Admin Bidang')) {
+            $konsulQuery->where('bidang_id', $user->bidang_id);
+        } elseif ($user->hasRole('Pegawai')) {
+            $konsulQuery->where(function($q) use ($user) {
+                $q->where('staff_id', $user->id)
+                  ->orWhere('bidang_id', $user->bidang_id);
+            });
+        }
+
+        // Stats Summary
+        $countTamu = (clone $tamuQuery)->count();
+        $countKonsultasi = (clone $konsulQuery)->count();
+        $countPengaduan = Pengaduan::whereBetween('created_at', [$start, $end])->count();
+        $totalAll = $countTamu + $countKonsultasi;
+
+        if ($jenis_laporan === 'semua' || $jenis_laporan === 'all') {
+            $records = $tamuQuery->latest()->paginate(10, ['*'], 'tamu_page');
+            $konsultasiRecords = $konsulQuery->latest()->paginate(10, ['*'], 'konsul_page');
+        } elseif ($jenis_laporan === 'tamu') {
+            $records = $tamuQuery->latest()->paginate(15);
         } elseif ($jenis_laporan === 'pengaduan') {
             $query = Pengaduan::with(['kategori', 'bidang'])
                 ->whereBetween('created_at', [$start, $end]);
@@ -86,32 +110,21 @@ class LaporanController extends Controller implements HasMiddleware
                 
             $records = $query->latest()->paginate(15);
         } else {
-            $query = \App\Models\KonsultasiOnline::with(['kategori', 'bidang', 'staff'])
-                ->whereBetween('created_at', [$start, $end]);
-
-            if ($user->hasRole('Admin Bidang')) {
-                $query->where('bidang_id', $user->bidang_id);
-            } elseif ($user->hasRole('Pegawai')) {
-                $query->where(function($q) use ($user) {
-                    $q->where('staff_id', $user->id)
-                      ->orWhere('bidang_id', $user->bidang_id);
-                });
-            }
-
-            $records = $query->latest()->paginate(15);
+            $records = $konsulQuery->latest()->paginate(15);
         }
 
-        return view('laporan.index', compact('records', 'jenis_laporan', 'periode_mulai', 'periode_selesai'));
+        return view('laporan.index', compact('records', 'konsultasiRecords', 'jenis_laporan', 'periode_mulai', 'periode_selesai', 'countTamu', 'countKonsultasi', 'countPengaduan', 'totalAll'));
     }
 
     public function exportExcel(Request $request)
     {
-        $jenis_laporan = $request->get('jenis_laporan', 'tamu');
+        $jenis_laporan = $request->get('jenis_laporan', 'semua');
         $periode_mulai = $request->get('periode_mulai', Carbon::today()->startOfMonth()->toDateString());
         $periode_selesai = $request->get('periode_selesai', Carbon::today()->toDateString());
 
         $start = Carbon::parse($periode_mulai)->startOfDay();
         $end = Carbon::parse($periode_selesai)->endOfDay();
+        $user = auth()->user();
 
         // Catat di log laporan
         Laporan::create([
@@ -131,16 +144,105 @@ class LaporanController extends Controller implements HasMiddleware
             "Expires"             => "0"
         ];
 
-        if ($jenis_laporan === 'tamu') {
+        if ($jenis_laporan === 'semua' || $jenis_laporan === 'all') {
+            $columns = ['No', 'Kanal Layanan', 'Nomor / Kode Tiket', 'Tipe Layanan', 'Nama Pemohon / Tamu', 'NIK / NIP', 'No. HP', 'Instansi / OPD', 'Topik / Kategori', 'Bidang Penanggung Jawab', 'Petugas / Staff', 'Detail Keperluan / Rincian', 'Waktu Masuk / Diajukan', 'Status'];
+            
+            $callback = function() use($start, $end, $user, $columns) {
+                $file = fopen('php://output', 'w');
+                fputcsv($file, $columns);
+                $no = 1;
+
+                // 1. Data Tamu & Kunjungan Tatap Muka
+                $tamuQuery = Kunjungan::with(['tamu', 'bidangTujuan', 'pegawai', 'appointment.kategoriMasalah.bidang', 'appointment.pengaduan.kategori'])
+                    ->whereBetween('waktu_checkin', [$start, $end]);
+                    
+                if ($user->hasRole('Admin Bidang')) {
+                    $tamuQuery->where('bidang_tujuan_id', $user->bidang_id);
+                } elseif ($user->hasRole('Pegawai')) {
+                    $pegawai = \App\Models\Pegawai::where('nip', $user->nip)->orWhere('user_id', $user->id)->first();
+                    if ($pegawai) $tamuQuery->where('pegawai_id', $pegawai->id);
+                    else $tamuQuery->where('id', 0);
+                }
+
+                foreach ($tamuQuery->get() as $row) {
+                    $topikNama = '-';
+                    $kategoriAduanNama = '-';
+                    $bidangNama = $row->bidangTujuan->nama_bidang ?? '-';
+
+                    if ($row->appointment && $row->appointment->kategoriMasalah) {
+                        $topikNama = $row->appointment->kategoriMasalah->nama_kategori;
+                        if ($row->appointment->kategoriMasalah->bidang) {
+                            $bidangNama = $row->appointment->kategoriMasalah->bidang->nama_bidang;
+                        }
+                    }
+                    if ($row->appointment && $row->appointment->pengaduan && $row->appointment->pengaduan->kategori) {
+                        $kategoriAduanNama = $row->appointment->pengaduan->kategori->nama_kategori;
+                        if ($topikNama === '-') $topikNama = $kategoriAduanNama;
+                    }
+
+                    $rincianTeks = ($row->appointment && $row->appointment->pengaduan) ? $row->appointment->pengaduan->isi_aduan : $row->keperluan;
+
+                    fputcsv($file, [
+                        $no++,
+                        'Buku Tamu / Tatap Muka',
+                        $row->appointment->nomor_tiket ?? '-',
+                        ($row->appointment && $row->appointment->pengaduan_id) ? 'Aduan Tatap Muka' : 'Konsultasi Tatap Muka',
+                        $row->tamu->nama ?? '-',
+                        $row->tamu->nip ?? $row->tamu->nik ?? '-',
+                        $row->tamu->no_hp ?? '-',
+                        $row->tamu->instansi_opd ?? '-',
+                        $topikNama,
+                        $bidangNama,
+                        $row->pegawai->nama ?? 'Semua Pegawai',
+                        $rincianTeks,
+                        $row->waktu_checkin,
+                        $row->status
+                    ]);
+                }
+
+                // 2. Data Layanan Online ASN
+                $konsulQuery = \App\Models\KonsultasiOnline::with(['kategori', 'bidang', 'staff'])
+                    ->whereBetween('created_at', [$start, $end]);
+
+                if ($user->hasRole('Admin Bidang')) {
+                    $konsulQuery->where('bidang_id', $user->bidang_id);
+                } elseif ($user->hasRole('Pegawai')) {
+                    $konsulQuery->where(function($q) use ($user) {
+                        $q->where('staff_id', $user->id)
+                          ->orWhere('bidang_id', $user->bidang_id);
+                    });
+                }
+
+                foreach ($konsulQuery->get() as $row) {
+                    fputcsv($file, [
+                        $no++,
+                        'Layanan Online ASN',
+                        $row->kode_tiket,
+                        'Konsultasi Online',
+                        $row->nama_pemohon,
+                        $row->nip_pemohon ?? '-',
+                        $row->no_hp_pemohon ?? '-',
+                        $row->instansi_pemohon ?? '-',
+                        $row->kategori->nama_kategori ?? '-',
+                        $row->bidang->nama_bidang ?? 'Umum',
+                        $row->staff->name ?? 'Belum Ditentukan',
+                        $row->judul,
+                        $row->created_at,
+                        $row->status
+                    ]);
+                }
+
+                fclose($file);
+            };
+        } elseif ($jenis_laporan === 'tamu') {
             $columns = ['No', 'Nomor Tiket', 'Tipe', 'Nama Tamu', 'NIK/NIP', 'No. HP', 'Instansi', 'Topik Masalah', 'Kategori Aduan', 'Bidang Tujuan', 'Pegawai Tujuan', 'Keperluan / Rincian Aduan', 'Tanggal Checkin', 'Tanggal Checkout', 'Status'];
-            $callback = function() use($start, $end, $columns) {
+            $callback = function() use($start, $end, $user, $columns) {
                 $file = fopen('php://output', 'w');
                 fputcsv($file, $columns);
                 
                 $query = Kunjungan::with(['tamu', 'bidangTujuan', 'pegawai', 'appointment.kategoriMasalah.bidang', 'appointment.pengaduan.kategori'])
                     ->whereBetween('waktu_checkin', [$start, $end]);
                     
-                $user = auth()->user();
                 if ($user->hasRole('Admin Bidang')) {
                     $query->where('bidang_tujuan_id', $user->bidang_id);
                 } elseif ($user->hasRole('Pegawai')) {
@@ -193,14 +295,13 @@ class LaporanController extends Controller implements HasMiddleware
             };
         } elseif ($jenis_laporan === 'pengaduan') {
             $columns = ['No', 'Nomor Tiket', 'Nama Pelapor', 'Kontak Pelapor', 'Kategori', 'Bidang Penanggung Jawab', 'Isi Pengaduan', 'Status', 'Tanggal Lapor'];
-            $callback = function() use($start, $end, $columns) {
+            $callback = function() use($start, $end, $user, $columns) {
                 $file = fopen('php://output', 'w');
                 fputcsv($file, $columns);
 
                 $query = Pengaduan::with(['kategori', 'bidang'])
                     ->whereBetween('created_at', [$start, $end]);
                     
-                $user = auth()->user();
                 if ($user->hasRole('Admin Bidang')) {
                     $query->where('bidang_tujuan_id', $user->bidang_id);
                 } elseif ($user->hasRole('Pegawai')) {
@@ -231,14 +332,13 @@ class LaporanController extends Controller implements HasMiddleware
             };
         } else {
             $columns = ['No', 'Kode Tiket', 'Nama Pemohon ASN', 'NIP Pemohon', 'No. HP', 'Instansi', 'Kategori Layanan', 'Bidang Penanggung Jawab', 'Petugas Staff', 'Judul Konsultasi', 'Metode Penanganan', 'Status', 'Tanggal Pengajuan'];
-            $callback = function() use($start, $end, $columns) {
+            $callback = function() use($start, $end, $user, $columns) {
                 $file = fopen('php://output', 'w');
                 fputcsv($file, $columns);
 
                 $query = \App\Models\KonsultasiOnline::with(['kategori', 'bidang', 'staff'])
                     ->whereBetween('created_at', [$start, $end]);
 
-                $user = auth()->user();
                 if ($user->hasRole('Admin Bidang')) {
                     $query->where('bidang_id', $user->bidang_id);
                 } elseif ($user->hasRole('Pegawai')) {
@@ -276,7 +376,7 @@ class LaporanController extends Controller implements HasMiddleware
 
     public function exportPdf(Request $request)
     {
-        $jenis_laporan = $request->get('jenis_laporan', 'tamu');
+        $jenis_laporan = $request->get('jenis_laporan', 'semua');
         $periode_mulai = $request->get('periode_mulai', Carbon::today()->startOfMonth()->toDateString());
         $periode_selesai = $request->get('periode_selesai', Carbon::today()->toDateString());
 
@@ -291,19 +391,39 @@ class LaporanController extends Controller implements HasMiddleware
         ]);
 
         $user = auth()->user();
-        if ($jenis_laporan === 'tamu') {
-            $query = Kunjungan::with(['tamu', 'bidangTujuan', 'pegawai', 'appointment.kategoriMasalah.defaultStaff', 'appointment.pengaduan.kategori', 'appointment.pegawai'])
-                ->whereBetween('waktu_checkin', [$start, $end]);
-                
-            if ($user->hasRole('Admin Bidang')) {
-                $query->where('bidang_tujuan_id', $user->bidang_id);
-            } elseif ($user->hasRole('Pegawai')) {
-                $pegawai = \App\Models\Pegawai::where('nip', $user->nip)->orWhere('user_id', $user->id)->first();
-                if ($pegawai) $query->where('pegawai_id', $pegawai->id);
-                else $query->where('id', 0);
-            }
+        $records = collect();
+        $konsultasiRecords = collect();
+
+        // 1. Kunjungan Tamu
+        $tamuQuery = Kunjungan::with(['tamu', 'bidangTujuan', 'pegawai', 'appointment.kategoriMasalah.defaultStaff', 'appointment.pengaduan.kategori', 'appointment.pegawai'])
+            ->whereBetween('waktu_checkin', [$start, $end]);
             
-            $records = $query->latest()->get();
+        if ($user->hasRole('Admin Bidang')) {
+            $tamuQuery->where('bidang_tujuan_id', $user->bidang_id);
+        } elseif ($user->hasRole('Pegawai')) {
+            $pegawai = \App\Models\Pegawai::where('nip', $user->nip)->orWhere('user_id', $user->id)->first();
+            if ($pegawai) $tamuQuery->where('pegawai_id', $pegawai->id);
+            else $tamuQuery->where('id', 0);
+        }
+
+        // 2. Konsultasi Online
+        $konsulQuery = \App\Models\KonsultasiOnline::with(['kategori', 'bidang', 'staff'])
+            ->whereBetween('created_at', [$start, $end]);
+
+        if ($user->hasRole('Admin Bidang')) {
+            $konsulQuery->where('bidang_id', $user->bidang_id);
+        } elseif ($user->hasRole('Pegawai')) {
+            $konsulQuery->where(function($q) use ($user) {
+                $q->where('staff_id', $user->id)
+                  ->orWhere('bidang_id', $user->bidang_id);
+            });
+        }
+
+        if ($jenis_laporan === 'semua' || $jenis_laporan === 'all') {
+            $records = $tamuQuery->latest()->get();
+            $konsultasiRecords = $konsulQuery->latest()->get();
+        } elseif ($jenis_laporan === 'tamu') {
+            $records = $tamuQuery->latest()->get();
         } elseif ($jenis_laporan === 'pengaduan') {
             $query = Pengaduan::with(['kategori', 'bidang'])
                 ->whereBetween('created_at', [$start, $end]);
@@ -321,21 +441,9 @@ class LaporanController extends Controller implements HasMiddleware
             
             $records = $query->latest()->get();
         } else {
-            $query = \App\Models\KonsultasiOnline::with(['kategori', 'bidang', 'staff'])
-                ->whereBetween('created_at', [$start, $end]);
-
-            if ($user->hasRole('Admin Bidang')) {
-                $query->where('bidang_id', $user->bidang_id);
-            } elseif ($user->hasRole('Pegawai')) {
-                $query->where(function($q) use ($user) {
-                    $q->where('staff_id', $user->id)
-                      ->orWhere('bidang_id', $user->bidang_id);
-                });
-            }
-
-            $records = $query->latest()->get();
+            $records = $konsulQuery->latest()->get();
         }
 
-        return view('laporan.pdf', compact('records', 'jenis_laporan', 'periode_mulai', 'periode_selesai'));
+        return view('laporan.pdf', compact('records', 'konsultasiRecords', 'jenis_laporan', 'periode_mulai', 'periode_selesai'));
     }
 }

@@ -45,9 +45,9 @@
 
                         <!-- Role -->
                         <div>
-                            <label for="role" class="block text-sm font-medium leading-6 text-gray-900 dark:text-gray-200">Role Pengguna <span class="text-rose-500">*</span></label>
+                            <label for="role" class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Role Pengguna <span class="text-rose-500">*</span></label>
                             <div class="mt-2">
-                                <select name="role" id="role" class="block w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 py-2.5 px-3 text-sm text-gray-900 dark:text-white focus:border-indigo-500 focus:ring-indigo-500/20" required>
+                                <select name="role" id="role" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 text-sm font-semibold text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm cursor-pointer" required>
                                     @php $currentRole = $user->roles->first()?->name; @endphp
                                     @foreach($roles as $role)
                                         <option value="{{ $role->name }}" {{ (old('role', $currentRole) == $role->name) ? 'selected' : '' }}>{{ $role->name }}</option>
@@ -91,9 +91,9 @@
                         <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-4">Informasi Tambahan</h4>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
-                                <label for="bidang_id" class="block text-sm font-medium leading-6 text-gray-900 dark:text-gray-200">Bidang</label>
+                                <label for="bidang_id" class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Bidang</label>
                                 <div class="mt-2">
-                                    <select name="bidang_id" id="bidang_id" class="block w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 py-2.5 px-3 text-sm text-gray-900 dark:text-white focus:border-indigo-500 focus:ring-indigo-500/20">
+                                    <select name="bidang_id" id="bidang_id" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 text-sm font-semibold text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm cursor-pointer">
                                         <option value="">Pilih Bidang (Opsional)...</option>
                                         @foreach($bidangs as $bidang)
                                             <option value="{{ $bidang->id }}" {{ old('bidang_id', $user->bidang_id) == $bidang->id ? 'selected' : '' }}>{{ $bidang->nama_bidang }}</option>

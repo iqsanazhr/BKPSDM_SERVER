@@ -118,35 +118,35 @@
             </div>
             <form action="{{ route('admin.layanan-online.kategori.store') }}" method="POST" class="space-y-4">
                 @csrf
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">Nama Kategori Masalah *</label>
-                    <input type="text" name="nama_kategori" required placeholder="Contoh: Permohonan Cuti ASN" class="w-full rounded-xl border-gray-200 text-sm p-3">
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Nama Kategori Masalah <span class="text-rose-500">*</span></label>
+                    <input type="text" name="nama_kategori" required placeholder="Contoh: Permohonan Cuti ASN" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm text-gray-900 dark:text-gray-200 placeholder:text-gray-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm">
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">Deskripsi Ringkas</label>
-                    <textarea name="deskripsi" rows="3" placeholder="Penjelasan singkat mengenai kategori..." class="w-full rounded-xl border-gray-200 text-sm p-3"></textarea>
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Deskripsi Ringkas</label>
+                    <textarea name="deskripsi" rows="3" placeholder="Penjelasan singkat mengenai kategori..." class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm text-gray-900 dark:text-gray-200 placeholder:text-gray-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm"></textarea>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">Bidang Tujuan Penanganan</label>
-                    <select name="bidang_id" class="w-full rounded-xl border-gray-200 text-sm p-3">
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Bidang Tujuan Penanganan</label>
+                    <select name="bidang_id" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm font-semibold text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm cursor-pointer">
                         <option value="">-- Pilih Bidang Tujuan --</option>
                         @foreach($bidangList as $b)
                             <option value="{{ $b->id }}">{{ $b->nama_bidang }}</option>
                         @endforeach
                     </select>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">Default Staf Penanggung Jawab</label>
-                    <select name="default_staff_id" class="w-full rounded-xl border-gray-200 text-sm p-3">
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Default Staf Penanggung Jawab</label>
+                    <select name="default_staff_id" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm font-semibold text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm cursor-pointer">
                         <option value="">-- Pilih Staf --</option>
                         @foreach($staffList as $staf)
                             <option value="{{ $staf->id }}">{{ $staf->name }} ({{ $staf->bidang->nama_bidang ?? 'Umum' }})</option>
                         @endforeach
                     </select>
                 </div>
-                <div class="flex justify-end gap-2 pt-3">
-                    <button type="button" onclick="document.getElementById('modalTambah').classList.add('hidden')" class="px-4 py-2 bg-gray-100 text-gray-700 text-xs font-bold rounded-xl">Batal</button>
-                    <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl">Simpan Kategori</button>
+                <div class="flex justify-end gap-2 pt-3 border-t border-gray-100 dark:border-gray-700">
+                    <button type="button" onclick="document.getElementById('modalTambah').classList.add('hidden')" class="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-xs font-bold rounded-xl hover:bg-gray-200 transition">Batal</button>
+                    <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-md transition">Simpan Kategori</button>
                 </div>
             </form>
         </div>
@@ -155,42 +155,42 @@
     <!-- Modal Edit Kategori -->
     <div id="modalEdit" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden">
         <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 w-full max-w-md shadow-2xl border border-gray-100 dark:border-gray-700 space-y-4">
-            <div class="flex justify-between items-center border-b border-gray-100 pb-3">
+            <div class="flex justify-between items-center border-b border-gray-100 dark:border-gray-700 pb-3">
                 <h3 class="font-bold text-base text-gray-900 dark:text-white">Edit Kategori Layanan</h3>
                 <button type="button" onclick="closeModalEdit()" class="text-gray-400 hover:text-gray-600">✕</button>
             </div>
             <form id="formEditKategori" method="POST" class="space-y-4">
                 @csrf
                 @method('PUT')
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">Nama Kategori Masalah *</label>
-                    <input type="text" id="edit_nama_kategori" name="nama_kategori" required class="w-full rounded-xl border-gray-200 text-sm p-3">
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Nama Kategori Masalah <span class="text-rose-500">*</span></label>
+                    <input type="text" id="edit_nama_kategori" name="nama_kategori" required class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm">
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">Deskripsi Ringkas</label>
-                    <textarea id="edit_deskripsi" name="deskripsi" rows="3" class="w-full rounded-xl border-gray-200 text-sm p-3"></textarea>
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Deskripsi Ringkas</label>
+                    <textarea id="edit_deskripsi" name="deskripsi" rows="3" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm"></textarea>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">Bidang Tujuan Penanganan</label>
-                    <select id="edit_bidang_id" name="bidang_id" class="w-full rounded-xl border-gray-200 text-sm p-3">
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Bidang Tujuan Penanganan</label>
+                    <select id="edit_bidang_id" name="bidang_id" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm font-semibold text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm cursor-pointer">
                         <option value="">-- Pilih Bidang Tujuan --</option>
                         @foreach($bidangList as $b)
                             <option value="{{ $b->id }}">{{ $b->nama_bidang }}</option>
                         @endforeach
                     </select>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">Default Staf Penanggung Jawab</label>
-                    <select id="edit_default_staff_id" name="default_staff_id" class="w-full rounded-xl border-gray-200 text-sm p-3">
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Default Staf Penanggung Jawab</label>
+                    <select id="edit_default_staff_id" name="default_staff_id" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm font-semibold text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm cursor-pointer">
                         <option value="">-- Pilih Staf --</option>
                         @foreach($staffList as $staf)
                             <option value="{{ $staf->id }}">{{ $staf->name }} ({{ $staf->bidang->nama_bidang ?? 'Umum' }})</option>
                         @endforeach
                     </select>
                 </div>
-                <div class="flex justify-end gap-2 pt-3">
-                    <button type="button" onclick="closeModalEdit()" class="px-4 py-2 bg-gray-100 text-gray-700 text-xs font-bold rounded-xl">Batal</button>
-                    <button type="submit" class="px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shadow-sm">Simpan Perubahan</button>
+                <div class="flex justify-end gap-2 pt-3 border-t border-gray-100 dark:border-gray-700">
+                    <button type="button" onclick="closeModalEdit()" class="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-xs font-bold rounded-xl hover:bg-gray-200 transition">Batal</button>
+                    <button type="submit" class="px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shadow-md transition">Simpan Perubahan</button>
                 </div>
             </form>
         </div>

@@ -736,7 +736,7 @@ class StaffApiController extends Controller
             ], 403);
         }
 
-        $jenisLaporan = $request->query('jenis_laporan', 'tamu');
+        $jenisLaporan = $request->query('jenis_laporan', 'semua');
         $periodeMulai = $request->query('periode_mulai', now()->startOfMonth()->toDateString());
         $periodeSelesai = $request->query('periode_selesai', now()->toDateString());
 
@@ -745,7 +745,96 @@ class StaffApiController extends Controller
 
         $data = [];
 
-        if ($jenisLaporan === 'tamu') {
+        if ($jenisLaporan === 'semua' || $jenisLaporan === 'all') {
+            // 1. Fetch Tamu / Kunjungan
+            $tamuQuery = \App\Models\Kunjungan::with(['tamu', 'bidangTujuan', 'pegawai', 'appointment.kategoriMasalah.bidang', 'appointment.pengaduan.kategori'])
+                ->whereBetween('waktu_checkin', [$start, $end]);
+
+            if ($user->hasRole('Admin Bidang')) {
+                $tamuQuery->where('bidang_tujuan_id', $user->bidang_id);
+            } elseif ($user->hasRole('Pegawai')) {
+                $pegawai = \App\Models\Pegawai::where('nip', $user->nip)->orWhere('user_id', $user->id)->first();
+                if ($pegawai) $tamuQuery->where('pegawai_id', $pegawai->id);
+                else $tamuQuery->where('id', 0);
+            }
+
+            foreach ($tamuQuery->latest()->get() as $row) {
+                $topikApi = '-';
+                $kategoriAduanApi = '-';
+                $bidangApi = $row->bidangTujuan->nama_bidang ?? '-';
+
+                if ($row->appointment && $row->appointment->kategoriMasalah) {
+                    $topikApi = $row->appointment->kategoriMasalah->nama_kategori;
+                    if ($row->appointment->kategoriMasalah->bidang) {
+                        $bidangApi = $row->appointment->kategoriMasalah->bidang->nama_bidang;
+                    }
+                }
+                if ($row->appointment && $row->appointment->pengaduan && $row->appointment->pengaduan->kategori) {
+                    $kategoriAduanApi = $row->appointment->pengaduan->kategori->nama_kategori;
+                    if ($topikApi === '-') $topikApi = $kategoriAduanApi;
+                }
+
+                $rincianTeks = ($row->appointment && $row->appointment->pengaduan) ? $row->appointment->pengaduan->isi_aduan : ($row->keperluan ?? '-');
+
+                $data[] = [
+                    'kanal' => 'Buku Tamu',
+                    'nomor_tiket' => $row->appointment->nomor_tiket ?? '-',
+                    'tipe' => ($row->appointment && $row->appointment->pengaduan_id) ? 'Aduan Tatap Muka' : 'Konsultasi Tatap Muka',
+                    'nama_tamu' => $row->tamu->nama ?? '-',
+                    'nik_nip' => $row->tamu->nip ?? $row->tamu->nik ?? '-',
+                    'no_hp' => $row->tamu->no_hp ?? '-',
+                    'instansi' => $row->tamu->instansi_opd ?? '-',
+                    'topik_masalah' => $topikApi,
+                    'kategori_aduan' => $kategoriAduanApi,
+                    'bidang_tujuan' => $bidangApi,
+                    'pegawai_tujuan' => $row->pegawai->nama ?? 'Semua Petugas',
+                    'keperluan' => $rincianTeks,
+                    'waktu_checkin' => $row->waktu_checkin,
+                    'waktu_checkout' => $row->waktu_checkout,
+                    'status' => $row->status ?? '-',
+                    'tanggal' => $row->waktu_checkin,
+                ];
+            }
+
+            // 2. Fetch Konsultasi Online
+            $konsulQuery = \App\Models\KonsultasiOnline::with(['kategori', 'bidang', 'staff'])
+                ->whereBetween('created_at', [$start, $end]);
+
+            if ($user->hasRole('Admin Bidang')) {
+                $konsulQuery->where('bidang_id', $user->bidang_id);
+            } elseif ($user->hasRole('Pegawai')) {
+                $konsulQuery->where('staff_id', $user->id);
+            }
+
+            foreach ($konsulQuery->latest()->get() as $row) {
+                $data[] = [
+                    'kanal' => 'Layanan Online ASN',
+                    'nomor_tiket' => $row->kode_tiket ?? '-',
+                    'kode_tiket' => $row->kode_tiket ?? '-',
+                    'tipe' => 'Layanan Online ASN',
+                    'nama_tamu' => $row->nama_pemohon ?? '-',
+                    'nama_pemohon' => $row->nama_pemohon ?? '-',
+                    'nik_nip' => $row->nip_pemohon ?? '-',
+                    'nip_pemohon' => $row->nip_pemohon ?? '-',
+                    'no_hp' => $row->no_hp_pemohon ?? '-',
+                    'no_hp_pemohon' => $row->no_hp_pemohon ?? '-',
+                    'instansi' => $row->instansi_pemohon ?? '-',
+                    'instansi_pemohon' => $row->instansi_pemohon ?? '-',
+                    'topik_masalah' => $row->kategori->nama_kategori ?? '-',
+                    'kategori' => $row->kategori->nama_kategori ?? '-',
+                    'bidang_tujuan' => $row->bidang->nama_bidang ?? 'Umum',
+                    'bidang' => $row->bidang->nama_bidang ?? 'Umum',
+                    'pegawai_tujuan' => $row->staff->name ?? 'Belum Ditentukan',
+                    'staff' => $row->staff->name ?? 'Belum Ditentukan',
+                    'keperluan' => $row->judul ?? '-',
+                    'judul' => $row->judul ?? '-',
+                    'metode_penanganan' => $row->metode_penanganan ?? 'chat_only',
+                    'status' => $row->status ?? '-',
+                    'tanggal' => $row->created_at?->toDateTimeString(),
+                    'waktu_checkin' => $row->created_at?->toDateTimeString(),
+                ];
+            }
+        } elseif ($jenisLaporan === 'tamu') {
             $query = \App\Models\Kunjungan::with(['tamu', 'bidangTujuan', 'pegawai', 'appointment.kategoriMasalah.bidang', 'appointment.pengaduan.kategori'])
                 ->whereBetween('waktu_checkin', [$start, $end]);
 
@@ -784,6 +873,7 @@ class StaffApiController extends Controller
                 $rincianTeks = ($row->appointment && $row->appointment->pengaduan) ? $row->appointment->pengaduan->isi_aduan : ($row->keperluan ?? '-');
 
                 $data[] = [
+                    'kanal' => 'Buku Tamu',
                     'nomor_tiket' => $row->appointment->nomor_tiket ?? '-',
                     'tipe' => ($row->appointment && $row->appointment->pengaduan_id) ? 'Aduan' : 'Konsultasi',
                     'nama_tamu' => $row->tamu->nama ?? '-',
@@ -798,6 +888,7 @@ class StaffApiController extends Controller
                     'waktu_checkin' => $row->waktu_checkin,
                     'waktu_checkout' => $row->waktu_checkout,
                     'status' => $row->status ?? '-',
+                    'tanggal' => $row->waktu_checkin,
                 ];
             }
         } elseif ($jenisLaporan === 'pengaduan') {
@@ -821,14 +912,21 @@ class StaffApiController extends Controller
 
             foreach ($records as $row) {
                 $data[] = [
+                    'kanal' => 'Pengaduan Masyarakat',
                     'nomor_tiket' => $row->nomor_tiket ?? '-',
                     'nama_pelapor' => $row->pelapor_nama ?? '-',
+                    'nama_tamu' => $row->pelapor_nama ?? '-',
                     'kontak_pelapor' => $row->pelapor_kontak ?? '-',
+                    'no_hp' => $row->pelapor_kontak ?? '-',
                     'kategori' => $row->kategori->nama_kategori ?? '-',
+                    'topik_masalah' => $row->kategori->nama_kategori ?? '-',
                     'bidang' => $row->bidang->nama_bidang ?? 'Belum Didisposisi',
+                    'bidang_tujuan' => $row->bidang->nama_bidang ?? 'Belum Didisposisi',
                     'isi_aduan' => $row->isi_aduan ?? '-',
+                    'keperluan' => $row->isi_aduan ?? '-',
                     'status' => $row->status ?? '-',
                     'tanggal' => $row->created_at?->toDateTimeString(),
+                    'waktu_checkin' => $row->created_at?->toDateTimeString(),
                 ];
             }
         } else {
@@ -845,18 +943,29 @@ class StaffApiController extends Controller
 
             foreach ($records as $row) {
                 $data[] = [
+                    'kanal' => 'Layanan Online ASN',
                     'kode_tiket' => $row->kode_tiket ?? '-',
+                    'nomor_tiket' => $row->kode_tiket ?? '-',
                     'nama_pemohon' => $row->nama_pemohon ?? '-',
+                    'nama_tamu' => $row->nama_pemohon ?? '-',
                     'nip_pemohon' => $row->nip_pemohon ?? '-',
+                    'nik_nip' => $row->nip_pemohon ?? '-',
                     'no_hp_pemohon' => $row->no_hp_pemohon ?? '-',
+                    'no_hp' => $row->no_hp_pemohon ?? '-',
                     'instansi_pemohon' => $row->instansi_pemohon ?? '-',
+                    'instansi' => $row->instansi_pemohon ?? '-',
                     'kategori' => $row->kategori->nama_kategori ?? '-',
+                    'topik_masalah' => $row->kategori->nama_kategori ?? '-',
                     'bidang' => $row->bidang->nama_bidang ?? 'Umum',
+                    'bidang_tujuan' => $row->bidang->nama_bidang ?? 'Umum',
                     'staff' => $row->staff->name ?? 'Belum Ditentukan',
+                    'pegawai_tujuan' => $row->staff->name ?? 'Belum Ditentukan',
                     'judul' => $row->judul ?? '-',
+                    'keperluan' => $row->judul ?? '-',
                     'metode_penanganan' => $row->metode_penanganan ?? 'chat_only',
                     'status' => $row->status ?? '-',
                     'tanggal' => $row->created_at?->toDateTimeString(),
+                    'waktu_checkin' => $row->created_at?->toDateTimeString(),
                 ];
             }
         }
