@@ -84,7 +84,9 @@
             .focus\:ring-indigo-600:focus,
             .focus\:ring-indigo-600\/20:focus,
             .focus\:ring-blue-500:focus,
-            .focus\:ring-blue-600:focus {
+            .focus\:ring-blue-600:focus,
+            [class*="focus:ring-[#2b4bab]"],
+            [class*="focus:border-[#2b4bab]"] {
                 --tw-ring-color: var(--theme-ring) !important;
                 box-shadow: 0 0 0 3px var(--theme-ring) !important;
             }
@@ -95,12 +97,17 @@
             }
 
             /* 3. Text & Hover Classes Override */
+            .text-theme-primary,
             .text-indigo-400,
             .text-indigo-500,
             .text-indigo-600,
             .text-indigo-700,
             .text-blue-500,
-            .text-blue-600 {
+            .text-blue-600,
+            .text-blue-700,
+            [class*="text-[#2b4bab]"],
+            [class*="text-[#0088CC]"],
+            [class*="text-[#0088cc]"] {
                 color: var(--theme-primary) !important;
             }
 
@@ -109,7 +116,8 @@
             .hover\:text-indigo-700:hover,
             .group:hover .group-hover\:text-indigo-600,
             .group:hover .group-hover\:text-indigo-500,
-            .group:hover .group-hover\:text-indigo-400 {
+            .group:hover .group-hover\:text-indigo-400,
+            [class*="hover:text-[#2b4bab]"] {
                 color: var(--theme-hover) !important;
             }
 
@@ -118,7 +126,11 @@
             .bg-indigo-500,
             .bg-indigo-600,
             .bg-indigo-700,
-            .bg-blue-600 {
+            .bg-blue-600,
+            .bg-blue-700,
+            [class*="bg-[#2b4bab]"],
+            [class*="bg-[#0088CC]"],
+            [class*="bg-[#0088cc]"] {
                 background-color: var(--theme-primary) !important;
             }
 
@@ -129,7 +141,11 @@
 
             .hover\:bg-indigo-500:hover,
             .hover\:bg-indigo-600:hover,
-            .hover\:bg-indigo-700:hover {
+            .hover\:bg-indigo-700:hover,
+            .hover\:bg-blue-700:hover,
+            [class*="hover:bg-[#1e3b8a]"],
+            [class*="hover:bg-[#223d8f]"],
+            [class*="hover:bg-[#0077B5]"] {
                 background-color: var(--theme-hover) !important;
             }
 
@@ -155,7 +171,8 @@
             .ring-indigo-500,
             .ring-indigo-600,
             .ring-indigo-600\/20,
-            .ring-indigo-700\/10 {
+            .ring-indigo-700\/10,
+            [class*="border-[#2b4bab]"] {
                 border-color: var(--theme-primary) !important;
                 --tw-ring-color: var(--theme-primary) !important;
             }

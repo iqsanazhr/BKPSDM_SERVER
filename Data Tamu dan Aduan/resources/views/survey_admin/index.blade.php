@@ -165,7 +165,7 @@
                     </div>
 
                     <div class="flex justify-end">
-                        <button type="submit" class="inline-flex items-center gap-2 px-6 py-2.5 bg-[#2b4bab] hover:bg-[#1e3b8a] text-white font-bold text-xs rounded-xl shadow-md hover:shadow-lg transition cursor-pointer">
+                        <button type="submit" class="inline-flex items-center gap-2 px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 bg-theme-primary text-white font-bold text-xs rounded-xl shadow-md hover:shadow-lg transition cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                             </svg>
@@ -399,7 +399,7 @@
 
                             <div class="flex justify-end gap-3 pt-4 border-t border-gray-100 dark:border-gray-800">
                                 <button type="button" @click="editingQuestion = null" class="px-5 py-2.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-xl text-xs font-bold hover:bg-gray-200 transition">Batal</button>
-                                <button type="submit" class="px-5 py-2.5 bg-[#2b4bab] hover:bg-[#1e3b8a] text-white rounded-xl text-xs font-bold shadow-md transition">Simpan Perubahan</button>
+                                <button type="submit" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 bg-theme-primary text-white rounded-xl text-xs font-bold shadow-md transition cursor-pointer">Simpan Perubahan</button>
                             </div>
                         </form>
                     </div>

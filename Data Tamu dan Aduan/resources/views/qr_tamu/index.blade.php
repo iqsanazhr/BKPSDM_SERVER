@@ -8,7 +8,7 @@
         @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&display=swap');
         .heading-font { font-family: 'Outfit', sans-serif; }
 
-        /* FULLSCREEN KIOSK MODE STYLING (Layanan Online Royal Blue Theme) */
+        /* FULLSCREEN KIOSK MODE STYLING (Dynamic App Theme) */
         #printable-qr-card:fullscreen {
             width: 100vw !important;
             height: 100vh !important;
@@ -18,7 +18,7 @@
             flex-direction: column !important;
             align-items: center !important;
             justify-content: center !important;
-            background-color: #2b4bab !important;
+            background-color: var(--theme-primary, #2b4bab) !important;
             margin: 0 !important;
             border-radius: 0 !important;
             border: none !important;
@@ -105,10 +105,10 @@
 
     <div class="space-y-6">
         
-        <!-- Header Banner & Action Bar (Matching Layanan Online Theme) -->
-        <div class="no-print bg-[#2b4bab] rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <!-- Header Banner & Action Bar (Dynamic App Theme) -->
+        <div class="no-print bg-indigo-600 bg-theme-primary rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6">
             <!-- Glow background decor -->
-            <div class="absolute top-0 right-0 -mt-10 -mr-10 w-64 h-64 bg-blue-400/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute top-0 right-0 -mt-10 -mr-10 w-64 h-64 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
             
             <div class="relative z-10 space-y-1">
                 <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-md px-3 py-1 rounded-full border border-white/20 text-white text-[11px] font-extrabold uppercase tracking-wider mb-1">
@@ -126,8 +126,8 @@
             </div>
 
             <div class="relative z-10 flex items-center gap-3 shrink-0">
-                <button type="button" onclick="toggleFullscreen()" class="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-[#2b4bab] hover:bg-blue-50 font-extrabold text-xs rounded-xl shadow-lg transition cursor-pointer">
-                    <svg class="w-4 h-4 text-[#2b4bab]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <button type="button" onclick="toggleFullscreen()" class="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-indigo-600 hover:bg-slate-50 font-extrabold text-xs rounded-xl shadow-lg transition cursor-pointer">
+                    <svg class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
                     </svg>
                     <span>Layar Penuh (Kiosk)</span>
@@ -217,25 +217,25 @@
 
                 <!-- Container QR Code -->
                 <div class="relative z-10 my-4 flex flex-col items-center justify-center w-full">
-                    <div class="p-5 sm:p-6 bg-white rounded-3xl shadow-xl border-2 border-blue-100 inline-block relative kiosk-card-wrapper">
+                    <div class="p-5 sm:p-6 bg-white rounded-3xl shadow-xl border-2 border-indigo-100 inline-block relative kiosk-card-wrapper">
                         <img id="qr-image" 
                              src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data={{ urlencode($fullQrUrl) }}" 
                              alt="QR Code Tamu" 
                              class="w-52 h-52 sm:w-64 sm:h-64 object-contain rounded-2xl transition-all duration-300">
                         <div class="absolute inset-0 flex items-center justify-center bg-white/90 backdrop-blur-sm rounded-3xl hidden" id="qr-loading">
                             <div class="flex flex-col items-center gap-2">
-                                <svg class="animate-spin h-8 w-8 text-[#2b4bab]" fill="none" viewBox="0 0 24 24">
+                                <svg class="animate-spin h-8 w-8 text-indigo-600" fill="none" viewBox="0 0 24 24">
                                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                 </svg>
-                                <span class="text-xs font-extrabold text-[#2b4bab]">Memperbarui Token...</span>
+                                <span class="text-xs font-extrabold text-indigo-600">Memperbarui Token...</span>
                             </div>
                         </div>
                     </div>
 
                     <!-- Direct Link Bar (Unified Centered Pill Capsule) -->
                     <div class="mt-5 mx-auto max-w-md w-full no-print flex items-center justify-center">
-                        <div class="w-full flex items-center gap-2 bg-slate-100/90 dark:bg-slate-800/90 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm transition-all hover:border-[#2b4bab]/50 kiosk-pill-bar">
+                        <div class="w-full flex items-center gap-2 bg-slate-100/90 dark:bg-slate-800/90 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm transition-all hover:border-indigo-500/50 kiosk-pill-bar">
                             <div class="pl-2.5 text-slate-400 shrink-0 flex items-center">
                                 <svg class="w-4 h-4 text-slate-400 dark:text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
@@ -243,7 +243,7 @@
                             </div>
                             <input type="text" id="target-url-input" readonly value="{{ $fullQrUrl }}" 
                                    class="w-full text-xs font-mono text-center bg-transparent border-0 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-0 p-1 tracking-tight truncate kiosk-pill-input">
-                            <button type="button" onclick="copyUrl()" class="shrink-0 px-4 py-2 bg-[#2b4bab] hover:bg-[#1e3b8a] text-white text-xs font-extrabold rounded-xl transition flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95 kiosk-pill-btn">
+                            <button type="button" onclick="copyUrl()" class="shrink-0 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 bg-theme-primary text-white text-xs font-extrabold rounded-xl transition flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95 kiosk-pill-btn">
                                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
                                 </svg>
@@ -276,7 +276,7 @@
             <!-- Panel Pengaturan IP Host & Durasi Rotasi Token -->
             <div class="no-print bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-5 space-y-4 shadow-sm">
                 <h4 class="font-bold text-gray-900 dark:text-white text-sm flex items-center gap-2">
-                    <svg class="w-5 h-5 text-[#2b4bab] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg class="w-5 h-5 text-indigo-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
                     </svg>
                     Pengaturan Server & Durasi Rotasi Token QR
@@ -287,13 +287,13 @@
                     <!-- Input IP Host -->
                     <div class="sm:col-span-6">
                         <label class="block text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase mb-1">Host / IP Server WiFi Kantor</label>
-                        <input type="text" name="host" value="{{ $host }}" class="w-full text-xs rounded-xl border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white px-3.5 py-2 font-mono focus:ring-2 focus:ring-[#2b4bab]" placeholder="192.168.1.100">
+                        <input type="text" name="host" value="{{ $host }}" class="w-full text-xs rounded-xl border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white px-3.5 py-2 font-mono focus:ring-2 focus:ring-indigo-500" placeholder="192.168.1.100">
                     </div>
 
                     <!-- Dropdown Durasi Rotasi Token -->
                     <div class="sm:col-span-4">
                         <label class="block text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase mb-1">Durasi Refresh Token</label>
-                        <select name="interval" class="w-full text-xs rounded-xl border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white px-3 py-2 font-semibold focus:ring-2 focus:ring-[#2b4bab]">
+                        <select name="interval" class="w-full text-xs rounded-xl border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white px-3 py-2 font-semibold focus:ring-2 focus:ring-indigo-500">
                             <option value="60" {{ $interval == 60 ? 'selected' : '' }}>1 Menit (60 Detik)</option>
                             <option value="180" {{ $interval == 180 ? 'selected' : '' }}>3 Menit (180 Detik)</option>
                             <option value="300" {{ $interval == 300 ? 'selected' : '' }}>5 Menit (Standard)</option>
@@ -306,7 +306,7 @@
 
                     <!-- Submit Pengaturan -->
                     <div class="sm:col-span-2">
-                        <button type="submit" class="w-full py-2 bg-[#2b4bab] hover:bg-[#1e3b8a] text-white font-bold text-xs rounded-xl shadow-sm transition text-center cursor-pointer">
+                        <button type="submit" class="w-full py-2 bg-indigo-600 hover:bg-indigo-700 bg-theme-primary text-white font-bold text-xs rounded-xl shadow-sm transition text-center cursor-pointer">
                             Terapkan
                         </button>
                     </div>

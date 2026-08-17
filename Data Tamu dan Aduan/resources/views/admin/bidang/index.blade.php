@@ -51,7 +51,7 @@
                     <p class="text-xs text-gray-500 mt-0.5">Kelola struktur organisasi bidang dan kepala bidang</p>
                 </div>
                 <div>
-                    <button type="button" onclick="document.getElementById('modal-create').classList.remove('hidden')" class="inline-flex items-center justify-center rounded-lg bg-[#2b4bab] dark:bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:opacity-90 transition">
+                    <button type="button" onclick="document.getElementById('modal-create').classList.remove('hidden')" class="inline-flex items-center justify-center rounded-xl bg-indigo-600 hover:bg-indigo-700 bg-theme-primary px-4 py-2 text-xs font-bold text-white shadow-md transition cursor-pointer">
                         <svg class="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
                         Tambah Bidang
                     </button>
@@ -177,7 +177,7 @@
                     <button type="button" onclick="document.getElementById('modal-create').classList.add('hidden')" class="inline-flex items-center justify-center rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2 text-xs font-bold text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 transition">
                         Batal
                     </button>
-                    <button type="submit" class="inline-flex items-center justify-center rounded-xl bg-[#2b4bab] hover:bg-[#1e3b8a] px-5 py-2 text-xs font-bold text-white shadow-md transition">
+                    <button type="submit" class="inline-flex items-center justify-center rounded-xl bg-indigo-600 hover:bg-indigo-700 bg-theme-primary px-5 py-2 text-xs font-bold text-white shadow-md transition cursor-pointer">
                         Simpan Bidang
                     </button>
                 </div>
@@ -221,7 +221,7 @@
                     <button type="button" onclick="document.getElementById('modal-edit').classList.add('hidden')" class="inline-flex items-center justify-center rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2 text-xs font-bold text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 transition">
                         Batal
                     </button>
-                    <button type="submit" class="inline-flex items-center justify-center rounded-xl bg-[#2b4bab] hover:bg-[#1e3b8a] px-5 py-2 text-xs font-bold text-white shadow-md transition">
+                    <button type="submit" class="inline-flex items-center justify-center rounded-xl bg-indigo-600 hover:bg-indigo-700 bg-theme-primary px-5 py-2 text-xs font-bold text-white shadow-md transition cursor-pointer">
                         Simpan Perubahan
                     </button>
                 </div>
@@ -288,7 +288,7 @@
                     <button type="button" onclick="document.getElementById('modal-staff').classList.add('hidden')" class="inline-flex items-center justify-center rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2 text-xs font-semibold text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 transition">
                         Batal
                     </button>
-                    <button type="submit" class="inline-flex items-center justify-center rounded-lg bg-sky-600 dark:bg-sky-600 px-5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-90 transition">
+                    <button type="submit" class="inline-flex items-center justify-center rounded-xl bg-indigo-600 hover:bg-indigo-700 bg-theme-primary px-5 py-2 text-xs font-bold text-white shadow-md transition cursor-pointer">
                         <svg class="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                         Simpan Anggota Staff
                     </button>

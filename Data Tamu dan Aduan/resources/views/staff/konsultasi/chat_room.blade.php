@@ -8,8 +8,8 @@
     <div class="py-2">
         <div class="max-w-7xl mx-auto space-y-4">
             
-            <!-- Top Profile Header (Royal Blue #2b4bab Theme) -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#2b4bab] text-white p-4 rounded-2xl shadow-md border border-blue-400/30">
+            <!-- Top Profile Header (Dynamic Theme) -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-indigo-600 bg-theme-primary text-white p-4 rounded-2xl shadow-md border border-white/20">
                 <div class="flex items-center gap-3">
                     <a href="{{ route('staff.konsultasi.index') }}" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition shrink-0" title="Kembali ke Daftar">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
@@ -18,10 +18,10 @@
                     <!-- ASN Pemohon Profile Avatar & Info -->
                     <div class="flex items-center gap-3">
                         <div class="relative">
-                            <div class="w-11 h-11 rounded-full bg-white text-[#2b4bab] font-extrabold text-base flex items-center justify-center shadow-md uppercase border-2 border-blue-200">
+                            <div class="w-11 h-11 rounded-full bg-white text-indigo-600 font-extrabold text-base flex items-center justify-center shadow-md uppercase border-2 border-white/40">
                                 {{ substr($konsultasi->nama_pemohon ?? ($konsultasi->asn->name ?? 'ASN'), 0, 2) }}
                             </div>
-                            <span class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-400 border-2 border-[#2b4bab] rounded-full" title="Active ASN"></span>
+                            <span class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-400 border-2 border-white rounded-full" title="Active ASN"></span>
                         </div>
                         <div>
                             <div class="flex items-center gap-2">
@@ -86,7 +86,7 @@
                 <!-- Details Side Panel (Telegram Style) -->
                 <div class="space-y-4">
                     <div class="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 space-y-3">
-                        <h3 class="font-extrabold text-xs text-[#0088CC] uppercase tracking-wider">Detail Pemohon & Permasalahan</h3>
+                        <h3 class="font-extrabold text-xs text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Detail Pemohon & Permasalahan</h3>
                         <div class="space-y-3 text-xs">
                             <div>
                                 <span class="text-[11px] text-gray-400 block uppercase font-bold">Nama Pemohon ASN</span>
@@ -112,13 +112,13 @@
                     </div>
 
                     @if($konsultasi->jadwal_pertemuan)
-                        <div class="bg-gradient-to-br from-sky-50 to-indigo-50 dark:from-sky-950/40 dark:to-indigo-950/40 p-5 rounded-2xl border border-sky-200 dark:border-sky-800 space-y-2">
-                            <span class="text-xs font-bold uppercase tracking-wider text-[#0088CC]">Jadwal Penanganan Pertemuan</span>
+                        <div class="bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-indigo-950/40 dark:to-blue-950/40 p-5 rounded-2xl border border-indigo-200 dark:border-indigo-800 space-y-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Jadwal Penanganan Pertemuan</span>
                             <p class="text-sm font-extrabold text-gray-900 dark:text-white">
                                 {{ $konsultasi->jadwal_pertemuan->format('d M Y - H:i') }} WIB
                             </p>
                             @if($konsultasi->link_gmeet)
-                                <a href="{{ $konsultasi->link_gmeet }}" target="_blank" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0088CC] text-white text-xs font-bold rounded-xl shadow-sm hover:bg-[#0077B5] transition">
+                                <a href="{{ $konsultasi->link_gmeet }}" target="_blank" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
                                     Buka Link Google Meet Online
                                 </a>
                             @endif
@@ -202,8 +202,8 @@
                                 @endif
 
                                 <div class="flex flex-col {{ $isStaff ? 'items-end' : 'items-start' }}">
-                                    <div class="max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 shadow-xs relative {{ $isStaff ? 'bg-[#2b4bab] text-white rounded-tr-none' : 'bg-white text-slate-900 rounded-tl-none border border-slate-200' }}">
-                                        <div class="text-[11px] font-extrabold mb-1 {{ $isStaff ? 'text-blue-100 text-right' : 'text-[#2b4bab]' }}">
+                                    <div class="max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 shadow-xs relative {{ $isStaff ? 'bg-indigo-600 bg-theme-primary text-white rounded-tr-none' : 'bg-white text-slate-900 rounded-tl-none border border-slate-200' }}">
+                                        <div class="text-[11px] font-extrabold mb-1 {{ $isStaff ? 'text-blue-100 text-right' : 'text-indigo-600' }}">
                                             {{ $isStaff ? ($mainMsg->sender->name ?? 'Anda (Staf BKPSDM)') : ($konsultasi->nama_pemohon ?? 'ASN Pemohon') }}
                                         </div>
                                         @if(trim((string)$mainMsg->message) !== '')
@@ -288,8 +288,8 @@
                                         <!-- Document Attachment (if any) -->
                                         @if($group['isOtherDoc'])
                                             <div class="mt-2.5 pt-2 border-t {{ $isStaff ? 'border-white/20' : 'border-slate-200' }}">
-                                                <a href="{{ $mainMsg->attachment_url ?? ('/storage/' . $mainMsg->attachment_path) }}" target="_blank" class="inline-flex items-center gap-2 p-2 bg-slate-100 rounded-xl text-xs text-[#2b4bab] font-bold hover:bg-slate-200 transition border border-slate-200">
-                                                    <svg class="w-4 h-4 text-[#2b4bab]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                                <a href="{{ $mainMsg->attachment_url ?? ('/storage/' . $mainMsg->attachment_path) }}" target="_blank" class="inline-flex items-center gap-2 p-2 bg-slate-100 rounded-xl text-xs text-indigo-600 font-bold hover:bg-slate-200 transition border border-slate-200">
+                                                    <svg class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                                     <span>Unduh Lampiran Dokumen</span>
                                                 </a>
                                             </div>
@@ -311,19 +311,19 @@
                     @if($konsultasi->staff_id === Auth::id() && $konsultasi->status !== 'closed')
                         <form id="chatSubmitForm" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2.5">
                             @csrf
-                            <label class="cursor-pointer p-2.5 rounded-full hover:bg-slate-100 text-slate-500 hover:text-[#2b4bab] transition shrink-0 relative" title="Lampirkan Beberapa Gambar / Dokumen (Maks. 50MB)">
+                            <label class="cursor-pointer p-2.5 rounded-full hover:bg-slate-100 text-slate-500 hover:text-indigo-600 transition shrink-0 relative" title="Lampirkan Beberapa Gambar / Dokumen (Maks. 50MB)">
                                 <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
                                 <input type="file" id="attachmentInput" name="attachments[]" multiple accept="image/*,video/*,.pdf,.doc,.docx" class="hidden" onchange="updateFilePreview(this)">
                             </label>
 
-                            <div id="filePreview" class="hidden flex items-center gap-1.5 bg-blue-50 text-[#2b4bab] px-2.5 py-1 rounded-xl border border-blue-200 text-xs font-bold shrink-0 max-w-[150px]">
+                            <div id="filePreview" class="hidden flex items-center gap-1.5 bg-indigo-50 text-indigo-600 px-2.5 py-1 rounded-xl border border-indigo-200 text-xs font-bold shrink-0 max-w-[150px]">
                                 <span id="fileName" class="truncate">📎 Lampiran</span>
                                 <button type="button" onclick="clearAttachments()" class="w-4 h-4 rounded-full bg-red-100 hover:bg-red-500 text-red-600 hover:text-white flex items-center justify-center text-[9px] font-bold transition shrink-0 cursor-pointer" title="Hapus">✕</button>
                             </div>
 
-                            <input type="text" id="messageInput" name="message" placeholder="Ketik balasan pesan untuk ASN..." class="flex-1 rounded-xl border-slate-200 text-sm p-3 focus:ring-[#2b4bab] focus:border-[#2b4bab]" autocomplete="off">
+                            <input type="text" id="messageInput" name="message" placeholder="Ketik balasan pesan untuk ASN..." class="flex-1 rounded-xl border-slate-200 text-sm p-3 focus:ring-indigo-500 focus:border-indigo-500" autocomplete="off">
                             
-                            <button type="submit" id="sendBtn" class="px-5 py-3 bg-[#2b4bab] hover:bg-[#223d8f] text-white font-extrabold text-xs rounded-xl shadow-md transition flex items-center gap-1.5 shrink-0 cursor-pointer">
+                            <button type="submit" id="sendBtn" class="px-5 py-3 bg-indigo-600 hover:bg-indigo-700 bg-theme-primary text-white font-extrabold text-xs rounded-xl shadow-md transition flex items-center gap-1.5 shrink-0 cursor-pointer">
                                 <span>Kirim</span>
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
                             </button>
@@ -835,8 +835,8 @@
 
                         let docHtml = grp.isOtherDoc ? `
                             <div class="mt-2.5 pt-2 border-t ${isStaff ? 'border-white/20' : 'border-slate-200'}">
-                                <a href="${grp.storageUrl}" target="_blank" class="inline-flex items-center gap-2 p-2 bg-slate-100 rounded-xl text-xs text-[#2b4bab] font-bold hover:bg-slate-200 transition border border-slate-200">
-                                    <svg class="w-4 h-4 text-[#2b4bab]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                <a href="${grp.storageUrl}" target="_blank" class="inline-flex items-center gap-2 p-2 bg-slate-100 rounded-xl text-xs text-indigo-600 font-bold hover:bg-slate-200 transition border border-slate-200">
+                                    <svg class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                     <span>Unduh Lampiran Dokumen</span>
                                 </a>
                             </div>
@@ -851,8 +851,8 @@
 
                         html += `
                             <div class="flex flex-col ${isStaff ? 'items-end' : 'items-start'}">
-                                <div class="max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 shadow-xs relative ${isStaff ? 'bg-[#2b4bab] text-white rounded-tr-none' : 'bg-white text-slate-900 rounded-tl-none border border-slate-200'}">
-                                    <div class="text-[11px] font-extrabold mb-1 ${isStaff ? 'text-blue-100 text-right' : 'text-[#2b4bab]'}">
+                                <div class="max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 shadow-xs relative ${isStaff ? 'bg-indigo-600 bg-theme-primary text-white rounded-tr-none' : 'bg-white text-slate-900 rounded-tl-none border border-slate-200'}">
+                                    <div class="text-[11px] font-extrabold mb-1 ${isStaff ? 'text-blue-100 text-right' : 'text-indigo-600'}">
                                         ${senderDisplayName}
                                     </div>
                                     ${textMsg}
