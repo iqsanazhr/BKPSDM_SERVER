@@ -107,7 +107,7 @@
             </div>
 
             <!-- SECTION 2: FORM TAMBAH PERTANYAAN SURVEI -->
-            <div class="relative overflow-hidden bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl shadow-2xl sm:rounded-3xl border border-white/40 dark:border-gray-700/50 p-6 sm:p-8">
+            <div class="relative overflow-visible bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl shadow-2xl sm:rounded-3xl border border-white/40 dark:border-gray-700/50 p-6 sm:p-8">
                 <div class="mb-6 border-b border-gray-100 dark:border-gray-800 pb-4">
                     <h3 class="text-xl font-extrabold text-gray-900 dark:text-white heading-font">
                         Buat Pertanyaan Survei <span class="text-indigo-600 dark:text-indigo-400">& Format Jawaban</span>
@@ -122,7 +122,6 @@
                     
                     <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
                         <!-- Layanan Target -->
-                        <!-- Layanan Target (Custom Floating Popover Dropdown) -->
                         <div class="md:col-span-12 space-y-1.5" x-data="{
                             openSrv: false,
                             selectedSrv: '{{ $serviceId ?: '' }}',
@@ -176,7 +175,7 @@
                             <input type="text" name="pertanyaan" required placeholder="Contoh: Bagaimana kesesuaian persyaratan pelayanan dengan jenis pelayanannya?" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm text-gray-900 dark:text-gray-200 placeholder:text-gray-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm">
                         </div>
 
-                        <!-- Tipe / Format Jawaban (Custom Floating Popover Dropdown) -->
+                        <!-- Tipe / Format Jawaban -->
                         <div class="md:col-span-5 space-y-1.5" x-data="{
                             openTipe: false,
                             tipeLabels: {
@@ -240,7 +239,7 @@
             </div>
 
             <!-- SECTION 3: DAFTAR PERTANYAAN SURVEI (Interactive Drag and Drop) -->
-            <div class="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl shadow-2xl sm:rounded-3xl border border-white/40 dark:border-gray-700/50 overflow-hidden">
+            <div class="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl shadow-2xl sm:rounded-3xl border border-white/40 dark:border-gray-700/50 overflow-visible">
                 <div class="p-6 sm:p-8 border-b border-gray-100 dark:border-gray-800 flex justify-between items-center flex-wrap gap-4">
                     <div>
                         <h3 class="text-xl font-bold text-gray-900 dark:text-white heading-font flex items-center gap-2">
@@ -254,7 +253,7 @@
                         </p>
                     </div>
 
-                    <!-- Filter Dropdown Layanan (Custom Floating Popover) -->
+                    <!-- Filter Dropdown Layanan -->
                     <div class="flex items-center gap-3" x-data="{ 
                         openFilter: false,
                         activeFilterLabel: '{{ $serviceId === 'global' ? 'Pertanyaan Global (Semua Layanan)' : ($serviceId ? ($services->find($serviceId)?->jenis_layanan ?? 'Tampilkan Semua Pertanyaan') : 'Tampilkan Semua Pertanyaan') }}'
@@ -305,7 +304,7 @@
                     </div>
                 </div>
 
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto rounded-b-3xl">
                     <table class="w-full text-left text-sm text-gray-500 dark:text-gray-400">
                         <thead class="bg-gray-50/70 dark:bg-gray-800/60 text-xs uppercase tracking-wider text-gray-700 dark:text-gray-300 font-bold border-b border-gray-100 dark:border-gray-800">
                             <tr>
@@ -343,20 +342,21 @@
 
                                     <!-- Target Layanan -->
                                     <td class="px-6 py-4">
-                                        <template x-if="q.service">
-                                            <span class="px-2.5 py-1 bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 rounded-lg text-xs font-bold border border-indigo-200 dark:border-indigo-800 block truncate max-w-[200px]" :title="q.service.jenis_layanan" x-text="q.service.jenis_layanan"></span>
+                                        <template x-if="!q.survey_service_id">
+                                            <span class="inline-flex items-center px-2.5 py-1 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg text-xs font-bold border border-gray-200 dark:border-gray-700">
+                                                Semua Layanan (Global)
+                                            </span>
                                         </template>
-                                        <template x-if="!q.service">
-                                            <span class="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-lg text-xs font-bold border border-slate-200 dark:border-slate-700 inline-block">
-                                                🌐 Semua Layanan (Global)
+                                        <template x-if="q.survey_service_id">
+                                            <span class="inline-flex items-center px-2.5 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-lg text-xs font-bold border border-blue-200 dark:border-blue-800" x-text="q.service ? q.service.jenis_layanan : 'Layanan Spesifik'">
                                             </span>
                                         </template>
                                     </td>
 
                                     <!-- Teks Pertanyaan -->
-                                    <td class="px-6 py-4 font-semibold text-gray-900 dark:text-white">
+                                    <td class="px-6 py-4 font-semibold text-gray-900 dark:text-white max-w-md">
                                         <span x-text="q.pertanyaan"></span>
-                                        <template x-if="q.tipe === 'choice' && Array.isArray(q.opsi_jawaban)">
+                                        <template x-if="q.tipe === 'choice' && q.opsi_jawaban && q.opsi_jawaban.length > 0">
                                             <div class="mt-2 flex flex-wrap gap-1.5">
                                                 <template x-for="op in q.opsi_jawaban" :key="op">
                                                     <span class="inline-block px-2.5 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded-md text-[11px] font-medium border border-gray-200 dark:border-gray-700" x-text="op"></span>
@@ -418,19 +418,20 @@
                                             </button>
 
                                             <!-- Toggle Status -->
-                                            <form :action="'/admin/survey/questions/' + q.id + '/toggle'" method="POST">
-                                                @csrf @method('PATCH')
-                                                <button class="p-2 rounded-xl transition" :class="q.is_active ? 'text-amber-600 hover:bg-amber-50' : 'text-emerald-600 hover:bg-emerald-50'" :title="q.is_active ? 'Nonaktifkan' : 'Aktifkan'">
+                                            <form :action="'/admin/survey/questions/' + q.id + '/toggle'" method="POST" class="inline">
+                                                @csrf
+                                                <button type="submit" :class="q.is_active ? 'text-amber-600 hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-950' : 'text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950'" class="p-2 rounded-xl transition cursor-pointer" :title="q.is_active ? 'Nonaktifkan' : 'Aktifkan'">
                                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
                                                     </svg>
                                                 </button>
                                             </form>
 
                                             <!-- Hapus -->
-                                            <form :action="'/admin/survey/questions/' + q.id" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus pertanyaan ini?')">
-                                                @csrf @method('DELETE')
-                                                <button class="p-2 text-rose-600 hover:text-rose-900 hover:bg-rose-50 rounded-xl transition" title="Hapus Pertanyaan">
+                                            <form :action="'/admin/survey/questions/' + q.id" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus pertanyaan survei ini?')" class="inline">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="p-2 text-rose-600 hover:text-rose-900 dark:text-rose-400 dark:hover:text-rose-200 hover:bg-rose-50 dark:hover:bg-rose-950 rounded-xl transition cursor-pointer" title="Hapus Pertanyaan">
                                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                                                     </svg>
@@ -456,7 +457,7 @@
             <!-- MODAL EDIT PERTANYAAN -->
             <template x-if="editingQuestion">
                 <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-950/50 backdrop-blur-sm">
-                    <div class="bg-white dark:bg-gray-900 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-gray-200 dark:border-gray-800 space-y-6" @click.away="editingQuestion = null">
+                    <div class="bg-white dark:bg-gray-900 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-gray-200 dark:border-gray-800 space-y-6 overflow-visible" @click.away="editingQuestion = null">
                         <div class="flex justify-between items-center border-b border-gray-100 dark:border-gray-800 pb-4">
                             <h4 class="text-lg font-bold text-gray-900 dark:text-white heading-font">Edit Pertanyaan Survei</h4>
                             <button @click="editingQuestion = null" class="text-gray-400 hover:text-gray-600">&times;</button>
@@ -466,7 +467,6 @@
                             @csrf
                             @method('PUT')
 
-                            <div class="space-y-1.5">
                             <!-- Modal Edit: Target Layanan (Custom Floating Popover) -->
                             <div class="space-y-1.5" x-data="{ openEditSrv: false }">
                                 <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Target Layanan SKM</label>
