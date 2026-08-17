@@ -470,84 +470,86 @@
     </script>
 
     <!-- WhatsApp-Style Fullscreen Image Lightbox Modal -->
-    <div x-show="lightboxOpen" 
-         x-transition:enter="transition ease-out duration-200"
-         x-transition:enter-start="opacity-0"
-         x-transition:enter-end="opacity-100"
-         x-transition:leave="transition ease-in duration-150"
-         x-transition:leave-start="opacity-100"
-         x-transition:leave-end="opacity-0"
-         class="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col justify-between select-none"
-         style="display: none;">
-        
-        <!-- Top Controls Bar -->
-        <div class="flex items-center justify-between p-4 bg-gradient-to-b from-black/80 to-transparent text-white z-20">
-            <div class="flex items-center gap-3">
-                <button type="button" @click="closeLightbox()" class="p-2 rounded-full hover:bg-white/10 text-white/80 hover:text-white transition cursor-pointer" title="Tutup (Esc)">
-                    <i class="fa-solid fa-arrow-left text-lg"></i>
-                </button>
-                <div class="text-sm font-semibold tracking-wide">
-                    <span x-text="lightboxIndex + 1"></span> / <span x-text="lightboxImages.length"></span>
+    <template x-teleport="body">
+        <div x-show="lightboxOpen" 
+             x-transition:enter="transition ease-out duration-250"
+             x-transition:enter-start="opacity-0 scale-95"
+             x-transition:enter-end="opacity-100 scale-100"
+             x-transition:leave="transition ease-in duration-200"
+             x-transition:leave-start="opacity-100 scale-100"
+             x-transition:leave-end="opacity-0 scale-95"
+             class="fixed inset-0 z-[999999] bg-slate-950/60 backdrop-blur-2xl flex flex-col justify-between select-none"
+             style="display: none;">
+            
+            <!-- Top Controls Bar -->
+            <div class="flex items-center justify-between px-4 sm:px-6 py-4 bg-gradient-to-b from-black/60 to-transparent text-white z-20">
+                <div class="flex items-center gap-3">
+                    <button type="button" @click="closeLightbox()" class="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition cursor-pointer backdrop-blur-md" title="Tutup (Esc)">
+                        <i class="fa-solid fa-arrow-left text-lg"></i>
+                    </button>
+                    <div class="text-sm font-bold tracking-wide px-3 py-1 bg-white/10 rounded-full backdrop-blur-md border border-white/10">
+                        <span x-text="lightboxIndex + 1"></span> / <span x-text="lightboxImages.length"></span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <!-- Zoom Toggle -->
+                    <button type="button" @click="toggleZoom()" class="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition cursor-pointer backdrop-blur-md" title="Zoom In/Out">
+                        <i :class="zoomLevel === 1 ? 'fa-solid fa-magnifying-glass-plus' : 'fa-solid fa-magnifying-glass-minus'" class="text-base"></i>
+                    </button>
+
+                    <!-- Download Button -->
+                    <a :href="lightboxImages[lightboxIndex]" target="_blank" download class="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition no-underline flex items-center justify-center backdrop-blur-md" title="Unduh Gambar">
+                        <i class="fa-solid fa-download text-base"></i>
+                    </a>
+
+                    <!-- Close Button -->
+                    <button type="button" @click="closeLightbox()" class="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition cursor-pointer backdrop-blur-md" title="Tutup (Esc)">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2">
-                <!-- Zoom Toggle -->
-                <button type="button" @click="toggleZoom()" class="p-2.5 rounded-full hover:bg-white/10 text-white/80 hover:text-white transition cursor-pointer" title="Zoom In/Out">
-                    <i :class="zoomLevel === 1 ? 'fa-solid fa-magnifying-glass-plus' : 'fa-solid fa-magnifying-glass-minus'" class="text-base"></i>
-                </button>
-
-                <!-- Download Button -->
-                <a :href="lightboxImages[lightboxIndex]" target="_blank" download class="p-2.5 rounded-full hover:bg-white/10 text-white/80 hover:text-white transition no-underline flex items-center justify-center" title="Unduh Gambar">
-                    <i class="fa-solid fa-download text-base"></i>
-                </a>
-
-                <!-- Close Button -->
-                <button type="button" @click="closeLightbox()" class="p-2.5 rounded-full hover:bg-white/10 text-white/80 hover:text-white transition cursor-pointer" title="Tutup (Esc)">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-        </div>
-
-        <!-- Main Image Container -->
-        <div class="flex-1 flex items-center justify-center p-2 sm:p-6 relative overflow-hidden" @click.self="closeLightbox()">
-            
-            <!-- Left Arrow (Prev) -->
-            <button type="button" 
-                    x-show="lightboxImages.length > 1 && lightboxIndex > 0" 
-                    @click.stop="prevImage()" 
-                    class="absolute left-3 sm:left-6 z-20 w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-black/40 hover:bg-black/70 border border-white/20 text-white flex items-center justify-center transition cursor-pointer shadow-lg backdrop-blur-xs">
-                <i class="fa-solid fa-chevron-left text-lg sm:text-xl"></i>
-            </button>
-
-            <!-- Active Image with Smooth Zoom and Pan -->
-            <div class="max-w-full max-h-full flex items-center justify-center overflow-auto transition-transform duration-200" :style="'transform: scale(' + zoomLevel + ')'">
-                <img :src="lightboxImages[lightboxIndex]" 
-                     alt="Preview Foto" 
-                     class="max-h-[75vh] sm:max-h-[82vh] max-w-[92vw] object-contain rounded-lg shadow-2xl transition duration-200 pointer-events-auto">
-            </div>
-
-            <!-- Right Arrow (Next) -->
-            <button type="button" 
-                    x-show="lightboxImages.length > 1 && lightboxIndex < lightboxImages.length - 1" 
-                    @click.stop="nextImage()" 
-                    class="absolute right-3 sm:right-6 z-20 w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-black/40 hover:bg-black/70 border border-white/20 text-white flex items-center justify-center transition cursor-pointer shadow-lg backdrop-blur-xs">
-                <i class="fa-solid fa-chevron-right text-lg sm:text-xl"></i>
-            </button>
-        </div>
-
-        <!-- Bottom Thumbnails Strip (WhatsApp style) -->
-        <div x-show="lightboxImages.length > 1" class="p-3 bg-gradient-to-t from-black/80 to-transparent flex items-center justify-center gap-2 overflow-x-auto z-20">
-            <template x-for="(img, idx) in lightboxImages" :key="idx">
+            <!-- Main Image Container -->
+            <div class="flex-1 flex items-center justify-center p-2 sm:p-4 relative overflow-hidden" @click.self="closeLightbox()">
+                
+                <!-- Left Arrow (Prev) -->
                 <button type="button" 
-                        @click="lightboxIndex = idx; zoomLevel = 1"
-                        :class="lightboxIndex === idx ? 'ring-2 ring-blue-500 opacity-100 scale-105' : 'opacity-50 hover:opacity-80 scale-100'"
-                        class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg overflow-hidden shrink-0 transition-all duration-150 cursor-pointer border border-white/20">
-                    <img :src="img" class="w-full h-full object-cover">
+                        x-show="lightboxImages.length > 1 && lightboxIndex > 0" 
+                        @click.stop="prevImage()" 
+                        class="absolute left-3 sm:left-6 z-20 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-black/40 hover:bg-black/70 border border-white/20 text-white flex items-center justify-center transition cursor-pointer shadow-2xl backdrop-blur-md">
+                    <i class="fa-solid fa-chevron-left text-lg sm:text-xl"></i>
                 </button>
-            </template>
-        </div>
 
-    </div>
+                <!-- Active Image with Smooth Zoom and Pan -->
+                <div class="max-w-full max-h-full flex items-center justify-center overflow-auto transition-transform duration-250 ease-out" :style="'transform: scale(' + zoomLevel + ')'">
+                    <img :src="lightboxImages[lightboxIndex]" 
+                         alt="Preview Foto" 
+                         class="max-h-[82vh] sm:max-h-[88vh] max-w-[94vw] w-auto h-auto object-contain rounded-2xl shadow-2xl transition duration-200 pointer-events-auto border border-white/10">
+                </div>
+
+                <!-- Right Arrow (Next) -->
+                <button type="button" 
+                        x-show="lightboxImages.length > 1 && lightboxIndex < lightboxImages.length - 1" 
+                        @click.stop="nextImage()" 
+                        class="absolute right-3 sm:right-6 z-20 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-black/40 hover:bg-black/70 border border-white/20 text-white flex items-center justify-center transition cursor-pointer shadow-2xl backdrop-blur-md">
+                    <i class="fa-solid fa-chevron-right text-lg sm:text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Bottom Thumbnails Strip (WhatsApp style) -->
+            <div x-show="lightboxImages.length > 1" class="p-3.5 bg-gradient-to-t from-black/60 to-transparent flex items-center justify-center gap-2.5 overflow-x-auto z-20">
+                <template x-for="(img, idx) in lightboxImages" :key="idx">
+                    <button type="button" 
+                            @click="lightboxIndex = idx; zoomLevel = 1"
+                            :class="lightboxIndex === idx ? 'ring-2 ring-blue-400 opacity-100 scale-110 shadow-lg' : 'opacity-40 hover:opacity-80 scale-100'"
+                            class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden shrink-0 transition-all duration-200 cursor-pointer border border-white/20 bg-black/30 backdrop-blur-xs">
+                        <img :src="img" class="w-full h-full object-cover">
+                    </button>
+                </template>
+            </div>
+
+        </div>
+    </template>
 
 </div>

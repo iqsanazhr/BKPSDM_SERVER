@@ -343,56 +343,56 @@
     </div>
 
     <!-- WhatsApp-Style Fullscreen Image Lightbox Modal for Staff -->
-    <div id="staffLightboxModal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col justify-between select-none">
+    <div id="staffLightboxModal" class="hidden fixed inset-0 z-[999999] bg-slate-950/60 backdrop-blur-2xl flex flex-col justify-between select-none">
         <!-- Top Controls Bar -->
-        <div class="flex items-center justify-between p-4 bg-gradient-to-b from-black/80 to-transparent text-white z-20">
+        <div class="flex items-center justify-between px-4 sm:px-6 py-4 bg-gradient-to-b from-black/60 to-transparent text-white z-20">
             <div class="flex items-center gap-3">
-                <button type="button" onclick="closeStaffLightbox()" class="p-2 rounded-full hover:bg-white/10 text-white/80 hover:text-white transition cursor-pointer" title="Tutup (Esc)">
+                <button type="button" onclick="closeStaffLightbox()" class="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition cursor-pointer backdrop-blur-md" title="Tutup (Esc)">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                 </button>
-                <div id="staffLightboxCounter" class="text-sm font-semibold tracking-wide">
+                <div id="staffLightboxCounter" class="text-sm font-bold tracking-wide px-3 py-1 bg-white/10 rounded-full backdrop-blur-md border border-white/10">
                     1 / 1
                 </div>
             </div>
 
             <div class="flex items-center gap-2">
                 <!-- Zoom Toggle -->
-                <button type="button" onclick="toggleStaffLightboxZoom()" class="p-2.5 rounded-full hover:bg-white/10 text-white/80 hover:text-white transition cursor-pointer" title="Zoom In/Out">
+                <button type="button" onclick="toggleStaffLightboxZoom()" class="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition cursor-pointer backdrop-blur-md" title="Zoom In/Out">
                     <svg id="staffZoomIcon" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"/></svg>
                 </button>
 
                 <!-- Download Button -->
-                <a id="staffLightboxDownload" href="#" target="_blank" download class="p-2.5 rounded-full hover:bg-white/10 text-white/80 hover:text-white transition no-underline flex items-center justify-center" title="Unduh Gambar">
+                <a id="staffLightboxDownload" href="#" target="_blank" download class="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition no-underline flex items-center justify-center backdrop-blur-md" title="Unduh Gambar">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                 </a>
 
                 <!-- Close Button -->
-                <button type="button" onclick="closeStaffLightbox()" class="p-2.5 rounded-full hover:bg-white/10 text-white/80 hover:text-white transition cursor-pointer" title="Tutup (Esc)">
+                <button type="button" onclick="closeStaffLightbox()" class="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition cursor-pointer backdrop-blur-md" title="Tutup (Esc)">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
         </div>
 
         <!-- Main Image Container -->
-        <div class="flex-1 flex items-center justify-center p-2 sm:p-6 relative overflow-hidden" onclick="if(event.target === this) closeStaffLightbox()">
+        <div class="flex-1 flex items-center justify-center p-2 sm:p-4 relative overflow-hidden" onclick="if(event.target === this) closeStaffLightbox()">
             <!-- Left Arrow (Prev) -->
-            <button type="button" id="staffLightboxPrevBtn" onclick="staffLightboxPrev()" class="absolute left-3 sm:left-6 z-20 w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-black/40 hover:bg-black/70 border border-white/20 text-white flex items-center justify-center transition cursor-pointer shadow-lg backdrop-blur-xs">
+            <button type="button" id="staffLightboxPrevBtn" onclick="staffLightboxPrev()" class="absolute left-3 sm:left-6 z-20 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-black/40 hover:bg-black/70 border border-white/20 text-white flex items-center justify-center transition cursor-pointer shadow-2xl backdrop-blur-md">
                 <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
             </button>
 
             <!-- Active Image -->
-            <div id="staffLightboxZoomContainer" class="max-w-full max-h-full flex items-center justify-center overflow-auto transition-transform duration-200">
-                <img id="staffLightboxImg" src="" alt="Preview Foto" class="max-h-[75vh] sm:max-h-[82vh] max-w-[92vw] object-contain rounded-lg shadow-2xl transition duration-200 pointer-events-auto">
+            <div id="staffLightboxZoomContainer" class="max-w-full max-h-full flex items-center justify-center overflow-auto transition-transform duration-250 ease-out">
+                <img id="staffLightboxImg" src="" alt="Preview Foto" class="max-h-[82vh] sm:max-h-[88vh] max-w-[94vw] w-auto h-auto object-contain rounded-2xl shadow-2xl transition duration-200 pointer-events-auto border border-white/10">
             </div>
 
             <!-- Right Arrow (Next) -->
-            <button type="button" id="staffLightboxNextBtn" onclick="staffLightboxNext()" class="absolute right-3 sm:right-6 z-20 w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-black/40 hover:bg-black/70 border border-white/20 text-white flex items-center justify-center transition cursor-pointer shadow-lg backdrop-blur-xs">
+            <button type="button" id="staffLightboxNextBtn" onclick="staffLightboxNext()" class="absolute right-3 sm:right-6 z-20 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-black/40 hover:bg-black/70 border border-white/20 text-white flex items-center justify-center transition cursor-pointer shadow-2xl backdrop-blur-md">
                 <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </button>
         </div>
 
         <!-- Bottom Thumbnails Strip (WhatsApp style) -->
-        <div id="staffLightboxThumbnails" class="p-3 bg-gradient-to-t from-black/80 to-transparent flex items-center justify-center gap-2 overflow-x-auto z-20">
+        <div id="staffLightboxThumbnails" class="p-3.5 bg-gradient-to-t from-black/60 to-transparent flex items-center justify-center gap-2.5 overflow-x-auto z-20">
             <!-- Dynamic Thumbnails Rendered by JS -->
         </div>
     </div>
@@ -491,6 +491,9 @@
             
             updateStaffLightboxUI();
             const modal = document.getElementById('staffLightboxModal');
+            if (modal && modal.parentElement !== document.body) {
+                document.body.appendChild(modal);
+            }
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             document.body.style.overflow = 'hidden';
