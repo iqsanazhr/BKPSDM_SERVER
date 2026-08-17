@@ -394,10 +394,11 @@
 
                 <input type="text" wire:key="asn-msg-input-{{ $konsultasi->kode_tiket }}" wire:model="message" placeholder="Ketik pesan konsultasi..." class="flex-1 rounded-xl border-slate-200 text-sm p-3 focus:ring-[#2b4bab] focus:border-[#2b4bab]">
 
-                <button type="submit" wire:loading.attr="disabled" class="px-5 py-3 bg-[#2b4bab] hover:bg-[#1e3b8a] text-white font-extrabold text-xs rounded-xl shadow-md transition flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-50">
+                <button type="submit" wire:loading.attr="disabled" wire:target="sendMessage" class="px-5 py-3 bg-[#2b4bab] hover:bg-[#1e3b8a] text-white font-extrabold text-xs rounded-xl shadow-md transition flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-50">
                     <span wire:loading.remove wire:target="sendMessage">Kirim</span>
                     <span wire:loading wire:target="sendMessage">Mengirim...</span>
                     <i wire:loading.remove wire:target="sendMessage" class="fa-solid fa-paper-plane"></i>
+                    <i wire:loading wire:target="sendMessage" class="fa-solid fa-circle-notch fa-spin"></i>
                 </button>
             </form>
         @else
