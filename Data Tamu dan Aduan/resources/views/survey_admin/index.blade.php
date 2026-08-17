@@ -107,7 +107,7 @@
             </div>
 
             <!-- SECTION 2: FORM TAMBAH PERTANYAAN SURVEI -->
-            <div class="relative overflow-visible bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl shadow-2xl sm:rounded-3xl border border-white/40 dark:border-gray-700/50 p-6 sm:p-8">
+            <div class="relative z-30 overflow-visible bg-white dark:bg-gray-900 shadow-2xl sm:rounded-3xl border border-gray-100 dark:border-gray-800 p-6 sm:p-8">
                 <div class="mb-6 border-b border-gray-100 dark:border-gray-800 pb-4">
                     <h3 class="text-xl font-extrabold text-gray-900 dark:text-white heading-font">
                         Buat Pertanyaan Survei <span class="text-indigo-600 dark:text-indigo-400">& Format Jawaban</span>
@@ -126,7 +126,7 @@
                             openSrv: false,
                             selectedSrv: '{{ $serviceId ?: '' }}',
                             selectedSrvLabel: '{{ $serviceId ? ($services->find($serviceId)?->jenis_layanan ?? 'Semua Layanan (Pertanyaan Global / Umum)') : 'Semua Layanan (Pertanyaan Global / Umum)' }}'
-                        }">
+                        }" :class="openSrv ? 'relative z-[100]' : 'relative z-30'">
                             <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Target Layanan SKM <span class="text-rose-500">*</span></label>
                             <input type="hidden" name="survey_service_id" :value="selectedSrv">
                             <div class="relative">
@@ -144,7 +144,7 @@
                                      x-transition:leave="transition ease-in duration-150"
                                      x-transition:leave-start="opacity-100 scale-100 translate-y-0"
                                      x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
-                                     class="absolute z-50 w-full mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 max-h-60 overflow-y-auto space-y-0.5"
+                                     class="absolute z-[100] w-full mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 max-h-60 overflow-y-auto space-y-0.5"
                                      style="display: none;">
                                     <div @click="selectedSrv = ''; selectedSrvLabel = 'Semua Layanan (Pertanyaan Global / Umum)'; openSrv = false;"
                                          class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition flex items-center justify-between cursor-pointer group">
@@ -170,7 +170,7 @@
                         </div>
 
                         <!-- Teks Pertanyaan -->
-                        <div class="md:col-span-7 space-y-1.5">
+                        <div class="md:col-span-7 space-y-1.5 relative z-10">
                             <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Teks Pertanyaan <span class="text-rose-500">*</span></label>
                             <input type="text" name="pertanyaan" required placeholder="Contoh: Bagaimana kesesuaian persyaratan pelayanan dengan jenis pelayanannya?" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm text-gray-900 dark:text-gray-200 placeholder:text-gray-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm">
                         </div>
@@ -185,7 +185,7 @@
                                 'boolean': 'Ya / Tidak',
                                 'text': 'Teks Bebas / Esai'
                             }
-                        }">
+                        }" :class="openTipe ? 'relative z-[100]' : 'relative z-20'">
                             <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Format Jawaban <span class="text-rose-500">*</span></label>
                             <input type="hidden" name="tipe" :value="tipe" required>
                             <div class="relative">
@@ -203,7 +203,7 @@
                                      x-transition:leave="transition ease-in duration-150"
                                      x-transition:leave-start="opacity-100 scale-100 translate-y-0"
                                      x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
-                                     class="absolute z-50 w-full mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 space-y-0.5"
+                                     class="absolute z-[100] w-full mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 space-y-0.5"
                                      style="display: none;">
                                     <template x-for="(label, key) in tipeLabels" :key="key">
                                         <div @click="tipe = key; openTipe = false;"
@@ -220,14 +220,14 @@
                     </div>
 
                     <!-- Additional Input for Choice Options -->
-                    <div x-show="tipe === 'choice'" x-transition class="bg-indigo-50/50 dark:bg-indigo-950/30 p-5 rounded-2xl border border-indigo-100 dark:border-indigo-900/50 space-y-1.5">
+                    <div x-show="tipe === 'choice'" x-transition class="bg-indigo-50/50 dark:bg-indigo-950/30 p-5 rounded-2xl border border-indigo-100 dark:border-indigo-900/50 space-y-1.5 relative z-10">
                         <label class="block text-xs font-semibold text-indigo-900 dark:text-indigo-300 uppercase tracking-wider">
                             Opsi Pilihan Ganda (Pisahkan dengan koma) <span class="text-rose-500">*</span>
                         </label>
                         <input type="text" name="opsi_jawaban_raw" placeholder="Contoh: Sangat Sesuai, Sesuai, Kurang Sesuai, Tidak Sesuai" class="block w-full rounded-xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-gray-900 px-4 py-2.5 text-sm text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm">
                     </div>
 
-                    <div class="flex justify-end">
+                    <div class="flex justify-end relative z-10">
                         <button type="submit" class="inline-flex items-center gap-2 px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 bg-theme-primary text-white font-bold text-xs rounded-xl shadow-md hover:shadow-lg transition cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
@@ -239,7 +239,7 @@
             </div>
 
             <!-- SECTION 3: DAFTAR PERTANYAAN SURVEI (Interactive Drag and Drop) -->
-            <div class="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl shadow-2xl sm:rounded-3xl border border-white/40 dark:border-gray-700/50 overflow-visible">
+            <div class="relative z-10 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl shadow-2xl sm:rounded-3xl border border-white/40 dark:border-gray-700/50 overflow-visible">
                 <div class="p-6 sm:p-8 border-b border-gray-100 dark:border-gray-800 flex justify-between items-center flex-wrap gap-4">
                     <div>
                         <h3 class="text-xl font-bold text-gray-900 dark:text-white heading-font flex items-center gap-2">
@@ -257,7 +257,7 @@
                     <div class="flex items-center gap-3" x-data="{ 
                         openFilter: false,
                         activeFilterLabel: '{{ $serviceId === 'global' ? 'Pertanyaan Global (Semua Layanan)' : ($serviceId ? ($services->find($serviceId)?->jenis_layanan ?? 'Tampilkan Semua Pertanyaan') : 'Tampilkan Semua Pertanyaan') }}'
-                    }">
+                    }" :class="openFilter ? 'relative z-[100]' : 'relative z-10'">
                         <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Filter Layanan:</label>
                         <div class="relative min-w-[220px]">
                             <button type="button" @click="openFilter = !openFilter" @click.outside="openFilter = false"
@@ -274,7 +274,7 @@
                                  x-transition:leave="transition ease-in duration-150"
                                  x-transition:leave-start="opacity-100 scale-100 translate-y-0"
                                  x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
-                                 class="absolute right-0 z-50 w-64 mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 max-h-60 overflow-y-auto space-y-0.5"
+                                 class="absolute right-0 z-[100] w-64 mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 max-h-60 overflow-y-auto space-y-0.5"
                                  style="display: none;">
                                 <a href="{{ route('survey_admin.index') }}"
                                    class="px-3.5 py-2 rounded-xl text-xs font-semibold {{ !$serviceId ? 'bg-indigo-50/80 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800' }} transition flex items-center justify-between">
@@ -348,7 +348,7 @@
                                             </span>
                                         </template>
                                         <template x-if="q.survey_service_id">
-                                            <span class="inline-flex items-center px-2.5 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-lg text-xs font-bold border border-blue-200 dark:border-blue-800" x-text="q.service ? q.service.jenis_layanan : 'Layanan Spesifik'">
+                                            <span class="inline-flex items-center px-2.5 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:blue-400 rounded-lg text-xs font-bold border border-blue-200 dark:border-blue-800" x-text="q.service ? q.service.jenis_layanan : 'Layanan Spesifik'">
                                             </span>
                                         </template>
                                     </td>
@@ -468,7 +468,7 @@
                             @method('PUT')
 
                             <!-- Modal Edit: Target Layanan (Custom Floating Popover) -->
-                            <div class="space-y-1.5" x-data="{ openEditSrv: false }">
+                            <div class="space-y-1.5" x-data="{ openEditSrv: false }" :class="openEditSrv ? 'relative z-[100]' : 'relative z-20'">
                                 <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Target Layanan SKM</label>
                                 <div class="relative">
                                     <button type="button" @click="openEditSrv = !openEditSrv" @click.outside="openEditSrv = false"
@@ -485,7 +485,7 @@
                                          x-transition:leave="transition ease-in duration-150"
                                          x-transition:leave-start="opacity-100 scale-100 translate-y-0"
                                          x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
-                                         class="absolute z-50 w-full mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 max-h-60 overflow-y-auto space-y-0.5"
+                                         class="absolute z-[100] w-full mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 max-h-60 overflow-y-auto space-y-0.5"
                                          style="display: none;">
                                         <div @click="editingQuestion.survey_service_id = ''; openEditSrv = false;"
                                              class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition flex items-center justify-between cursor-pointer group">
@@ -522,7 +522,7 @@
                                     'boolean': 'Ya / Tidak',
                                     'text': 'Teks Bebas / Esai'
                                 }
-                            }">
+                            }" :class="openEditTipe ? 'relative z-[100]' : 'relative z-10'">
                                 <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Format Jawaban</label>
                                 <div class="relative">
                                     <button type="button" @click="openEditTipe = !openEditTipe" @click.outside="openEditTipe = false"
@@ -539,7 +539,7 @@
                                          x-transition:leave="transition ease-in duration-150"
                                          x-transition:leave-start="opacity-100 scale-100 translate-y-0"
                                          x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
-                                         class="absolute z-50 w-full mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 space-y-0.5"
+                                         class="absolute z-[100] w-full mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 space-y-0.5"
                                          style="display: none;">
                                         <template x-for="(label, key) in editTipeLabels" :key="key">
                                             <div @click="editingQuestion.tipe = key; openEditTipe = false;"
