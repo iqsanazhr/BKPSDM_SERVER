@@ -122,16 +122,49 @@
                     
                     <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
                         <!-- Layanan Target -->
-                        <div class="md:col-span-12 space-y-1.5">
+                        <!-- Layanan Target (Custom Floating Popover Dropdown) -->
+                        <div class="md:col-span-12 space-y-1.5" x-data="{
+                            openSrv: false,
+                            selectedSrv: '{{ $serviceId ?: '' }}',
+                            selectedSrvLabel: '{{ $serviceId ? ($services->find($serviceId)?->jenis_layanan ?? 'Semua Layanan (Pertanyaan Global / Umum)') : 'Semua Layanan (Pertanyaan Global / Umum)' }}'
+                        }">
                             <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Target Layanan SKM <span class="text-rose-500">*</span></label>
-                            <select name="survey_service_id" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm font-semibold text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm cursor-pointer">
-                                <option value="">Semua Layanan (Pertanyaan Global / Umum)</option>
-                                @foreach($services as $srv)
-                                    <option value="{{ $srv->id }}" {{ $serviceId == $srv->id ? 'selected' : '' }}>
-                                        {{ $srv->jenis_layanan }} ({{ $srv->nama_survei }})
-                                    </option>
-                                @endforeach
-                            </select>
+                            <input type="hidden" name="survey_service_id" :value="selectedSrv">
+                            <div class="relative">
+                                <button type="button" @click="openSrv = !openSrv" @click.outside="openSrv = false"
+                                        class="w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-left shadow-sm hover:border-indigo-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition flex items-center justify-between cursor-pointer">
+                                    <span class="text-sm font-semibold truncate text-gray-900 dark:text-white" x-text="selectedSrvLabel"></span>
+                                    <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ml-2" :class="openSrv ? 'rotate-180 text-indigo-600' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                </button>
+                                <div x-show="openSrv"
+                                     x-transition:enter="transition ease-out duration-200"
+                                     x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
+                                     x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                     x-transition:leave="transition ease-in duration-150"
+                                     x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                     x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
+                                     class="absolute z-50 w-full mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 max-h-60 overflow-y-auto space-y-0.5"
+                                     style="display: none;">
+                                    <div @click="selectedSrv = ''; selectedSrvLabel = 'Semua Layanan (Pertanyaan Global / Umum)'; openSrv = false;"
+                                         class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition flex items-center justify-between cursor-pointer group">
+                                        <span>Semua Layanan (Pertanyaan Global / Umum)</span>
+                                        <svg x-show="selectedSrv === ''" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                    </div>
+                                    @foreach($services as $srv)
+                                        <div @click="selectedSrv = '{{ $srv->id }}'; selectedSrvLabel = '{{ addslashes($srv->jenis_layanan) }} ({{ addslashes($srv->nama_survei) }})'; openSrv = false;"
+                                             class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition flex items-center justify-between cursor-pointer group">
+                                            <span>{{ $srv->jenis_layanan }} ({{ $srv->nama_survei }})</span>
+                                            <svg x-show="selectedSrv == '{{ $srv->id }}'" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
                             <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-1">
                                 Jika memilih "Semua Layanan", pertanyaan ini akan muncul pada formulir survei semua jenis layanan.
                             </p>
@@ -143,16 +176,47 @@
                             <input type="text" name="pertanyaan" required placeholder="Contoh: Bagaimana kesesuaian persyaratan pelayanan dengan jenis pelayanannya?" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm text-gray-900 dark:text-gray-200 placeholder:text-gray-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm">
                         </div>
 
-                        <!-- Tipe / Format Jawaban -->
-                        <div class="md:col-span-5 space-y-1.5">
+                        <!-- Tipe / Format Jawaban (Custom Floating Popover Dropdown) -->
+                        <div class="md:col-span-5 space-y-1.5" x-data="{
+                            openTipe: false,
+                            tipeLabels: {
+                                'rating': 'Rating Skala Bintang (1 - 5)',
+                                'emoticons': 'Ikon Kepuasan (Sangat Tidak Puas s.d Sangat Puas)',
+                                'choice': 'Pilihan Ganda (Opsi Custom)',
+                                'boolean': 'Ya / Tidak',
+                                'text': 'Teks Bebas / Esai'
+                            }
+                        }">
                             <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Format Jawaban <span class="text-rose-500">*</span></label>
-                            <select name="tipe" x-model="tipe" required class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm font-semibold text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm cursor-pointer">
-                                <option value="rating">Rating Skala Bintang (1 - 5)</option>
-                                <option value="emoticons">Ikon Kepuasan (Sangat Tidak Puas s.d Sangat Puas)</option>
-                                <option value="choice">Pilihan Ganda (Opsi Custom)</option>
-                                <option value="boolean">Ya / Tidak</option>
-                                <option value="text">Teks Bebas / Esai</option>
-                            </select>
+                            <input type="hidden" name="tipe" :value="tipe" required>
+                            <div class="relative">
+                                <button type="button" @click="openTipe = !openTipe" @click.outside="openTipe = false"
+                                        class="w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-left shadow-sm hover:border-indigo-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition flex items-center justify-between cursor-pointer">
+                                    <span class="text-sm font-semibold truncate text-gray-900 dark:text-white" x-text="tipeLabels[tipe] || 'Pilih Format Jawaban'"></span>
+                                    <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ml-2" :class="openTipe ? 'rotate-180 text-indigo-600' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                </button>
+                                <div x-show="openTipe"
+                                     x-transition:enter="transition ease-out duration-200"
+                                     x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
+                                     x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                     x-transition:leave="transition ease-in duration-150"
+                                     x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                     x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
+                                     class="absolute z-50 w-full mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 space-y-0.5"
+                                     style="display: none;">
+                                    <template x-for="(label, key) in tipeLabels" :key="key">
+                                        <div @click="tipe = key; openTipe = false;"
+                                             class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition flex items-center justify-between cursor-pointer group">
+                                            <span x-text="label"></span>
+                                            <svg x-show="tipe === key" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -190,18 +254,54 @@
                         </p>
                     </div>
 
-                    <!-- Filter Dropdown Layanan -->
-                    <div class="flex items-center gap-3">
+                    <!-- Filter Dropdown Layanan (Custom Floating Popover) -->
+                    <div class="flex items-center gap-3" x-data="{ 
+                        openFilter: false,
+                        activeFilterLabel: '{{ $serviceId === 'global' ? 'Pertanyaan Global (Semua Layanan)' : ($serviceId ? ($services->find($serviceId)?->jenis_layanan ?? 'Tampilkan Semua Pertanyaan') : 'Tampilkan Semua Pertanyaan') }}'
+                    }">
                         <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Filter Layanan:</label>
-                        <select onchange="window.location.href=this.value" class="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3.5 py-2 text-xs font-bold text-gray-800 dark:text-gray-200 focus:outline-none focus:border-indigo-500">
-                            <option value="{{ route('survey_admin.index') }}" {{ !$serviceId ? 'selected' : '' }}>Tampilkan Semua Pertanyaan</option>
-                            <option value="{{ route('survey_admin.index', ['survey_service_id' => 'global']) }}" {{ $serviceId === 'global' ? 'selected' : '' }}>Pertanyaan Global (Semua Layanan)</option>
-                            @foreach($services as $srv)
-                                <option value="{{ route('survey_admin.index', ['survey_service_id' => $srv->id]) }}" {{ $serviceId == $srv->id ? 'selected' : '' }}>
-                                    {{ $srv->jenis_layanan }}
-                                </option>
-                            @endforeach
-                        </select>
+                        <div class="relative min-w-[220px]">
+                            <button type="button" @click="openFilter = !openFilter" @click.outside="openFilter = false"
+                                    class="w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3.5 py-2 text-xs font-bold text-gray-800 dark:text-gray-200 shadow-sm hover:border-indigo-500 focus:outline-none transition flex items-center justify-between cursor-pointer">
+                                <span class="truncate" x-text="activeFilterLabel"></span>
+                                <svg class="w-3.5 h-3.5 text-gray-400 transition-transform duration-200 shrink-0 ml-1.5" :class="openFilter ? 'rotate-180 text-indigo-600' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                            <div x-show="openFilter"
+                                 x-transition:enter="transition ease-out duration-200"
+                                 x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
+                                 x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                 x-transition:leave="transition ease-in duration-150"
+                                 x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                 x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
+                                 class="absolute right-0 z-50 w-64 mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 max-h-60 overflow-y-auto space-y-0.5"
+                                 style="display: none;">
+                                <a href="{{ route('survey_admin.index') }}"
+                                   class="px-3.5 py-2 rounded-xl text-xs font-semibold {{ !$serviceId ? 'bg-indigo-50/80 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800' }} transition flex items-center justify-between">
+                                    <span>Tampilkan Semua Pertanyaan</span>
+                                    @if(!$serviceId)
+                                        <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                                    @endif
+                                </a>
+                                <a href="{{ route('survey_admin.index', ['survey_service_id' => 'global']) }}"
+                                   class="px-3.5 py-2 rounded-xl text-xs font-semibold {{ $serviceId === 'global' ? 'bg-indigo-50/80 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800' }} transition flex items-center justify-between">
+                                    <span>Pertanyaan Global (Semua Layanan)</span>
+                                    @if($serviceId === 'global')
+                                        <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                                    @endif
+                                </a>
+                                @foreach($services as $srv)
+                                    <a href="{{ route('survey_admin.index', ['survey_service_id' => $srv->id]) }}"
+                                       class="px-3.5 py-2 rounded-xl text-xs font-semibold {{ $serviceId == $srv->id ? 'bg-indigo-50/80 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800' }} transition flex items-center justify-between">
+                                        <span>{{ $srv->jenis_layanan }}</span>
+                                        @if($serviceId == $srv->id)
+                                            <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                                        @endif
+                                    </a>
+                                @endforeach
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -269,27 +369,27 @@
                                     <td class="px-6 py-4 text-center">
                                         <template x-if="q.tipe === 'rating'">
                                             <span class="inline-flex items-center px-3 py-1 bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 rounded-full text-xs font-bold border border-amber-200 dark:border-amber-800">
-                                                ⭐ Rating Bintang (1-5)
+                                                Rating Bintang (1-5)
                                             </span>
                                         </template>
                                         <template x-if="q.tipe === 'emoticons'">
                                             <span class="inline-flex items-center px-3 py-1 bg-sky-50 dark:bg-sky-900/30 text-sky-700 dark:text-sky-400 rounded-full text-xs font-bold border border-sky-200 dark:border-sky-800">
-                                                😀 Emoji Kepuasan
+                                                Ikon Kepuasan
                                             </span>
                                         </template>
                                         <template x-if="q.tipe === 'choice'">
                                             <span class="inline-flex items-center px-3 py-1 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-400 rounded-full text-xs font-bold border border-indigo-200 dark:border-indigo-800">
-                                                📝 Pilihan Ganda
+                                                Pilihan Ganda
                                             </span>
                                         </template>
                                         <template x-if="q.tipe === 'boolean'">
                                             <span class="inline-flex items-center px-3 py-1 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 rounded-full text-xs font-bold border border-emerald-200 dark:border-emerald-800">
-                                                ✔️ Ya / Tidak
+                                                Ya / Tidak
                                             </span>
                                         </template>
                                         <template x-if="q.tipe === 'text'">
                                             <span class="inline-flex items-center px-3 py-1 bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 rounded-full text-xs font-bold border border-purple-200 dark:border-purple-800">
-                                                💬 Teks Esai
+                                                Teks Esai
                                             </span>
                                         </template>
                                     </td>
@@ -367,13 +467,44 @@
                             @method('PUT')
 
                             <div class="space-y-1.5">
+                            <!-- Modal Edit: Target Layanan (Custom Floating Popover) -->
+                            <div class="space-y-1.5" x-data="{ openEditSrv: false }">
                                 <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Target Layanan SKM</label>
-                                <select name="survey_service_id" x-model="editingQuestion.survey_service_id" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm font-semibold text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm cursor-pointer">
-                                    <option value="">Semua Layanan (Global)</option>
-                                    @foreach($services as $srv)
-                                        <option value="{{ $srv->id }}">{{ $srv->jenis_layanan }}</option>
-                                    @endforeach
-                                </select>
+                                <div class="relative">
+                                    <button type="button" @click="openEditSrv = !openEditSrv" @click.outside="openEditSrv = false"
+                                            class="w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-left shadow-sm hover:border-indigo-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition flex items-center justify-between cursor-pointer">
+                                        <span class="text-sm font-semibold truncate text-gray-900 dark:text-white" x-text="!editingQuestion.survey_service_id ? 'Semua Layanan (Global)' : ({{ json_encode($services->pluck('jenis_layanan', 'id')) }}[editingQuestion.survey_service_id] || 'Semua Layanan (Global)')"></span>
+                                        <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ml-2" :class="openEditSrv ? 'rotate-180 text-indigo-600' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                        </svg>
+                                    </button>
+                                    <div x-show="openEditSrv"
+                                         x-transition:enter="transition ease-out duration-200"
+                                         x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
+                                         x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                         x-transition:leave="transition ease-in duration-150"
+                                         x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                         x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
+                                         class="absolute z-50 w-full mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 max-h-60 overflow-y-auto space-y-0.5"
+                                         style="display: none;">
+                                        <div @click="editingQuestion.survey_service_id = ''; openEditSrv = false;"
+                                             class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition flex items-center justify-between cursor-pointer group">
+                                            <span>Semua Layanan (Global)</span>
+                                            <svg x-show="!editingQuestion.survey_service_id" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        </div>
+                                        @foreach($services as $srv)
+                                            <div @click="editingQuestion.survey_service_id = '{{ $srv->id }}'; openEditSrv = false;"
+                                                 class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition flex items-center justify-between cursor-pointer group">
+                                                <span>{{ $srv->jenis_layanan }}</span>
+                                                <svg x-show="editingQuestion.survey_service_id == '{{ $srv->id }}'" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                                </svg>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
                             </div>
 
                             <div class="space-y-1.5">
@@ -381,15 +512,46 @@
                                 <input type="text" name="pertanyaan" x-model="editingQuestion.pertanyaan" required class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm">
                             </div>
 
-                            <div class="space-y-1.5">
+                            <!-- Modal Edit: Format Jawaban (Custom Floating Popover) -->
+                            <div class="space-y-1.5" x-data="{ 
+                                openEditTipe: false,
+                                editTipeLabels: {
+                                    'rating': 'Rating Skala Bintang (1 - 5)',
+                                    'emoticons': 'Ikon Kepuasan (Sangat Tidak Puas s.d Sangat Puas)',
+                                    'choice': 'Pilihan Ganda (Opsi Custom)',
+                                    'boolean': 'Ya / Tidak',
+                                    'text': 'Teks Bebas / Esai'
+                                }
+                            }">
                                 <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Format Jawaban</label>
-                                <select name="tipe" x-model="editingQuestion.tipe" required class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm font-semibold text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm cursor-pointer">
-                                    <option value="rating">Rating Skala Bintang (1 - 5)</option>
-                                    <option value="emoticons">Ikon Kepuasan (Sangat Tidak Puas s.d Sangat Puas)</option>
-                                    <option value="choice">Pilihan Ganda (Opsi Custom)</option>
-                                    <option value="boolean">Ya / Tidak</option>
-                                    <option value="text">Teks Bebas / Esai</option>
-                                </select>
+                                <div class="relative">
+                                    <button type="button" @click="openEditTipe = !openEditTipe" @click.outside="openEditTipe = false"
+                                            class="w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-left shadow-sm hover:border-indigo-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition flex items-center justify-between cursor-pointer">
+                                        <span class="text-sm font-semibold truncate text-gray-900 dark:text-white" x-text="editTipeLabels[editingQuestion.tipe] || 'Pilih Format Jawaban'"></span>
+                                        <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ml-2" :class="openEditTipe ? 'rotate-180 text-indigo-600' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                        </svg>
+                                    </button>
+                                    <div x-show="openEditTipe"
+                                         x-transition:enter="transition ease-out duration-200"
+                                         x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
+                                         x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                         x-transition:leave="transition ease-in duration-150"
+                                         x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                         x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
+                                         class="absolute z-50 w-full mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 space-y-0.5"
+                                         style="display: none;">
+                                        <template x-for="(label, key) in editTipeLabels" :key="key">
+                                            <div @click="editingQuestion.tipe = key; openEditTipe = false;"
+                                                 class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition flex items-center justify-between cursor-pointer group">
+                                                <span x-text="label"></span>
+                                                <svg x-show="editingQuestion.tipe === key" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                                </svg>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
                             </div>
 
                             <div x-show="editingQuestion.tipe === 'choice'" class="space-y-1.5">

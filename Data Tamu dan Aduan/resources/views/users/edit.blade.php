@@ -44,17 +44,43 @@
                         </div>
 
                         <!-- Role -->
-                        <div>
-                            <label for="role" class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Role Pengguna <span class="text-rose-500">*</span></label>
-                            <div class="mt-2">
-                                <select name="role" id="role" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 text-sm font-semibold text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm cursor-pointer" required>
-                                    @php $currentRole = $user->roles->first()?->name; @endphp
+                        @php $currentRole = $user->roles->first()?->name; @endphp
+                        <div class="space-y-1.5" x-data="{ 
+                            openRole: false, 
+                            selectedRole: '{{ old('role', $currentRole) }}',
+                            selectedRoleLabel: '{{ old('role', $currentRole) ? old('role', $currentRole) : '-- Pilih Role Pengguna --' }}'
+                        }">
+                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Role Pengguna <span class="text-rose-500">*</span></label>
+                            <input type="hidden" name="role" :value="selectedRole" required>
+                            <div class="relative">
+                                <button type="button" @click="openRole = !openRole" @click.outside="openRole = false"
+                                        class="w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 text-left shadow-sm hover:border-indigo-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition flex items-center justify-between cursor-pointer">
+                                    <span class="text-sm font-semibold truncate text-gray-900 dark:text-white" x-text="selectedRoleLabel"></span>
+                                    <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ml-2" :class="openRole ? 'rotate-180 text-indigo-600' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                </button>
+                                <div x-show="openRole"
+                                     x-transition:enter="transition ease-out duration-200"
+                                     x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
+                                     x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                     x-transition:leave="transition ease-in duration-150"
+                                     x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                     x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
+                                     class="absolute z-50 w-full mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 space-y-0.5"
+                                     style="display: none;">
                                     @foreach($roles as $role)
-                                        <option value="{{ $role->name }}" {{ (old('role', $currentRole) == $role->name) ? 'selected' : '' }}>{{ $role->name }}</option>
+                                        <div @click="selectedRole = '{{ $role->name }}'; selectedRoleLabel = '{{ $role->name }}'; openRole = false;"
+                                             class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition flex items-center justify-between cursor-pointer group">
+                                            <span>{{ $role->name }}</span>
+                                            <svg x-show="selectedRole === '{{ $role->name }}'" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        </div>
                                     @endforeach
-                                </select>
-                                @error('role') <p class="mt-1 text-xs text-rose-500">{{ $message }}</p> @enderror
+                                </div>
                             </div>
+                            @error('role') <p class="mt-1 text-xs text-rose-500">{{ $message }}</p> @enderror
                         </div>
 
                         <!-- Status Aktif -->
@@ -90,17 +116,49 @@
                     <div class="mt-8 pt-6 border-t border-gray-100 dark:border-gray-800">
                         <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-4">Informasi Tambahan</h4>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div>
-                                <label for="bidang_id" class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Bidang</label>
-                                <div class="mt-2">
-                                    <select name="bidang_id" id="bidang_id" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 text-sm font-semibold text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm cursor-pointer">
-                                        <option value="">Pilih Bidang (Opsional)...</option>
+                            <div class="space-y-1.5" x-data="{ 
+                                openBidang: false, 
+                                selectedBidang: '{{ old('bidang_id', $user->bidang_id ?? '') }}',
+                                selectedBidangLabel: '{{ old('bidang_id', $user->bidang_id) ? ($bidangs->find(old('bidang_id', $user->bidang_id))?->nama_bidang ?? 'Pilih Bidang (Opsional)...') : 'Pilih Bidang (Opsional)...' }}'
+                            }">
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Bidang</label>
+                                <input type="hidden" name="bidang_id" :value="selectedBidang">
+                                <div class="relative">
+                                    <button type="button" @click="openBidang = !openBidang" @click.outside="openBidang = false"
+                                            class="w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 text-left shadow-sm hover:border-indigo-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition flex items-center justify-between cursor-pointer">
+                                        <span class="text-sm font-semibold truncate text-gray-900 dark:text-white" x-text="selectedBidangLabel"></span>
+                                        <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ml-2" :class="openBidang ? 'rotate-180 text-indigo-600' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                        </svg>
+                                    </button>
+                                    <div x-show="openBidang"
+                                         x-transition:enter="transition ease-out duration-200"
+                                         x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
+                                         x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                         x-transition:leave="transition ease-in duration-150"
+                                         x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                         x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
+                                         class="absolute z-50 w-full mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 max-h-60 overflow-y-auto space-y-0.5"
+                                         style="display: none;">
+                                        <div @click="selectedBidang = ''; selectedBidangLabel = 'Tanpa Bidang / Belum Ditentukan'; openBidang = false;"
+                                             class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 transition flex items-center justify-between cursor-pointer">
+                                            <span>-- Tanpa Bidang / Belum Ditentukan --</span>
+                                            <svg x-show="selectedBidang === ''" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        </div>
                                         @foreach($bidangs as $bidang)
-                                            <option value="{{ $bidang->id }}" {{ old('bidang_id', $user->bidang_id) == $bidang->id ? 'selected' : '' }}>{{ $bidang->nama_bidang }}</option>
+                                            <div @click="selectedBidang = '{{ $bidang->id }}'; selectedBidangLabel = '{{ addslashes($bidang->nama_bidang) }}'; openBidang = false;"
+                                                 class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition flex items-center justify-between cursor-pointer group">
+                                                <span>{{ $bidang->nama_bidang }}</span>
+                                                <svg x-show="selectedBidang == '{{ $bidang->id }}'" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                                </svg>
+                                            </div>
                                         @endforeach
-                                    </select>
-                                    @error('bidang_id') <p class="mt-1 text-xs text-rose-500">{{ $message }}</p> @enderror
+                                    </div>
                                 </div>
+                                @error('bidang_id') <p class="mt-1 text-xs text-rose-500">{{ $message }}</p> @enderror
                             </div>
 
                             <div>

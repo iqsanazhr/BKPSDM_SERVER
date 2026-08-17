@@ -141,27 +141,91 @@
                         </label>
                     </div>
 
-                    <!-- Retention Days Option -->
-                    <div class="space-y-1.5">
+                    <!-- Retention Days Option (Custom Floating Popover Dropdown) -->
+                    <div class="space-y-1.5" x-data="{
+                        openDays: false,
+                        selectedDays: '{{ $retentionDays }}',
+                        daysLabels: {
+                            '7': '1 Minggu (7 Hari)',
+                            '14': '2 Minggu (14 Hari)',
+                            '30': '1 Bulan (30 Hari - Default)',
+                            '90': '3 Bulan (90 Hari)',
+                            '180': '6 Bulan (180 Hari)',
+                            '365': '1 Tahun (365 Hari)'
+                        }
+                    }">
                         <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase">Periode Retensi Berkas (Batas Umur Tiket Selesai)</label>
-                        <select name="chat_cleanup_retention_days" class="w-full text-xs rounded-xl border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white px-3.5 py-2.5 font-semibold focus:ring-2 focus:ring-indigo-500">
-                            <option value="7" {{ $retentionDays == 7 ? 'selected' : '' }}>1 Minggu (7 Hari)</option>
-                            <option value="14" {{ $retentionDays == 14 ? 'selected' : '' }}>2 Minggu (14 Hari)</option>
-                            <option value="30" {{ $retentionDays == 30 ? 'selected' : '' }}>1 Bulan (30 Hari - Default)</option>
-                            <option value="90" {{ $retentionDays == 90 ? 'selected' : '' }}>3 Bulan (90 Hari)</option>
-                            <option value="180" {{ $retentionDays == 180 ? 'selected' : '' }}>6 Bulan (180 Hari)</option>
-                            <option value="365" {{ $retentionDays == 365 ? 'selected' : '' }}>1 Tahun (365 Hari)</option>
-                        </select>
+                        <input type="hidden" name="chat_cleanup_retention_days" :value="selectedDays">
+                        <div class="relative">
+                            <button type="button" @click="openDays = !openDays" @click.outside="openDays = false"
+                                    class="w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white px-3.5 py-2.5 text-xs font-semibold text-left shadow-sm hover:border-indigo-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition flex items-center justify-between cursor-pointer">
+                                <span class="truncate" x-text="daysLabels[selectedDays] || '1 Bulan (30 Hari)'"></span>
+                                <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ml-2" :class="openDays ? 'rotate-180 text-indigo-600' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                            <div x-show="openDays"
+                                 x-transition:enter="transition ease-out duration-200"
+                                 x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
+                                 x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                 x-transition:leave="transition ease-in duration-150"
+                                 x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                 x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
+                                 class="absolute z-50 w-full mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 space-y-0.5"
+                                 style="display: none;">
+                                <template x-for="(label, val) in daysLabels" :key="val">
+                                    <div @click="selectedDays = val; openDays = false;"
+                                         class="px-3.5 py-2 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition flex items-center justify-between cursor-pointer group">
+                                        <span x-text="label"></span>
+                                        <svg x-show="selectedDays === val" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- File Types Option -->
-                    <div class="space-y-1.5">
+                    <!-- File Types Option (Custom Floating Popover Dropdown) -->
+                    <div class="space-y-1.5" x-data="{
+                        openTypes: false,
+                        selectedTypes: '{{ $fileTypes }}',
+                        typesLabels: {
+                            'all': 'Semua Berkas Media & Dokumen',
+                            'image_video': 'Hanya Foto / Gambar & Video',
+                            'video_only': 'Hanya Video Chat (Hemat Terbesar)'
+                        }
+                    }">
                         <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase">Tipe Berkas yang Dibersihkan</label>
-                        <select name="chat_cleanup_file_types" class="w-full text-xs rounded-xl border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white px-3.5 py-2.5 font-semibold focus:ring-2 focus:ring-indigo-500">
-                            <option value="all" {{ $fileTypes == 'all' ? 'selected' : '' }}>Semua Berkas Media & Dokumen</option>
-                            <option value="image_video" {{ $fileTypes == 'image_video' ? 'selected' : '' }}>Hanya Foto / Gambar & Video</option>
-                            <option value="video_only" {{ $fileTypes == 'video_only' ? 'selected' : '' }}>Hanya Video Chat (Hemat Terbesar)</option>
-                        </select>
+                        <input type="hidden" name="chat_cleanup_file_types" :value="selectedTypes">
+                        <div class="relative">
+                            <button type="button" @click="openTypes = !openTypes" @click.outside="openTypes = false"
+                                    class="w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white px-3.5 py-2.5 text-xs font-semibold text-left shadow-sm hover:border-indigo-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition flex items-center justify-between cursor-pointer">
+                                <span class="truncate" x-text="typesLabels[selectedTypes] || 'Semua Berkas Media & Dokumen'"></span>
+                                <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ml-2" :class="openTypes ? 'rotate-180 text-indigo-600' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                            <div x-show="openTypes"
+                                 x-transition:enter="transition ease-out duration-200"
+                                 x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
+                                 x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                 x-transition:leave="transition ease-in duration-150"
+                                 x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                 x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
+                                 class="absolute z-50 w-full mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 space-y-0.5"
+                                 style="display: none;">
+                                <template x-for="(label, val) in typesLabels" :key="val">
+                                    <div @click="selectedTypes = val; openTypes = false;"
+                                         class="px-3.5 py-2 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition flex items-center justify-between cursor-pointer group">
+                                        <span x-text="label"></span>
+                                        <svg x-show="selectedTypes === val" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="pt-2">
