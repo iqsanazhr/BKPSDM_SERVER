@@ -162,14 +162,50 @@
                         <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Nama Bidang <span class="text-rose-500">*</span></label>
                         <input type="text" name="nama_bidang" required placeholder="Contoh: Bidang Pengembangan SDM" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm text-gray-900 dark:text-gray-200 placeholder:text-gray-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm">
                     </div>
-                    <div class="space-y-1.5">
+                    
+                    <!-- Kepala Bidang (Custom Floating Popover Dropdown) -->
+                    <div class="space-y-1.5" x-data="{
+                        openKepala: false,
+                        selectedKepala: '',
+                        selectedKepalaLabel: '-- Pilih Kepala Bidang (Opsional) --'
+                    }">
                         <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Kepala Bidang</label>
-                        <select name="kepala_bidang_id" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm font-semibold text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm cursor-pointer">
-                            <option value="">-- Pilih Kepala Bidang (Opsional) --</option>
-                            @foreach($pegawais as $pegawai)
-                                <option value="{{ $pegawai->id }}">{{ $pegawai->nama }} {{ $pegawai->jabatan ? '- '.$pegawai->jabatan : '' }}</option>
-                            @endforeach
-                        </select>
+                        <input type="hidden" name="kepala_bidang_id" :value="selectedKepala">
+                        <div class="relative">
+                            <button type="button" @click="openKepala = !openKepala" @click.outside="openKepala = false"
+                                    class="w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-left shadow-sm hover:border-indigo-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition flex items-center justify-between cursor-pointer">
+                                <span class="text-sm font-semibold truncate text-gray-900 dark:text-white" x-text="selectedKepalaLabel"></span>
+                                <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ml-2" :class="openKepala ? 'rotate-180 text-indigo-600' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                            <div x-show="openKepala"
+                                 x-transition:enter="transition ease-out duration-200"
+                                 x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
+                                 x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                 x-transition:leave="transition ease-in duration-150"
+                                 x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                 x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
+                                 class="absolute z-50 w-full mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 max-h-60 overflow-y-auto space-y-0.5"
+                                 style="display: none;">
+                                <div @click="selectedKepala = ''; selectedKepalaLabel = '-- Pilih Kepala Bidang (Opsional) --'; openKepala = false;"
+                                     class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 transition flex items-center justify-between cursor-pointer">
+                                    <span>-- Pilih Kepala Bidang (Opsional) --</span>
+                                    <svg x-show="selectedKepala === ''" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </div>
+                                @foreach($pegawais as $pegawai)
+                                    <div @click="selectedKepala = '{{ $pegawai->id }}'; selectedKepalaLabel = '{{ addslashes($pegawai->nama) }} {{ $pegawai->jabatan ? '- '.addslashes($pegawai->jabatan) : '' }}'; openKepala = false;"
+                                         class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition flex items-center justify-between cursor-pointer group">
+                                        <span>{{ $pegawai->nama }} {{ $pegawai->jabatan ? '- '.$pegawai->jabatan : '' }}</span>
+                                        <svg x-show="selectedKepala == '{{ $pegawai->id }}'" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
                         <p class="text-[11px] text-gray-500 mt-1 flex items-center gap-1">
                             <svg class="w-3.5 h-3.5 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.516 0c.85.493 1.508 1.333 1.508 2.316V18"/></svg>
                             <span>Pilih dari daftar pegawai yang sudah terdaftar di database</span>
@@ -188,40 +224,128 @@
         </div>
     </div>
 
-    {{-- Modal: Edit Bidang --}}
-    <div id="modal-edit" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onclick="if(event.target===this) this.classList.add('hidden')">
-        <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-lg border border-gray-200 dark:border-gray-800 overflow-hidden" onclick="event.stopPropagation()">
+    {{-- Modal: Edit Bidang (Custom Floating Popovers) --}}
+    <div id="modal-edit" 
+         x-data="{
+             isOpen: false,
+             actionUrl: '',
+             nama: '',
+             kepalaId: '',
+             kepalaLabel: '-- Pilih Kepala Bidang (Opsional) --',
+             openKepala: false,
+             isActive: '1',
+             openStatus: false,
+             pegawaiMap: {{ json_encode($pegawais->mapWithKeys(fn($p) => [$p->id => $p->nama . ($p->jabatan ? ' - ' . $p->jabatan : '')])) }},
+             initEdit(id, namaVal, kId, activeVal) {
+                 this.actionUrl = '/admin/bidang/' + id;
+                 this.nama = namaVal;
+                 this.kepalaId = kId || '';
+                 this.kepalaLabel = (kId && this.pegawaiMap[kId]) ? this.pegawaiMap[kId] : '-- Pilih Kepala Bidang (Opsional) --';
+                 this.isActive = (activeVal === true || activeVal === 1 || activeVal === '1') ? '1' : '0';
+                 this.isOpen = true;
+             }
+         }"
+         @open-edit-bidang.window="initEdit($event.detail.id, $event.detail.nama, $event.detail.kepalaId, $event.detail.isActive)"
+         x-show="isOpen"
+         x-cloak
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+         style="display: none;">
+        <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-lg border border-gray-200 dark:border-gray-800 overflow-hidden" @click.outside="isOpen = false">
             <div class="px-6 py-5 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50">
                 <h3 class="text-base font-bold text-gray-900 dark:text-white">Edit Bidang</h3>
                 <p class="text-xs text-gray-500 mt-0.5">Perbarui data bidang / unit kerja</p>
             </div>
-            <form id="form-edit" method="POST">
+            <form :action="actionUrl" method="POST">
                 @csrf
                 @method('PUT')
                 <div class="p-6 space-y-4">
                     <div class="space-y-1.5">
                         <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Nama Bidang <span class="text-rose-500">*</span></label>
-                        <input type="text" id="edit-nama" name="nama_bidang" required class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm">
+                        <input type="text" id="edit-nama" name="nama_bidang" x-model="nama" required class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm">
                     </div>
+                    
+                    <!-- Edit Kepala Bidang (Custom Floating Popover Dropdown) -->
                     <div class="space-y-1.5">
                         <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Kepala Bidang</label>
-                        <select id="edit-kepala" name="kepala_bidang_id" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm font-semibold text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm cursor-pointer">
-                            <option value="">-- Pilih Kepala Bidang (Opsional) --</option>
-                            @foreach($pegawais as $pegawai)
-                                <option value="{{ $pegawai->id }}">{{ $pegawai->nama }} {{ $pegawai->jabatan ? '- '.$pegawai->jabatan : '' }}</option>
-                            @endforeach
-                        </select>
+                        <input type="hidden" name="kepala_bidang_id" :value="kepalaId">
+                        <div class="relative">
+                            <button type="button" @click="openKepala = !openKepala" @click.outside="openKepala = false"
+                                    class="w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-left shadow-sm hover:border-indigo-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition flex items-center justify-between cursor-pointer">
+                                <span class="text-sm font-semibold truncate text-gray-900 dark:text-white" x-text="kepalaLabel"></span>
+                                <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ml-2" :class="openKepala ? 'rotate-180 text-indigo-600' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                            <div x-show="openKepala"
+                                 x-transition:enter="transition ease-out duration-200"
+                                 x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
+                                 x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                 x-transition:leave="transition ease-in duration-150"
+                                 x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                 x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
+                                 class="absolute z-50 w-full mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 max-h-60 overflow-y-auto space-y-0.5"
+                                 style="display: none;">
+                                <div @click="kepalaId = ''; kepalaLabel = '-- Pilih Kepala Bidang (Opsional) --'; openKepala = false;"
+                                     class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 transition flex items-center justify-between cursor-pointer">
+                                    <span>-- Pilih Kepala Bidang (Opsional) --</span>
+                                    <svg x-show="kepalaId === ''" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </div>
+                                @foreach($pegawais as $pegawai)
+                                    <div @click="kepalaId = '{{ $pegawai->id }}'; kepalaLabel = '{{ addslashes($pegawai->nama) }} {{ $pegawai->jabatan ? '- '.addslashes($pegawai->jabatan) : '' }}'; openKepala = false;"
+                                         class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition flex items-center justify-between cursor-pointer group">
+                                        <span>{{ $pegawai->nama }} {{ $pegawai->jabatan ? '- '.$pegawai->jabatan : '' }}</span>
+                                        <svg x-show="kepalaId == '{{ $pegawai->id }}'" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
                     </div>
+                    
+                    <!-- Edit Status (Custom Floating Popover Dropdown) -->
                     <div class="space-y-1.5">
                         <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Status</label>
-                        <select id="edit-status" name="is_active" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-sm font-semibold text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition shadow-sm cursor-pointer">
-                            <option value="1">Aktif</option>
-                            <option value="0">Nonaktif</option>
-                        </select>
+                        <input type="hidden" name="is_active" :value="isActive">
+                        <div class="relative">
+                            <button type="button" @click="openStatus = !openStatus" @click.outside="openStatus = false"
+                                    class="w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 sm:py-3 text-left shadow-sm hover:border-indigo-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition flex items-center justify-between cursor-pointer">
+                                <span class="text-sm font-semibold truncate text-gray-900 dark:text-white" x-text="isActive === '1' ? 'Aktif' : 'Nonaktif'"></span>
+                                <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ml-2" :class="openStatus ? 'rotate-180 text-indigo-600' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                            <div x-show="openStatus"
+                                 x-transition:enter="transition ease-out duration-200"
+                                 x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
+                                 x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                 x-transition:leave="transition ease-in duration-150"
+                                 x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                 x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
+                                 class="absolute z-50 w-full mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 space-y-0.5"
+                                 style="display: none;">
+                                <div @click="isActive = '1'; openStatus = false;"
+                                     class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition flex items-center justify-between cursor-pointer group">
+                                    <span class="text-emerald-600 dark:text-emerald-400 font-bold">Aktif</span>
+                                    <svg x-show="isActive === '1'" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </div>
+                                <div @click="isActive = '0'; openStatus = false;"
+                                     class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition flex items-center justify-between cursor-pointer group">
+                                    <span class="text-rose-600 dark:text-rose-400 font-bold">Nonaktif</span>
+                                    <svg x-show="isActive === '0'" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="px-6 py-4 border-t border-gray-100 dark:border-gray-800 flex justify-end gap-3 bg-gray-50/30 dark:bg-gray-900/30">
-                    <button type="button" onclick="document.getElementById('modal-edit').classList.add('hidden')" class="inline-flex items-center justify-center rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2 text-xs font-bold text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 transition">
+                    <button type="button" @click="isOpen = false" class="inline-flex items-center justify-center rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2 text-xs font-bold text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 transition">
                         Batal
                     </button>
                     <button type="submit" class="inline-flex items-center justify-center rounded-xl bg-indigo-600 hover:bg-indigo-700 bg-theme-primary px-5 py-2 text-xs font-bold text-white shadow-md transition cursor-pointer">
@@ -302,11 +426,9 @@
 
     <script>
         function openEditModal(id, nama, kepalaId, isActive) {
-            document.getElementById('form-edit').action = '/admin/bidang/' + id;
-            document.getElementById('edit-nama').value = nama;
-            document.getElementById('edit-kepala').value = kepalaId || '';
-            document.getElementById('edit-status').value = isActive ? '1' : '0';
-            document.getElementById('modal-edit').classList.remove('hidden');
+            window.dispatchEvent(new CustomEvent('open-edit-bidang', {
+                detail: { id, nama, kepalaId, isActive }
+            }));
         }
 
         function openStaffModal(bidangId, namaBidang) {
