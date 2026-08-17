@@ -8,7 +8,7 @@
         @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&display=swap');
         .heading-font { font-family: 'Outfit', sans-serif; }
 
-        /* FULLSCREEN KIOSK MODE STYLING (Dynamic App Theme) */
+        /* FULLSCREEN KIOSK MODE STYLING (Permanent Royal Blue #2b4bab Theme) */
         #printable-qr-card:fullscreen {
             width: 100vw !important;
             height: 100vh !important;
@@ -18,7 +18,8 @@
             flex-direction: column !important;
             align-items: center !important;
             justify-content: center !important;
-            background-color: var(--theme-primary, #2b4bab) !important;
+            background-color: #2b4bab !important;
+            background-image: linear-gradient(135deg, #2b4bab 0%, #1e3b8a 100%) !important;
             margin: 0 !important;
             border-radius: 0 !important;
             border: none !important;
@@ -29,6 +30,7 @@
 
         #printable-qr-card:fullscreen .kiosk-wave {
             display: block !important;
+            background-color: #2b4bab !important;
         }
 
         #printable-qr-card:fullscreen .kiosk-top-ribbon {
@@ -73,12 +75,20 @@
 
         #printable-qr-card:fullscreen .kiosk-exit-btn {
             display: inline-flex !important;
+            background-color: rgba(255, 255, 255, 0.15) !important;
+            color: #ffffff !important;
+            border-color: rgba(255, 255, 255, 0.3) !important;
         }
 
         #printable-qr-card:fullscreen .kiosk-pill-bar {
             background-color: rgba(255, 255, 255, 0.95) !important;
             border-color: rgba(255, 255, 255, 0.6) !important;
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2) !important;
+        }
+
+        #printable-qr-card:fullscreen .kiosk-pill-btn {
+            background-color: #2b4bab !important;
+            color: #ffffff !important;
         }
 
         @media print {
