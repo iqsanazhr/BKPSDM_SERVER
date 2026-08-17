@@ -202,30 +202,93 @@
                         <form action="{{ route('pengaduan.disposisi', $pengaduan) }}" method="POST" class="space-y-5">
                             @csrf
                             
+                            <!-- Disposisikan ke Bidang (Custom Floating Popover Dropdown) -->
                             <div class="space-y-1.5">
                                 <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Disposisikan ke Bidang <span class="text-rose-500">*</span></label>
-                                <select name="ke_bidang_id" x-model="bidangId" @change="fetchPegawais" class="block w-full rounded-lg border border-gray-300 dark:border-gray-700 dark:bg-gray-900 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:outline-none transition shadow-sm" required>
-                                    <option value="">-- Pilih Bidang Tujuan --</option>
-                                    @foreach($bidangs as $bidang)
-                                        <option value="{{ $bidang->id }}">{{ $bidang->nama_bidang }}</option>
-                                    @endforeach
-                                </select>
+                                <input type="hidden" name="ke_bidang_id" :value="bidangId" required>
+                                <div class="relative">
+                                    <button type="button" @click="openBidang = !openBidang" @click.outside="openBidang = false"
+                                            class="w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 text-left shadow-sm hover:border-indigo-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition flex items-center justify-between cursor-pointer">
+                                        <span class="text-sm font-semibold truncate text-gray-900 dark:text-white" x-text="bidangMap[bidangId] || '-- Pilih Bidang Tujuan --'"></span>
+                                        <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ml-2" :class="openBidang ? 'rotate-180 text-indigo-600' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                        </svg>
+                                    </button>
+                                    <div x-show="openBidang"
+                                         x-transition:enter="transition ease-out duration-200"
+                                         x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
+                                         x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                         x-transition:leave="transition ease-in duration-150"
+                                         x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                         x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
+                                         class="absolute z-50 w-full mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 max-h-60 overflow-y-auto space-y-0.5"
+                                         style="display: none;">
+                                        <div @click="selectBidang(''); openBidang = false;"
+                                             class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 transition flex items-center justify-between cursor-pointer">
+                                            <span>-- Pilih Bidang Tujuan --</span>
+                                            <svg x-show="bidangId === ''" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        </div>
+                                        @foreach($bidangs as $bidang)
+                                            <div @click="selectBidang('{{ $bidang->id }}'); openBidang = false;"
+                                                 class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition flex items-center justify-between cursor-pointer group">
+                                                <span>{{ $bidang->nama_bidang }}</span>
+                                                <svg x-show="bidangId == '{{ $bidang->id }}'" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                                </svg>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
                             </div>
 
+                            <!-- Tugaskan ke Pegawai (Custom Floating Popover Dropdown) -->
                             <div class="space-y-1.5">
                                 <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Tugaskan ke Pegawai <span class="text-rose-500">*</span></label>
+                                <input type="hidden" name="pegawai_id" :value="selectedPegawai" required>
                                 <div class="relative">
-                                    <select name="pegawai_id" :disabled="pegawais.length === 0 || isLoading" class="block w-full rounded-lg border border-gray-300 dark:border-gray-700 dark:bg-gray-900 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:outline-none transition shadow-sm disabled:opacity-50 disabled:bg-gray-100 dark:disabled:bg-gray-800" required>
-                                        <option value="">-- Pilih Pegawai --</option>
+                                    <button type="button" @click="if(pegawais.length > 0 && !isLoading) openPegawai = !openPegawai" @click.outside="openPegawai = false"
+                                            :disabled="pegawais.length === 0 || isLoading"
+                                            class="w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 text-left shadow-sm hover:border-indigo-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition flex items-center justify-between cursor-pointer disabled:opacity-50 disabled:bg-gray-100 dark:disabled:bg-gray-800 disabled:cursor-not-allowed">
+                                        <span class="text-sm font-semibold truncate text-gray-900 dark:text-white" x-text="selectedPegawaiLabel || (isLoading ? 'Memuat daftar pegawai...' : (pegawais.length === 0 ? 'Pilih Bidang Terlebih Dahulu' : '-- Pilih Pegawai --'))"></span>
+                                        <div class="flex items-center gap-2">
+                                            <div x-show="isLoading" class="animate-spin h-4 w-4 text-amber-500">
+                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                                </svg>
+                                            </div>
+                                            <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ml-2" :class="openPegawai ? 'rotate-180 text-indigo-600' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                            </svg>
+                                        </div>
+                                    </button>
+                                    <div x-show="openPegawai"
+                                         x-transition:enter="transition ease-out duration-200"
+                                         x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
+                                         x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                         x-transition:leave="transition ease-in duration-150"
+                                         x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                         x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
+                                         class="absolute z-50 w-full mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 max-h-60 overflow-y-auto space-y-0.5"
+                                         style="display: none;">
+                                        <div @click="selectedPegawai = ''; selectedPegawaiLabel = '-- Pilih Pegawai --'; openPegawai = false;"
+                                             class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 transition flex items-center justify-between cursor-pointer">
+                                            <span>-- Pilih Pegawai --</span>
+                                            <svg x-show="selectedPegawai === ''" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        </div>
                                         <template x-for="pegawai in pegawais" :key="pegawai.id">
-                                            <option :value="pegawai.id" x-text="pegawai.nama + (pegawai.jabatan ? ' (' + pegawai.jabatan + ')' : '')"></option>
+                                            <div @click="selectedPegawai = pegawai.id; selectedPegawaiLabel = pegawai.nama + (pegawai.jabatan ? ' (' + pegawai.jabatan + ')' : ''); openPegawai = false;"
+                                                 class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition flex items-center justify-between cursor-pointer group">
+                                                <span x-text="pegawai.nama + (pegawai.jabatan ? ' (' + pegawai.jabatan + ')' : '')"></span>
+                                                <svg x-show="selectedPegawai == pegawai.id" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                                </svg>
+                                            </div>
                                         </template>
-                                    </select>
-                                    <div x-show="isLoading" class="absolute inset-y-0 right-8 flex items-center">
-                                        <svg class="animate-spin h-4 w-4 text-amber-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                        </svg>
                                     </div>
                                 </div>
                             </div>
@@ -278,12 +341,45 @@
                         <form action="{{ route('pengaduan.tindak-lanjut', $pengaduan) }}" method="POST" class="space-y-5">
                             @csrf
                             
-                            <div class="space-y-1.5">
+                            <!-- Status Keputusan (Custom Floating Popover Dropdown) -->
+                            <div class="space-y-1.5" x-data="{
+                                openStatus: false,
+                                selectedStatus: 'selesai',
+                                statusLabels: {
+                                    'selesai': 'Selesai (Ditutup & Masalah Tuntas)',
+                                    'ditolak': 'Ditolak (Gugur / Tidak Valid)'
+                                }
+                            }">
                                 <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Status Keputusan</label>
-                                <select name="status_baru" class="block w-full rounded-lg border border-gray-300 dark:border-gray-700 dark:bg-gray-900 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:outline-none transition shadow-sm" required>
-                                    <option value="selesai">Selesai (Ditutup & Masalah Tuntas)</option>
-                                    <option value="ditolak">Ditolak (Gugur / Tidak Valid)</option>
-                                </select>
+                                <input type="hidden" name="status_baru" :value="selectedStatus" required>
+                                <div class="relative">
+                                    <button type="button" @click="openStatus = !openStatus" @click.outside="openStatus = false"
+                                            class="w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 text-left shadow-sm hover:border-indigo-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition flex items-center justify-between cursor-pointer">
+                                        <span class="text-sm font-semibold truncate text-gray-900 dark:text-white" x-text="statusLabels[selectedStatus]"></span>
+                                        <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ml-2" :class="openStatus ? 'rotate-180 text-indigo-600' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                        </svg>
+                                    </button>
+                                    <div x-show="openStatus"
+                                         x-transition:enter="transition ease-out duration-200"
+                                         x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
+                                         x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                         x-transition:leave="transition ease-in duration-150"
+                                         x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                         x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
+                                         class="absolute z-50 w-full mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 space-y-0.5"
+                                         style="display: none;">
+                                        <template x-for="(label, val) in statusLabels" :key="val">
+                                            <div @click="selectedStatus = val; openStatus = false;"
+                                                 class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition flex items-center justify-between cursor-pointer group">
+                                                <span x-text="label"></span>
+                                                <svg x-show="selectedStatus === val" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                                </svg>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
                             </div>
 
                             <div class="space-y-1.5">
@@ -307,13 +403,33 @@
     <script>
         function disposisiSelector() {
             return {
-                bidangId: '{{ old('ke_bidang_id') }}',
+                bidangId: '{{ old('ke_bidang_id', '') }}',
+                openBidang: false,
+                bidangMap: {
+                    @foreach($bidangs as $bidang)
+                        '{{ $bidang->id }}': '{{ addslashes($bidang->nama_bidang) }}',
+                    @endforeach
+                },
                 pegawais: [],
                 isLoading: false,
+                openPegawai: false,
+                selectedPegawai: '{{ old('pegawai_id', '') }}',
+                selectedPegawaiLabel: '',
 
                 init() {
                     if (this.bidangId) {
                         this.fetchPegawais();
+                    }
+                },
+
+                selectBidang(id) {
+                    this.bidangId = id;
+                    this.selectedPegawai = '';
+                    this.selectedPegawaiLabel = '';
+                    if (id) {
+                        this.fetchPegawais();
+                    } else {
+                        this.pegawais = [];
                     }
                 },
 
@@ -328,6 +444,12 @@
                         .then(res => res.json())
                         .then(data => {
                             this.pegawais = data;
+                            if (this.selectedPegawai) {
+                                const found = data.find(p => p.id == this.selectedPegawai);
+                                if (found) {
+                                    this.selectedPegawaiLabel = found.nama + (found.jabatan ? ' (' + found.jabatan + ')' : '');
+                                }
+                            }
                             this.isLoading = false;
                         })
                         .catch(err => {

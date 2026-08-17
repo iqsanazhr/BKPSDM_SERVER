@@ -408,16 +408,48 @@
             </div>
             <form action="{{ route('staff.konsultasi.transfer', $konsultasi->id) }}" method="POST" class="space-y-4" onsubmit="return confirm('Apakah Anda yakin ingin mengalihkan penanganan konsultasi ini ke staf terpilih?')">
                 @csrf
-                <div>
+                <div x-data="{
+                    openStaff: false,
+                    selectedStaff: '',
+                    selectedStaffLabel: '-- Pilih Staf BKPSDM --'
+                }">
                     <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase mb-1">Pilih Staf Penerima *</label>
-                    <select name="target_staff_id" required class="w-full rounded-xl border-gray-200 dark:border-gray-700 dark:bg-gray-900 text-sm">
-                        <option value="">-- Pilih Staf BKPSDM --</option>
-                        @foreach($allStaff as $staf)
-                            <option value="{{ $staf->id }}">
-                                {{ $staf->name }} {{ $staf->bidang ? '('.$staf->bidang->nama_bidang.')' : '' }}
-                            </option>
-                        @endforeach
-                    </select>
+                    <input type="hidden" name="target_staff_id" :value="selectedStaff" required>
+                    <div class="relative">
+                        <button type="button" @click="openStaff = !openStaff" @click.outside="openStaff = false"
+                                class="w-full rounded-xl border border-gray-200 dark:border-gray-700 dark:bg-gray-900 px-4 py-2.5 text-left text-sm text-gray-900 dark:text-white shadow-sm hover:border-indigo-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition flex items-center justify-between cursor-pointer">
+                            <span class="truncate" x-text="selectedStaffLabel"></span>
+                            <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ml-2" :class="openStaff ? 'rotate-180 text-indigo-600' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+                        <div x-show="openStaff"
+                             x-transition:enter="transition ease-out duration-200"
+                             x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
+                             x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                             x-transition:leave="transition ease-in duration-150"
+                             x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                             x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
+                             class="absolute z-50 w-full mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 max-h-60 overflow-y-auto space-y-0.5"
+                             style="display: none;">
+                            <div @click="selectedStaff = ''; selectedStaffLabel = '-- Pilih Staf BKPSDM --'; openStaff = false;"
+                                 class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 transition flex items-center justify-between cursor-pointer">
+                                <span>-- Pilih Staf BKPSDM --</span>
+                                <svg x-show="selectedStaff === ''" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                </svg>
+                            </div>
+                            @foreach($allStaff as $staf)
+                                <div @click="selectedStaff = '{{ $staf->id }}'; selectedStaffLabel = '{{ addslashes($staf->name) }} {{ $staf->bidang ? '('.addslashes($staf->bidang->nama_bidang).')' : '' }}'; openStaff = false;"
+                                     class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition flex items-center justify-between cursor-pointer group">
+                                    <span>{{ $staf->name }} {{ $staf->bidang ? '('.$staf->bidang->nama_bidang.')' : '' }}</span>
+                                    <svg x-show="selectedStaff == '{{ $staf->id }}'" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
                     <p class="text-[11px] text-gray-500 mt-1">
                         💡 Penanganan aktif Anda akan berakhir dan permohonan ini akan diteruskan ke Staf yang Anda pilih. Notifikasi WA akan dikirimkan ke Staf penerima.
                     </p>
@@ -439,13 +471,61 @@
             </div>
             <form action="{{ route('staff.konsultasi.schedule', $konsultasi->id) }}" method="POST" class="space-y-4">
                 @csrf
-                <div>
+                <div x-data="{
+                    openMetode: false,
+                    selectedMetode: '{{ $konsultasi->metode_penanganan ?? 'gmeet' }}',
+                    metodeLabels: {
+                        'gmeet': 'Google Meet Online',
+                        'tatap_muka': 'Pertemuan Tatap Muka ke Kantor',
+                        'chat_only': 'Cukup Selesai via Chat'
+                    },
+                    setMetode(val) {
+                        this.selectedMetode = val;
+                        this.openMetode = false;
+                        const gmeet = document.getElementById('gmeetGroup');
+                        const jadwal = document.getElementById('jadwalGroup');
+                        if (val === 'chat_only') {
+                            if (gmeet) gmeet.style.display = 'none';
+                            if (jadwal) jadwal.style.display = 'none';
+                        } else if (val === 'tatap_muka') {
+                            if (gmeet) gmeet.style.display = 'none';
+                            if (jadwal) jadwal.style.display = 'block';
+                        } else {
+                            if (gmeet) gmeet.style.display = 'block';
+                            if (jadwal) jadwal.style.display = 'block';
+                        }
+                    }
+                }">
                     <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase mb-1">Metode Penanganan</label>
-                    <select name="metode_penanganan" id="metodeSelect" onchange="toggleScheduleFields()" class="w-full rounded-xl border-gray-200 dark:border-gray-700 dark:bg-gray-900 text-sm">
-                        <option value="gmeet" {{ $konsultasi->metode_penanganan === 'gmeet' ? 'selected' : '' }}>Google Meet Online</option>
-                        <option value="tatap_muka" {{ $konsultasi->metode_penanganan === 'tatap_muka' ? 'selected' : '' }}>Pertemuan Tatap Muka ke Kantor</option>
-                        <option value="chat_only" {{ $konsultasi->metode_penanganan === 'chat_only' ? 'selected' : '' }}>Cukup Selesai via Chat</option>
-                    </select>
+                    <input type="hidden" name="metode_penanganan" :value="selectedMetode">
+                    <div class="relative">
+                        <button type="button" @click="openMetode = !openMetode" @click.outside="openMetode = false"
+                                class="w-full rounded-xl border border-gray-200 dark:border-gray-700 dark:bg-gray-900 px-4 py-2.5 text-left text-sm text-gray-900 dark:text-white shadow-sm hover:border-indigo-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition flex items-center justify-between cursor-pointer">
+                            <span class="truncate" x-text="metodeLabels[selectedMetode]"></span>
+                            <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ml-2" :class="openMetode ? 'rotate-180 text-indigo-600' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+                        <div x-show="openMetode"
+                             x-transition:enter="transition ease-out duration-200"
+                             x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
+                             x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                             x-transition:leave="transition ease-in duration-150"
+                             x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                             x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
+                             class="absolute z-50 w-full mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 space-y-0.5"
+                             style="display: none;">
+                            <template x-for="(label, key) in metodeLabels" :key="key">
+                                <div @click="setMetode(key)"
+                                     class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition flex items-center justify-between cursor-pointer group">
+                                    <span x-text="label"></span>
+                                    <svg x-show="selectedMetode === key" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
                 </div>
                 <div id="jadwalGroup">
                     <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase mb-1">Tanggal & Jam Pertemuan</label>

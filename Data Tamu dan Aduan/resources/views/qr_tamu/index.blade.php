@@ -300,18 +300,50 @@
                         <input type="text" name="host" value="{{ $host }}" class="w-full text-xs rounded-xl border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white px-3.5 py-2 font-mono focus:ring-2 focus:ring-indigo-500" placeholder="192.168.1.100">
                     </div>
 
-                    <!-- Dropdown Durasi Rotasi Token -->
-                    <div class="sm:col-span-4">
+                    <!-- Dropdown Durasi Rotasi Token (Custom Floating Popover Dropdown) -->
+                    <div class="sm:col-span-4" x-data="{
+                        openInterval: false,
+                        selectedInterval: '{{ $interval }}',
+                        intervalMap: {
+                            '60': '1 Menit (60 Detik)',
+                            '180': '3 Menit (180 Detik)',
+                            '300': '5 Menit (Standard)',
+                            '600': '10 Menit',
+                            '900': '15 Menit',
+                            '1800': '30 Menit',
+                            '3600': '1 Jam (60 Menit)'
+                        }
+                    }">
                         <label class="block text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase mb-1">Durasi Refresh Token</label>
-                        <select name="interval" class="w-full text-xs rounded-xl border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white px-3 py-2 font-semibold focus:ring-2 focus:ring-indigo-500">
-                            <option value="60" {{ $interval == 60 ? 'selected' : '' }}>1 Menit (60 Detik)</option>
-                            <option value="180" {{ $interval == 180 ? 'selected' : '' }}>3 Menit (180 Detik)</option>
-                            <option value="300" {{ $interval == 300 ? 'selected' : '' }}>5 Menit (Standard)</option>
-                            <option value="600" {{ $interval == 600 ? 'selected' : '' }}>10 Menit</option>
-                            <option value="900" {{ $interval == 900 ? 'selected' : '' }}>15 Menit</option>
-                            <option value="1800" {{ $interval == 1800 ? 'selected' : '' }}>30 Menit</option>
-                            <option value="3600" {{ $interval == 3600 ? 'selected' : '' }}>1 Jam (60 Menit)</option>
-                        </select>
+                        <input type="hidden" name="interval" :value="selectedInterval">
+                        <div class="relative">
+                            <button type="button" @click="openInterval = !openInterval" @click.outside="openInterval = false"
+                                    class="w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white px-3.5 py-2 text-xs font-semibold text-left shadow-sm hover:border-indigo-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition flex items-center justify-between cursor-pointer">
+                                <span class="truncate" x-text="intervalMap[selectedInterval] || '5 Menit (Standard)'"></span>
+                                <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ml-2" :class="openInterval ? 'rotate-180 text-indigo-600' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                            <div x-show="openInterval"
+                                 x-transition:enter="transition ease-out duration-200"
+                                 x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
+                                 x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                 x-transition:leave="transition ease-in duration-150"
+                                 x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                 x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
+                                 class="absolute z-50 w-full mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 max-h-60 overflow-y-auto space-y-0.5"
+                                 style="display: none;">
+                                <template x-for="(label, val) in intervalMap" :key="val">
+                                    <div @click="selectedInterval = val; openInterval = false;"
+                                         class="px-3.5 py-2 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition flex items-center justify-between cursor-pointer group">
+                                        <span x-text="label"></span>
+                                        <svg x-show="selectedInterval === val" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Submit Pengaturan -->

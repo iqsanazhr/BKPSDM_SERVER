@@ -451,16 +451,50 @@
                                     <p class="text-xs text-indigo-700 dark:text-indigo-400 font-medium">Sistem akan secara otomatis menjadwalkan janji temu berikutnya dan mengirimkan notifikasi ke bidang terkait.</p>
                                 </div>
 
-                                <!-- Topik / Masalah Lanjutan -->
-                                <div class="space-y-1.5">
+                                <!-- Topik / Masalah Lanjutan (Custom Floating Popover Dropdown) -->
+                                <div class="space-y-1.5" x-data="{
+                                    openMasalah: false,
+                                    selectedMasalah: '',
+                                    selectedMasalahLabel: '-- Pilih Topik Masalah / Layanan Lanjutan --'
+                                }">
                                     <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Topik Layanan / Masalah Lanjutan <span class="text-rose-500">*</span></label>
-                                    <select name="masalah_selanjutnya_id" :required="checkoutStatus === 'pertemuan_lanjutan'" class="block w-full rounded-xl border border-gray-300 dark:border-gray-700 dark:bg-gray-900 px-3.5 py-2.5 text-sm text-gray-900 dark:text-gray-200 focus:border-indigo-500 focus:outline-none transition shadow-sm">
-                                        <option value="">-- Pilih Topik Masalah / Layanan Lanjutan --</option>
-                                        @foreach($masalahs as $m)
-                                            <option value="{{ $m->id }}">{{ $m->nama_kategori }} {{ $m->bidang ? '('.$m->bidang->nama_bidang.')' : '' }}</option>
-                                        @endforeach
-                                    </select>
-                                    <p class="text-[11px] text-gray-500 font-normal">💡 Bidang & Staf penanggung jawab akan ditentukan secara otomatis sesuai masalah yang dipilih.</p>
+                                    <input type="hidden" name="masalah_selanjutnya_id" :value="selectedMasalah" :required="checkoutStatus === 'pertemuan_lanjutan'">
+                                    <div class="relative">
+                                        <button type="button" @click="openMasalah = !openMasalah" @click.outside="openMasalah = false"
+                                                class="w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2.5 text-left shadow-sm hover:border-indigo-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition flex items-center justify-between cursor-pointer">
+                                            <span class="text-sm font-semibold truncate text-gray-900 dark:text-white" x-text="selectedMasalahLabel"></span>
+                                            <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ml-2" :class="openMasalah ? 'rotate-180 text-indigo-600' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                            </svg>
+                                        </button>
+                                        <div x-show="openMasalah"
+                                             x-transition:enter="transition ease-out duration-200"
+                                             x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
+                                             x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                             x-transition:leave="transition ease-in duration-150"
+                                             x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                             x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
+                                             class="absolute z-50 w-full mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 max-h-60 overflow-y-auto space-y-0.5"
+                                             style="display: none;">
+                                            <div @click="selectedMasalah = ''; selectedMasalahLabel = '-- Pilih Topik Masalah / Layanan Lanjutan --'; openMasalah = false;"
+                                                 class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 transition flex items-center justify-between cursor-pointer">
+                                                <span>-- Pilih Topik Masalah / Layanan Lanjutan --</span>
+                                                <svg x-show="selectedMasalah === ''" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                                </svg>
+                                            </div>
+                                            @foreach($masalahs as $m)
+                                                <div @click="selectedMasalah = '{{ $m->id }}'; selectedMasalahLabel = '{{ addslashes($m->nama_kategori) }} {{ $m->bidang ? '('.addslashes($m->bidang->nama_bidang).')' : '' }}'; openMasalah = false;"
+                                                     class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition flex items-center justify-between cursor-pointer group">
+                                                    <span>{{ $m->nama_kategori }} {{ $m->bidang ? '('.$m->bidang->nama_bidang.')' : '' }}</span>
+                                                    <svg x-show="selectedMasalah == '{{ $m->id }}'" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                                    </svg>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                    <p class="text-[11px] text-gray-500 font-normal">Bidang & Staf penanggung jawab akan ditentukan secara otomatis sesuai masalah yang dipilih.</p>
                                 </div>
 
                                 <!-- Keperluan Lanjutan -->

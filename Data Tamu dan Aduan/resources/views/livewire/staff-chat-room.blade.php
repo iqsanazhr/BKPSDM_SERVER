@@ -311,13 +311,43 @@
                     <button type="button" wire:click="$set('showScheduleModal', false)" class="text-gray-400 hover:text-gray-600">✕</button>
                 </div>
                 <form wire:submit.prevent="setSchedule" class="space-y-4">
-                    <div>
+                    <div x-data="{
+                        openMetode: false,
+                        labels: {
+                            'gmeet': 'Google Meet Online',
+                            'tatap_muka': 'Pertemuan Tatap Muka ke Kantor',
+                            'chat_only': 'Cukup Selesai via Chat'
+                        }
+                    }">
                         <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase mb-1">Metode Penanganan</label>
-                        <select wire:model.live="metode_penanganan" class="w-full rounded-xl border-gray-200 dark:border-gray-700 dark:bg-gray-900 text-sm">
-                            <option value="gmeet">Google Meet Online</option>
-                            <option value="tatap_muka">Pertemuan Tatap Muka ke Kantor</option>
-                            <option value="chat_only">Cukup Selesai via Chat</option>
-                        </select>
+                        <div class="relative">
+                            <button type="button" @click="openMetode = !openMetode" @click.outside="openMetode = false"
+                                    class="w-full rounded-xl border border-gray-200 dark:border-gray-700 dark:bg-gray-900 px-4 py-2.5 text-left text-sm text-gray-900 dark:text-white shadow-sm hover:border-indigo-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition flex items-center justify-between cursor-pointer">
+                                <span class="truncate" x-text="labels['{{ $metode_penanganan }}'] || 'Pilih Metode'"></span>
+                                <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ml-2" :class="openMetode ? 'rotate-180 text-indigo-600' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                            <div x-show="openMetode"
+                                 x-transition:enter="transition ease-out duration-200"
+                                 x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
+                                 x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                 x-transition:leave="transition ease-in duration-150"
+                                 x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                 x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
+                                 class="absolute z-50 w-full mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl p-1.5 space-y-0.5"
+                                 style="display: none;">
+                                <template x-for="(label, key) in labels" :key="key">
+                                    <div @click="$wire.set('metode_penanganan', key); openMetode = false;"
+                                         class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition flex items-center justify-between cursor-pointer group">
+                                        <span x-text="label"></span>
+                                        <svg x-show="'{{ $metode_penanganan }}' === key" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
                     </div>
                     @if($metode_penanganan !== 'chat_only')
                         <div>
