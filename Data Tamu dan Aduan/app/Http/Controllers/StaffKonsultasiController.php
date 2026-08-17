@@ -234,42 +234,64 @@ class StaffKonsultasiController extends Controller
         $request->validate([
             'message' => 'nullable|string',
             'attachment' => 'nullable|file|mimes:jpeg,jpg,png,webp,mp4,webm,pdf,doc,docx|max:51200',
+            'attachments' => 'nullable|array',
+            'attachments.*' => 'nullable|file|mimes:jpeg,jpg,png,webp,mp4,webm,pdf,doc,docx|max:51200',
         ]);
 
-        if (!$request->filled('message') && !$request->hasFile('attachment')) {
+        $hasAttachments = $request->hasFile('attachment') || $request->hasFile('attachments');
+        if (!$request->filled('message') && !$hasAttachments) {
             if ($request->wantsJson() || $request->ajax()) {
                 return response()->json(['status' => false, 'error' => 'Pesan atau lampiran tidak boleh kosong'], 422);
             }
             return redirect()->back()->with('error', 'Pesan atau lampiran tidak boleh kosong.');
         }
 
-        $attachmentPath = null;
-        $attachmentType = null;
+        $disk = (env('AWS_ACCESS_KEY_ID') || env('AWS_ENDPOINT') || config('filesystems.default') === 's3') ? 's3' : config('filesystems.default', 'public');
 
-        if ($request->hasFile('attachment')) {
-            $file = $request->file('attachment');
-            $mime = $file->getMimeType();
-
-            if (str_contains($mime, 'image')) {
-                $attachmentType = 'image';
-            } elseif (str_contains($mime, 'video')) {
-                $attachmentType = 'video';
-            } else {
-                $attachmentType = 'document';
-            }
-
-            $disk = (env('AWS_ACCESS_KEY_ID') || env('AWS_ENDPOINT') || config('filesystems.default') === 's3') ? 's3' : config('filesystems.default', 'public');
-            $attachmentPath = $file->store('layanan_online/attachments', $disk);
+        $files = [];
+        if ($request->hasFile('attachments')) {
+            $files = $request->file('attachments');
+        } elseif ($request->hasFile('attachment')) {
+            $files = [$request->file('attachment')];
         }
 
-        $msg = KonsultasiMessage::create([
-            'konsultasi_id' => $konsultasi->id,
-            'sender_id' => Auth::id(),
-            'sender_type' => 'staff',
-            'message' => $request->message,
-            'attachment_path' => $attachmentPath,
-            'attachment_type' => $attachmentType,
-        ]);
+        $createdMessages = [];
+        $textMessage = $request->message;
+
+        if (!empty($files)) {
+            foreach ($files as $index => $file) {
+                $mime = $file->getMimeType();
+                if (str_contains($mime, 'image')) {
+                    $attachmentType = 'image';
+                } elseif (str_contains($mime, 'video')) {
+                    $attachmentType = 'video';
+                } else {
+                    $attachmentType = 'document';
+                }
+                $path = $file->store('layanan_online/attachments', $disk);
+
+                // Taruh teks pesan pada item pertama
+                $msgText = ($index === 0) ? $textMessage : null;
+
+                $createdMessages[] = KonsultasiMessage::create([
+                    'konsultasi_id' => $konsultasi->id,
+                    'sender_id' => Auth::id(),
+                    'sender_type' => 'staff',
+                    'message' => $msgText,
+                    'attachment_path' => $path,
+                    'attachment_type' => $attachmentType,
+                ]);
+            }
+        } elseif ($request->filled('message')) {
+            $createdMessages[] = KonsultasiMessage::create([
+                'konsultasi_id' => $konsultasi->id,
+                'sender_id' => Auth::id(),
+                'sender_type' => 'staff',
+                'message' => $textMessage,
+                'attachment_path' => null,
+                'attachment_type' => null,
+            ]);
+        }
 
         if ($konsultasi->status === 'submitted' || $konsultasi->status === 'transferred') {
             $konsultasi->update(['status' => 'in_chat']);
@@ -278,7 +300,7 @@ class StaffKonsultasiController extends Controller
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'status' => true,
-                'message' => $msg->load('sender'),
+                'messages' => $createdMessages,
             ]);
         }
 

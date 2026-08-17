@@ -1,4 +1,40 @@
-<div wire:poll.3s="$refresh" class="w-full h-full flex flex-col space-y-3" x-data="{ showInfo: false }">
+<div wire:poll.3s="$refresh" class="w-full h-full flex flex-col space-y-3" 
+    x-data="{ 
+        showInfo: false,
+        lightboxOpen: false,
+        lightboxImages: [],
+        lightboxIndex: 0,
+        zoomLevel: 1,
+        openLightbox(images, index = 0) {
+            this.lightboxImages = images;
+            this.lightboxIndex = index;
+            this.zoomLevel = 1;
+            this.lightboxOpen = true;
+        },
+        closeLightbox() {
+            this.lightboxOpen = false;
+            this.zoomLevel = 1;
+        },
+        nextImage() {
+            if (this.lightboxIndex < this.lightboxImages.length - 1) {
+                this.lightboxIndex++;
+                this.zoomLevel = 1;
+            }
+        },
+        prevImage() {
+            if (this.lightboxIndex > 0) {
+                this.lightboxIndex--;
+                this.zoomLevel = 1;
+            }
+        },
+        toggleZoom() {
+            this.zoomLevel = this.zoomLevel === 1 ? 1.75 : 1;
+        }
+    }"
+    @keydown.window.escape="closeLightbox()"
+    @keydown.window.arrow-right="if (lightboxOpen) nextImage()"
+    @keydown.window.arrow-left="if (lightboxOpen) prevImage()"
+>
 
     <!-- Top Profile Header (Royal Blue #2b4bab Theme) -->
     <div class="bg-[#2b4bab] text-white rounded-2xl p-3.5 sm:p-4 shadow-md flex items-center justify-between gap-3">
@@ -209,55 +245,68 @@
 
                         <!-- Image Grid Gallery (WhatsApp/Telegram Style) -->
                         @if($imgCount > 0)
+                            @php
+                                $imgUrls = array_values(array_map(function($m) {
+                                    return $m->attachment_url ?? ('/storage/' . ($m->attachment_path ?? ''));
+                                }, $imgList));
+                            @endphp
                             <div class="mt-1">
                                 @if($imgCount === 1)
                                     <!-- Single Image -->
-                                    <a href="{{ $imgList[0]->attachment_url }}" target="_blank" class="block rounded-xl overflow-hidden border border-white/20">
-                                        <img wire:key="img-{{ $imgList[0]->id }}" src="{{ $imgList[0]->attachment_url }}" alt="Gambar" class="max-h-64 sm:max-h-72 w-full object-cover hover:opacity-95 transition">
-                                    </a>
+                                    <button type="button" @click="openLightbox({{ json_encode($imgUrls) }}, 0)" class="block w-full text-left rounded-xl overflow-hidden border border-white/20 cursor-pointer group relative">
+                                        <img wire:key="img-{{ $imgList[0]->id }}" src="{{ $imgList[0]->attachment_url }}" alt="Gambar" class="max-h-64 sm:max-h-72 w-full object-cover group-hover:scale-[1.01] transition duration-200">
+                                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition"></div>
+                                    </button>
                                 @elseif($imgCount === 2)
                                     <!-- 2 Images Grid -->
                                     <div class="grid grid-cols-2 gap-1 rounded-xl overflow-hidden border border-white/20">
-                                        @foreach($imgList as $img)
-                                            <a href="{{ $img->attachment_url }}" target="_blank" class="block">
-                                                <img wire:key="img-{{ $img->id }}" src="{{ $img->attachment_url }}" class="h-32 sm:h-36 w-full object-cover hover:opacity-95 transition">
-                                            </a>
+                                        @foreach($imgList as $idx => $img)
+                                            <button type="button" @click="openLightbox({{ json_encode($imgUrls) }}, {{ $idx }})" class="block h-32 sm:h-36 w-full cursor-pointer group relative overflow-hidden text-left">
+                                                <img wire:key="img-{{ $img->id }}" src="{{ $img->attachment_url }}" class="h-full w-full object-cover group-hover:scale-105 transition duration-200">
+                                                <div class="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition"></div>
+                                            </button>
                                         @endforeach
                                     </div>
                                 @elseif($imgCount === 3)
                                     <!-- 3 Images Grid -->
                                     <div class="grid grid-cols-2 gap-1 rounded-xl overflow-hidden border border-white/20">
-                                        <a href="{{ $imgList[0]->attachment_url }}" target="_blank" class="block row-span-2">
-                                            <img wire:key="img-{{ $imgList[0]->id }}" src="{{ $imgList[0]->attachment_url }}" class="h-full w-full object-cover hover:opacity-95 transition">
-                                        </a>
-                                        <a href="{{ $imgList[1]->attachment_url }}" target="_blank" class="block">
-                                            <img wire:key="img-{{ $imgList[1]->id }}" src="{{ $imgList[1]->attachment_url }}" class="h-20 sm:h-24 w-full object-cover hover:opacity-95 transition">
-                                        </a>
-                                        <a href="{{ $imgList[2]->attachment_url }}" target="_blank" class="block">
-                                            <img wire:key="img-{{ $imgList[2]->id }}" src="{{ $imgList[2]->attachment_url }}" class="h-20 sm:h-24 w-full object-cover hover:opacity-95 transition">
-                                        </a>
+                                        <button type="button" @click="openLightbox({{ json_encode($imgUrls) }}, 0)" class="block row-span-2 h-full w-full cursor-pointer group relative overflow-hidden text-left">
+                                            <img wire:key="img-{{ $imgList[0]->id }}" src="{{ $imgList[0]->attachment_url }}" class="h-full w-full object-cover group-hover:scale-105 transition duration-200">
+                                            <div class="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition"></div>
+                                        </button>
+                                        <button type="button" @click="openLightbox({{ json_encode($imgUrls) }}, 1)" class="block h-20 sm:h-24 w-full cursor-pointer group relative overflow-hidden text-left">
+                                            <img wire:key="img-{{ $imgList[1]->id }}" src="{{ $imgList[1]->attachment_url }}" class="h-full w-full object-cover group-hover:scale-105 transition duration-200">
+                                            <div class="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition"></div>
+                                        </button>
+                                        <button type="button" @click="openLightbox({{ json_encode($imgUrls) }}, 2)" class="block h-20 sm:h-24 w-full cursor-pointer group relative overflow-hidden text-left">
+                                            <img wire:key="img-{{ $imgList[2]->id }}" src="{{ $imgList[2]->attachment_url }}" class="h-full w-full object-cover group-hover:scale-105 transition duration-200">
+                                            <div class="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition"></div>
+                                        </button>
                                     </div>
                                 @else
                                     <!-- 4 or More Images Grid (Max 4 displayed, 4th image shows +N overlay) -->
                                     <div class="grid grid-cols-2 gap-1 rounded-xl overflow-hidden border border-white/20">
-                                        @foreach(array_slice($imgList, 0, 3) as $img)
-                                            <a href="{{ $img->attachment_url }}" target="_blank" class="block">
-                                                <img wire:key="img-{{ $img->id }}" src="{{ $img->attachment_url }}" class="h-24 sm:h-28 w-full object-cover hover:opacity-95 transition">
-                                            </a>
+                                        @foreach(array_slice($imgList, 0, 3) as $idx => $img)
+                                            <button type="button" @click="openLightbox({{ json_encode($imgUrls) }}, {{ $idx }})" class="block h-24 sm:h-28 w-full cursor-pointer group relative overflow-hidden text-left">
+                                                <img wire:key="img-{{ $img->id }}" src="{{ $img->attachment_url }}" class="h-full w-full object-cover group-hover:scale-105 transition duration-200">
+                                                <div class="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition"></div>
+                                            </button>
                                         @endforeach
 
                                         <!-- 4th Image with +N Overlay -->
-                                        <div class="relative block h-24 sm:h-28">
-                                            <img wire:key="img-{{ $imgList[3]->id }}" src="{{ $imgList[3]->attachment_url }}" class="h-full w-full object-cover">
-                                            <a href="{{ $imgList[3]->attachment_url }}" target="_blank" class="absolute inset-0 bg-black/65 hover:bg-black/75 backdrop-blur-xs flex flex-col items-center justify-center text-white font-extrabold text-base sm:text-lg transition no-underline">
-                                                @if($imgCount > 4)
+                                        <button type="button" @click="openLightbox({{ json_encode($imgUrls) }}, 3)" class="relative block h-24 sm:h-28 w-full cursor-pointer group overflow-hidden text-left">
+                                            <img wire:key="img-{{ $imgList[3]->id }}" src="{{ $imgList[3]->attachment_url }}" class="h-full w-full object-cover group-hover:scale-105 transition duration-200">
+                                            @if($imgCount > 4)
+                                                <div class="absolute inset-0 bg-black/65 group-hover:bg-black/75 backdrop-blur-xs flex flex-col items-center justify-center text-white font-extrabold text-base sm:text-lg transition">
                                                     <span>+{{ $imgCount - 3 }}</span>
                                                     <span class="text-[9px] text-slate-200 font-bold uppercase tracking-wider">Foto</span>
-                                                @else
-                                                    <i class="fa-solid fa-expand text-xs"></i>
-                                                @endif
-                                            </a>
-                                        </div>
+                                                </div>
+                                            @else
+                                                <div class="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition flex items-center justify-center">
+                                                    <i class="fa-solid fa-expand text-white/70 text-xs group-hover:scale-125 transition"></i>
+                                                </div>
+                                            @endif
+                                        </button>
                                     </div>
                                 @endif
                             </div>
@@ -419,5 +468,86 @@
             });
         });
     </script>
+
+    <!-- WhatsApp-Style Fullscreen Image Lightbox Modal -->
+    <div x-show="lightboxOpen" 
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col justify-between select-none"
+         style="display: none;">
+        
+        <!-- Top Controls Bar -->
+        <div class="flex items-center justify-between p-4 bg-gradient-to-b from-black/80 to-transparent text-white z-20">
+            <div class="flex items-center gap-3">
+                <button type="button" @click="closeLightbox()" class="p-2 rounded-full hover:bg-white/10 text-white/80 hover:text-white transition cursor-pointer" title="Tutup (Esc)">
+                    <i class="fa-solid fa-arrow-left text-lg"></i>
+                </button>
+                <div class="text-sm font-semibold tracking-wide">
+                    <span x-text="lightboxIndex + 1"></span> / <span x-text="lightboxImages.length"></span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Zoom Toggle -->
+                <button type="button" @click="toggleZoom()" class="p-2.5 rounded-full hover:bg-white/10 text-white/80 hover:text-white transition cursor-pointer" title="Zoom In/Out">
+                    <i :class="zoomLevel === 1 ? 'fa-solid fa-magnifying-glass-plus' : 'fa-solid fa-magnifying-glass-minus'" class="text-base"></i>
+                </button>
+
+                <!-- Download Button -->
+                <a :href="lightboxImages[lightboxIndex]" target="_blank" download class="p-2.5 rounded-full hover:bg-white/10 text-white/80 hover:text-white transition no-underline flex items-center justify-center" title="Unduh Gambar">
+                    <i class="fa-solid fa-download text-base"></i>
+                </a>
+
+                <!-- Close Button -->
+                <button type="button" @click="closeLightbox()" class="p-2.5 rounded-full hover:bg-white/10 text-white/80 hover:text-white transition cursor-pointer" title="Tutup (Esc)">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Image Container -->
+        <div class="flex-1 flex items-center justify-center p-2 sm:p-6 relative overflow-hidden" @click.self="closeLightbox()">
+            
+            <!-- Left Arrow (Prev) -->
+            <button type="button" 
+                    x-show="lightboxImages.length > 1 && lightboxIndex > 0" 
+                    @click.stop="prevImage()" 
+                    class="absolute left-3 sm:left-6 z-20 w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-black/40 hover:bg-black/70 border border-white/20 text-white flex items-center justify-center transition cursor-pointer shadow-lg backdrop-blur-xs">
+                <i class="fa-solid fa-chevron-left text-lg sm:text-xl"></i>
+            </button>
+
+            <!-- Active Image with Smooth Zoom and Pan -->
+            <div class="max-w-full max-h-full flex items-center justify-center overflow-auto transition-transform duration-200" :style="'transform: scale(' + zoomLevel + ')'">
+                <img :src="lightboxImages[lightboxIndex]" 
+                     alt="Preview Foto" 
+                     class="max-h-[75vh] sm:max-h-[82vh] max-w-[92vw] object-contain rounded-lg shadow-2xl transition duration-200 pointer-events-auto">
+            </div>
+
+            <!-- Right Arrow (Next) -->
+            <button type="button" 
+                    x-show="lightboxImages.length > 1 && lightboxIndex < lightboxImages.length - 1" 
+                    @click.stop="nextImage()" 
+                    class="absolute right-3 sm:right-6 z-20 w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-black/40 hover:bg-black/70 border border-white/20 text-white flex items-center justify-center transition cursor-pointer shadow-lg backdrop-blur-xs">
+                <i class="fa-solid fa-chevron-right text-lg sm:text-xl"></i>
+            </button>
+        </div>
+
+        <!-- Bottom Thumbnails Strip (WhatsApp style) -->
+        <div x-show="lightboxImages.length > 1" class="p-3 bg-gradient-to-t from-black/80 to-transparent flex items-center justify-center gap-2 overflow-x-auto z-20">
+            <template x-for="(img, idx) in lightboxImages" :key="idx">
+                <button type="button" 
+                        @click="lightboxIndex = idx; zoomLevel = 1"
+                        :class="lightboxIndex === idx ? 'ring-2 ring-blue-500 opacity-100 scale-105' : 'opacity-50 hover:opacity-80 scale-100'"
+                        class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg overflow-hidden shrink-0 transition-all duration-150 cursor-pointer border border-white/20">
+                    <img :src="img" class="w-full h-full object-cover">
+                </button>
+            </template>
+        </div>
+
+    </div>
 
 </div>

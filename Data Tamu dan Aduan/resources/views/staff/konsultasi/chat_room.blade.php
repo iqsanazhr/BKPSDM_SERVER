@@ -140,13 +140,49 @@
                         <!-- Chat Messages List (Dynamic AJAX Payload) -->
                         <div id="messagesList" class="space-y-3.5">
                             @php
+                                $groupedMessages = [];
+                                $currentGroup = null;
+
+                                foreach ($messages as $msg) {
+                                    $ext = strtolower(pathinfo($msg->attachment_path ?? '', PATHINFO_EXTENSION));
+                                    $isImg = $msg->attachment_path && ($msg->attachment_type === 'image' || in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg']));
+                                    $isVideo = $msg->attachment_path && ($msg->attachment_type === 'video' || in_array($ext, ['mp4', 'webm', 'mov', 'avi', 'mkv']));
+
+                                    if ($isImg && trim((string)$msg->message) === '' && $currentGroup && $currentGroup['sender_type'] === $msg->sender_type && count($currentGroup['images']) > 0) {
+                                        $currentGroup['images'][] = $msg;
+                                        $currentGroup['latest_msg'] = $msg;
+                                    } else {
+                                        if ($currentGroup) {
+                                            $groupedMessages[] = $currentGroup;
+                                        }
+                                        $currentGroup = [
+                                            'main_msg' => $msg,
+                                            'latest_msg' => $msg,
+                                            'sender_type' => $msg->sender_type,
+                                            'images' => $isImg ? [$msg] : [],
+                                            'isVideo' => $isVideo,
+                                            'isOtherDoc' => !$isImg && !$isVideo && !empty($msg->attachment_path),
+                                        ];
+                                    }
+                                }
+                                if ($currentGroup) {
+                                    $groupedMessages[] = $currentGroup;
+                                }
+
                                 $lastDateLabel = null;
                                 $today = \Carbon\Carbon::today('Asia/Jakarta');
                                 $yesterday = \Carbon\Carbon::yesterday('Asia/Jakarta');
                             @endphp
-                            @foreach($messages as $msg)
+
+                            @foreach($groupedMessages as $group)
                                 @php
-                                    $msgDate = $msg->created_at->copy()->timezone('Asia/Jakarta');
+                                    $mainMsg = $group['main_msg'];
+                                    $latestMsg = $group['latest_msg'];
+                                    $imgList = $group['images'];
+                                    $imgCount = count($imgList);
+                                    $isStaff = $group['sender_type'] === 'staff';
+
+                                    $msgDate = $mainMsg->created_at->copy()->timezone('Asia/Jakarta');
                                     if ($msgDate->isSameDay($today)) {
                                         $dateLabel = 'Hari Ini';
                                     } elseif ($msgDate->isSameDay($yesterday)) {
@@ -165,35 +201,103 @@
                                     </div>
                                 @endif
 
-                                <div class="flex flex-col {{ $msg->sender_type === 'staff' ? 'items-end' : 'items-start' }}">
-                                    <div class="max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 shadow-xs relative {{ $msg->sender_type === 'staff' ? 'bg-[#2b4bab] text-white rounded-tr-none' : 'bg-white text-slate-900 rounded-tl-none border border-slate-200' }}">
-                                        <div class="text-[11px] font-extrabold mb-1 {{ $msg->sender_type === 'staff' ? 'text-blue-100 text-right' : 'text-[#2b4bab]' }}">
-                                            {{ $msg->sender_type === 'staff' ? ($msg->sender->name ?? 'Anda (Staf BKPSDM)') : ($konsultasi->nama_pemohon ?? 'ASN Pemohon') }}
+                                <div class="flex flex-col {{ $isStaff ? 'items-end' : 'items-start' }}">
+                                    <div class="max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 shadow-xs relative {{ $isStaff ? 'bg-[#2b4bab] text-white rounded-tr-none' : 'bg-white text-slate-900 rounded-tl-none border border-slate-200' }}">
+                                        <div class="text-[11px] font-extrabold mb-1 {{ $isStaff ? 'text-blue-100 text-right' : 'text-[#2b4bab]' }}">
+                                            {{ $isStaff ? ($mainMsg->sender->name ?? 'Anda (Staf BKPSDM)') : ($konsultasi->nama_pemohon ?? 'ASN Pemohon') }}
                                         </div>
-                                        <div class="text-sm whitespace-pre-line leading-relaxed">
-                                            {{ $msg->message }}
-                                        </div>
-                                        @if($msg->attachment_path)
-                                            <div class="mt-2.5 pt-2 border-t {{ $msg->sender_type === 'staff' ? 'border-white/20' : 'border-slate-200' }}">
-                                                @if($msg->attachment_type === 'image')
-                                                    <a href="{{ $msg->attachment_url }}" target="_blank">
-                                                        <img src="{{ $msg->attachment_url }}" class="max-h-60 rounded-xl object-cover hover:opacity-95 transition border border-slate-200">
-                                                    </a>
-                                                @elseif($msg->attachment_type === 'video')
-                                                    <video controls class="max-h-60 rounded-xl w-full border border-slate-200">
-                                                        <source src="{{ $msg->attachment_url }}">
-                                                    </video>
+                                        @if(trim((string)$mainMsg->message) !== '')
+                                            <div class="text-sm whitespace-pre-line leading-relaxed mb-1.5">
+                                                {{ $mainMsg->message }}
+                                            </div>
+                                        @endif
+
+                                        <!-- Image Grid Gallery (WhatsApp/Telegram Style) -->
+                                        @if($imgCount > 0)
+                                            @php
+                                                $imgUrls = array_values(array_map(function($m) {
+                                                    return $m->attachment_url ?? ('/storage/' . ($m->attachment_path ?? ''));
+                                                }, $imgList));
+                                                $imgUrlsJson = htmlspecialchars(json_encode($imgUrls), ENT_QUOTES, 'UTF-8');
+                                            @endphp
+                                            <div class="mt-1">
+                                                @if($imgCount === 1)
+                                                    <button type="button" onclick="openStaffLightbox({{ $imgUrlsJson }}, 0)" class="block w-full text-left rounded-xl overflow-hidden border border-white/20 cursor-pointer group relative">
+                                                        <img src="{{ $imgUrls[0] }}" alt="Gambar" class="max-h-64 sm:max-h-72 w-full object-cover group-hover:scale-[1.01] transition duration-200">
+                                                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition"></div>
+                                                    </button>
+                                                @elseif($imgCount === 2)
+                                                    <div class="grid grid-cols-2 gap-1 rounded-xl overflow-hidden border border-white/20">
+                                                        @foreach($imgUrls as $idx => $url)
+                                                            <button type="button" onclick="openStaffLightbox({{ $imgUrlsJson }}, {{ $idx }})" class="block h-32 sm:h-36 w-full cursor-pointer group relative overflow-hidden text-left">
+                                                                <img src="{{ $url }}" class="h-full w-full object-cover group-hover:scale-105 transition duration-200">
+                                                                <div class="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition"></div>
+                                                            </button>
+                                                        @endforeach
+                                                    </div>
+                                                @elseif($imgCount === 3)
+                                                    <div class="grid grid-cols-2 gap-1 rounded-xl overflow-hidden border border-white/20">
+                                                        <button type="button" onclick="openStaffLightbox({{ $imgUrlsJson }}, 0)" class="block row-span-2 h-full w-full cursor-pointer group relative overflow-hidden text-left">
+                                                            <img src="{{ $imgUrls[0] }}" class="h-full w-full object-cover group-hover:scale-105 transition duration-200">
+                                                            <div class="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition"></div>
+                                                        </button>
+                                                        <button type="button" onclick="openStaffLightbox({{ $imgUrlsJson }}, 1)" class="block h-20 sm:h-24 w-full cursor-pointer group relative overflow-hidden text-left">
+                                                            <img src="{{ $imgUrls[1] }}" class="h-full w-full object-cover group-hover:scale-105 transition duration-200">
+                                                            <div class="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition"></div>
+                                                        </button>
+                                                        <button type="button" onclick="openStaffLightbox({{ $imgUrlsJson }}, 2)" class="block h-20 sm:h-24 w-full cursor-pointer group relative overflow-hidden text-left">
+                                                            <img src="{{ $imgUrls[2] }}" class="h-full w-full object-cover group-hover:scale-105 transition duration-200">
+                                                            <div class="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition"></div>
+                                                        </button>
+                                                    </div>
                                                 @else
-                                                    <a href="{{ $msg->attachment_url }}" target="_blank" class="inline-flex items-center gap-2 p-2 bg-slate-100 rounded-xl text-xs text-[#2b4bab] font-bold hover:bg-slate-200 transition border border-slate-200">
-                                                        <svg class="w-4 h-4 text-[#2b4bab]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                                                        <span>Unduh Lampiran Dokumen</span>
-                                                    </a>
+                                                    <div class="grid grid-cols-2 gap-1 rounded-xl overflow-hidden border border-white/20">
+                                                        @foreach(array_slice($imgUrls, 0, 3) as $idx => $url)
+                                                            <button type="button" onclick="openStaffLightbox({{ $imgUrlsJson }}, {{ $idx }})" class="block h-24 sm:h-28 w-full cursor-pointer group relative overflow-hidden text-left">
+                                                                <img src="{{ $url }}" class="h-full w-full object-cover group-hover:scale-105 transition duration-200">
+                                                                <div class="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition"></div>
+                                                            </button>
+                                                        @endforeach
+                                                        <button type="button" onclick="openStaffLightbox({{ $imgUrlsJson }}, 3)" class="relative block h-24 sm:h-28 w-full cursor-pointer group overflow-hidden text-left">
+                                                            <img src="{{ $imgUrls[3] }}" class="h-full w-full object-cover group-hover:scale-105 transition duration-200">
+                                                            @if($imgCount > 4)
+                                                                <div class="absolute inset-0 bg-black/65 group-hover:bg-black/75 backdrop-blur-xs flex flex-col items-center justify-center text-white font-extrabold text-base sm:text-lg transition">
+                                                                    <span>+{{ $imgCount - 3 }}</span>
+                                                                    <span class="text-[9px] text-slate-200 font-bold uppercase tracking-wider">Foto</span>
+                                                                </div>
+                                                            @else
+                                                                <div class="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition flex items-center justify-center">
+                                                                    <svg class="w-4 h-4 text-white/70 group-hover:scale-125 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+                                                                </div>
+                                                            @endif
+                                                        </button>
+                                                    </div>
                                                 @endif
                                             </div>
                                         @endif
-                                        <div class="flex items-center justify-end gap-1 text-[10px] {{ $msg->sender_type === 'staff' ? 'text-blue-100' : 'text-slate-400' }} mt-1.5">
-                                            <span>{{ $msg->created_at->format('H:i') }}</span>
-                                            @if($msg->sender_type === 'staff')
+
+                                        <!-- Video Attachment (if any) -->
+                                        @if($group['isVideo'])
+                                            <div class="mt-2.5 pt-2 border-t {{ $isStaff ? 'border-white/20' : 'border-slate-200' }}">
+                                                <video controls class="max-h-60 rounded-xl w-full border border-slate-200">
+                                                    <source src="{{ $mainMsg->attachment_url ?? ('/storage/' . $mainMsg->attachment_path) }}">
+                                                </video>
+                                            </div>
+                                        @endif
+
+                                        <!-- Document Attachment (if any) -->
+                                        @if($group['isOtherDoc'])
+                                            <div class="mt-2.5 pt-2 border-t {{ $isStaff ? 'border-white/20' : 'border-slate-200' }}">
+                                                <a href="{{ $mainMsg->attachment_url ?? ('/storage/' . $mainMsg->attachment_path) }}" target="_blank" class="inline-flex items-center gap-2 p-2 bg-slate-100 rounded-xl text-xs text-[#2b4bab] font-bold hover:bg-slate-200 transition border border-slate-200">
+                                                    <svg class="w-4 h-4 text-[#2b4bab]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                                    <span>Unduh Lampiran Dokumen</span>
+                                                </a>
+                                            </div>
+                                        @endif
+
+                                        <div class="flex items-center justify-end gap-1 text-[10px] {{ $isStaff ? 'text-blue-100' : 'text-slate-400' }} mt-1.5">
+                                            <span>{{ $latestMsg->created_at->format('H:i') }}</span>
+                                            @if($isStaff)
                                                 <span class="font-bold text-white">✓✓</span>
                                             @endif
                                         </div>
@@ -207,18 +311,19 @@
                     @if($konsultasi->staff_id === Auth::id() && $konsultasi->status !== 'closed')
                         <form id="chatSubmitForm" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2.5">
                             @csrf
-                            <label class="cursor-pointer p-2.5 rounded-full hover:bg-slate-100 text-slate-500 hover:text-[#2b4bab] transition shrink-0" title="Lampirkan Dokumen/Foto">
+                            <label class="cursor-pointer p-2.5 rounded-full hover:bg-slate-100 text-slate-500 hover:text-[#2b4bab] transition shrink-0 relative" title="Lampirkan Beberapa Gambar / Dokumen (Maks. 50MB)">
                                 <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
-                                <input type="file" id="attachmentInput" name="attachment" class="hidden" onchange="updateFileName(this)">
+                                <input type="file" id="attachmentInput" name="attachments[]" multiple accept="image/*,video/*,.pdf,.doc,.docx" class="hidden" onchange="updateFilePreview(this)">
                             </label>
 
-                            <div id="filePreview" class="hidden px-3 py-1 bg-blue-50 text-[#2b4bab] text-xs font-bold rounded-lg border border-blue-200 truncate max-w-[150px]">
-                                <span id="fileName">📎 Lampiran</span>
+                            <div id="filePreview" class="hidden flex items-center gap-1.5 bg-blue-50 text-[#2b4bab] px-2.5 py-1 rounded-xl border border-blue-200 text-xs font-bold shrink-0 max-w-[150px]">
+                                <span id="fileName" class="truncate">📎 Lampiran</span>
+                                <button type="button" onclick="clearAttachments()" class="w-4 h-4 rounded-full bg-red-100 hover:bg-red-500 text-red-600 hover:text-white flex items-center justify-center text-[9px] font-bold transition shrink-0 cursor-pointer" title="Hapus">✕</button>
                             </div>
 
                             <input type="text" id="messageInput" name="message" placeholder="Ketik balasan pesan untuk ASN..." class="flex-1 rounded-xl border-slate-200 text-sm p-3 focus:ring-[#2b4bab] focus:border-[#2b4bab]" autocomplete="off">
                             
-                            <button type="submit" id="sendBtn" class="px-5 py-3 bg-[#2b4bab] hover:bg-[#223d8f] text-white font-extrabold text-xs rounded-xl shadow-md transition flex items-center gap-1.5 shrink-0">
+                            <button type="submit" id="sendBtn" class="px-5 py-3 bg-[#2b4bab] hover:bg-[#223d8f] text-white font-extrabold text-xs rounded-xl shadow-md transition flex items-center gap-1.5 shrink-0 cursor-pointer">
                                 <span>Kirim</span>
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
                             </button>
@@ -234,6 +339,61 @@
                     @endif
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- WhatsApp-Style Fullscreen Image Lightbox Modal for Staff -->
+    <div id="staffLightboxModal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col justify-between select-none">
+        <!-- Top Controls Bar -->
+        <div class="flex items-center justify-between p-4 bg-gradient-to-b from-black/80 to-transparent text-white z-20">
+            <div class="flex items-center gap-3">
+                <button type="button" onclick="closeStaffLightbox()" class="p-2 rounded-full hover:bg-white/10 text-white/80 hover:text-white transition cursor-pointer" title="Tutup (Esc)">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                </button>
+                <div id="staffLightboxCounter" class="text-sm font-semibold tracking-wide">
+                    1 / 1
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Zoom Toggle -->
+                <button type="button" onclick="toggleStaffLightboxZoom()" class="p-2.5 rounded-full hover:bg-white/10 text-white/80 hover:text-white transition cursor-pointer" title="Zoom In/Out">
+                    <svg id="staffZoomIcon" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"/></svg>
+                </button>
+
+                <!-- Download Button -->
+                <a id="staffLightboxDownload" href="#" target="_blank" download class="p-2.5 rounded-full hover:bg-white/10 text-white/80 hover:text-white transition no-underline flex items-center justify-center" title="Unduh Gambar">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                </a>
+
+                <!-- Close Button -->
+                <button type="button" onclick="closeStaffLightbox()" class="p-2.5 rounded-full hover:bg-white/10 text-white/80 hover:text-white transition cursor-pointer" title="Tutup (Esc)">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Image Container -->
+        <div class="flex-1 flex items-center justify-center p-2 sm:p-6 relative overflow-hidden" onclick="if(event.target === this) closeStaffLightbox()">
+            <!-- Left Arrow (Prev) -->
+            <button type="button" id="staffLightboxPrevBtn" onclick="staffLightboxPrev()" class="absolute left-3 sm:left-6 z-20 w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-black/40 hover:bg-black/70 border border-white/20 text-white flex items-center justify-center transition cursor-pointer shadow-lg backdrop-blur-xs">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+
+            <!-- Active Image -->
+            <div id="staffLightboxZoomContainer" class="max-w-full max-h-full flex items-center justify-center overflow-auto transition-transform duration-200">
+                <img id="staffLightboxImg" src="" alt="Preview Foto" class="max-h-[75vh] sm:max-h-[82vh] max-w-[92vw] object-contain rounded-lg shadow-2xl transition duration-200 pointer-events-auto">
+            </div>
+
+            <!-- Right Arrow (Next) -->
+            <button type="button" id="staffLightboxNextBtn" onclick="staffLightboxNext()" class="absolute right-3 sm:right-6 z-20 w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-black/40 hover:bg-black/70 border border-white/20 text-white flex items-center justify-center transition cursor-pointer shadow-lg backdrop-blur-xs">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+        </div>
+
+        <!-- Bottom Thumbnails Strip (WhatsApp style) -->
+        <div id="staffLightboxThumbnails" class="p-3 bg-gradient-to-t from-black/80 to-transparent flex items-center justify-center gap-2 overflow-x-auto z-20">
+            <!-- Dynamic Thumbnails Rendered by JS -->
         </div>
     </div>
 
@@ -312,15 +472,125 @@
         const fetchUrl = "{{ route('staff.konsultasi.messages', $konsultasi->id) }}";
         const csrfToken = "{{ csrf_token() }}";
         const currentStaffName = "{{ Auth::user()->name }}";
+        const asnName = "{{ $konsultasi->nama_pemohon ?? ($konsultasi->asn->name ?? 'ASN Pemohon') }}";
 
-        function updateFileName(input) {
+        // Lightbox Controller
+        let staffLightboxImages = [];
+        let staffLightboxCurrentIndex = 0;
+        let staffLightboxZoomed = false;
+
+        function openStaffLightbox(images, index = 0) {
+            if (typeof images === 'string') {
+                try { images = JSON.parse(images); } catch(e) { images = [images]; }
+            }
+            if (!Array.isArray(images) || images.length === 0) return;
+
+            staffLightboxImages = images;
+            staffLightboxCurrentIndex = Math.max(0, Math.min(index, images.length - 1));
+            staffLightboxZoomed = false;
+            
+            updateStaffLightboxUI();
+            const modal = document.getElementById('staffLightboxModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeStaffLightbox() {
+            const modal = document.getElementById('staffLightboxModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+            staffLightboxZoomed = false;
+            document.getElementById('staffLightboxZoomContainer').style.transform = 'scale(1)';
+        }
+
+        function staffLightboxNext() {
+            if (staffLightboxCurrentIndex < staffLightboxImages.length - 1) {
+                staffLightboxCurrentIndex++;
+                staffLightboxZoomed = false;
+                updateStaffLightboxUI();
+            }
+        }
+
+        function staffLightboxPrev() {
+            if (staffLightboxCurrentIndex > 0) {
+                staffLightboxCurrentIndex--;
+                staffLightboxZoomed = false;
+                updateStaffLightboxUI();
+            }
+        }
+
+        function toggleStaffLightboxZoom() {
+            staffLightboxZoomed = !staffLightboxZoomed;
+            document.getElementById('staffLightboxZoomContainer').style.transform = staffLightboxZoomed ? 'scale(1.75)' : 'scale(1)';
+        }
+
+        function updateStaffLightboxUI() {
+            const currentUrl = staffLightboxImages[staffLightboxCurrentIndex];
+            const imgEl = document.getElementById('staffLightboxImg');
+            const counterEl = document.getElementById('staffLightboxCounter');
+            const downloadEl = document.getElementById('staffLightboxDownload');
+            const prevBtn = document.getElementById('staffLightboxPrevBtn');
+            const nextBtn = document.getElementById('staffLightboxNextBtn');
+            const thumbContainer = document.getElementById('staffLightboxThumbnails');
+
+            imgEl.src = currentUrl;
+            counterEl.textContent = `${staffLightboxCurrentIndex + 1} / ${staffLightboxImages.length}`;
+            downloadEl.href = currentUrl;
+
+            document.getElementById('staffLightboxZoomContainer').style.transform = 'scale(1)';
+
+            prevBtn.style.display = (staffLightboxImages.length > 1 && staffLightboxCurrentIndex > 0) ? 'flex' : 'none';
+            nextBtn.style.display = (staffLightboxImages.length > 1 && staffLightboxCurrentIndex < staffLightboxImages.length - 1) ? 'flex' : 'none';
+
+            if (staffLightboxImages.length > 1) {
+                thumbContainer.style.display = 'flex';
+                let thumbsHtml = '';
+                staffLightboxImages.forEach((url, idx) => {
+                    const isActive = idx === staffLightboxCurrentIndex;
+                    thumbsHtml += `
+                        <button type="button" onclick="staffLightboxCurrentIndex = ${idx}; updateStaffLightboxUI();" 
+                            class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg overflow-hidden shrink-0 transition-all duration-150 cursor-pointer border border-white/20 ${isActive ? 'ring-2 ring-blue-500 opacity-100 scale-105' : 'opacity-50 hover:opacity-80 scale-100'}">
+                            <img src="${url}" class="w-full h-full object-cover">
+                        </button>
+                    `;
+                });
+                thumbContainer.innerHTML = thumbsHtml;
+            } else {
+                thumbContainer.style.display = 'none';
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('staffLightboxModal');
+            if (modal && !modal.classList.contains('hidden')) {
+                if (e.key === 'Escape') closeStaffLightbox();
+                if (e.key === 'ArrowRight') staffLightboxNext();
+                if (e.key === 'ArrowLeft') staffLightboxPrev();
+            }
+        });
+
+        function updateFilePreview(input) {
             const filePreview = document.getElementById('filePreview');
             const fileName = document.getElementById('fileName');
-            if (input.files && input.files[0]) {
-                fileName.textContent = '📎 ' + input.files[0].name;
+            if (input.files && input.files.length > 0) {
+                fileName.textContent = input.files.length === 1 ? '📎 1 Berkas' : `📎 ${input.files.length} Berkas`;
                 filePreview.classList.remove('hidden');
+                filePreview.classList.add('flex');
             } else {
                 filePreview.classList.add('hidden');
+                filePreview.classList.remove('flex');
+            }
+        }
+
+        function clearAttachments() {
+            const fileInput = document.getElementById('attachmentInput');
+            if (fileInput) fileInput.value = '';
+            const filePreview = document.getElementById('filePreview');
+            if (filePreview) {
+                filePreview.classList.add('hidden');
+                filePreview.classList.remove('flex');
             }
         }
 
@@ -368,8 +638,7 @@
                     const data = await response.json();
                     if (data.status) {
                         msgInput.value = '';
-                        fileInput.value = '';
-                        document.getElementById('filePreview').classList.add('hidden');
+                        clearAttachments();
                         await fetchMessages();
                         scrollToBottom();
                     } else {
@@ -384,12 +653,13 @@
             });
         }
 
-        // Real-time Polling for Incoming Messages
+        // Real-time Polling for Incoming Messages with WhatsApp-Style Grouping
         let lastMessageFingerprint = '';
+        let lastMessageCount = 0;
         const isCurrentActiveStaff = @json($konsultasi->staff_id === Auth::id());
         
         async function fetchMessages() {
-            if (!isCurrentActiveStaff) return; // Staf A (pengalih) tidak perlu polling real-time lagi
+            if (!isCurrentActiveStaff) return;
 
             try {
                 const res = await fetch(fetchUrl, {
@@ -402,6 +672,39 @@
                         return;
                     }
                     lastMessageFingerprint = fingerprint;
+
+                    // Group messages like WhatsApp
+                    const grouped = [];
+                    let currentGrp = null;
+
+                    data.messages.forEach(msg => {
+                        const path = msg.attachment_path || '';
+                        const ext = path.split('.').pop().toLowerCase();
+                        const isImg = !!path && (msg.attachment_type === 'image' || ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(ext));
+                        const isVideo = !!path && (msg.attachment_type === 'video' || ['mp4', 'webm', 'mov', 'avi', 'mkv'].includes(ext));
+                        const isOtherDoc = !!path && !isImg && !isVideo;
+                        const hasNoText = !msg.message || msg.message.trim() === '';
+
+                        const storageUrl = msg.attachment_url || (path.startsWith('http') ? path : ('/storage/' + path));
+
+                        if (isImg && hasNoText && currentGrp && currentGrp.sender_type === msg.sender_type && currentGrp.images.length > 0) {
+                            currentGrp.images.push(storageUrl);
+                            currentGrp.latest_msg = msg;
+                        } else {
+                            if (currentGrp) grouped.push(currentGrp);
+                            currentGrp = {
+                                main_msg: msg,
+                                latest_msg: msg,
+                                sender_type: msg.sender_type,
+                                sender_name: msg.sender ? msg.sender.name : null,
+                                images: isImg ? [storageUrl] : [],
+                                isVideo: isVideo,
+                                isOtherDoc: isOtherDoc,
+                                storageUrl: storageUrl
+                            };
+                        }
+                    });
+                    if (currentGrp) grouped.push(currentGrp);
 
                     const messagesList = document.getElementById('messagesList');
                     let html = '';
@@ -425,10 +728,13 @@
                         }
                     }
 
-                    data.messages.forEach(msg => {
-                        const isStaff = msg.sender_type === 'staff';
-                        const senderName = isStaff ? (msg.sender ? msg.sender.name : 'Anda (Staf BKPSDM)') : '{{ $konsultasi->nama_pemohon ?? "ASN Pemohon" }}';
-                        const dateLabel = getChatDateLabel(msg.created_at);
+                    // Window global storage for dynamically rendered message image groups
+                    window._chatImageGroups = window._chatImageGroups || {};
+
+                    grouped.forEach((grp, grpIdx) => {
+                        const isStaff = grp.sender_type === 'staff';
+                        const senderDisplayName = isStaff ? (grp.sender_name || 'Anda (Staf BKPSDM)') : asnName;
+                        const dateLabel = getChatDateLabel(grp.main_msg.created_at);
 
                         if (dateLabel !== lastDateLabel) {
                             lastDateLabel = dateLabel;
@@ -440,41 +746,116 @@
                                 </div>
                             `;
                         }
-                        
-                        let attachmentHtml = '';
-                        if (msg.attachment_url || msg.attachment_path) {
-                            const storageUrl = msg.attachment_url || ("/storage/" + msg.attachment_path);
-                            if (msg.attachment_type === 'image') {
-                                attachmentHtml = `<div class="mt-2.5 pt-2 border-t ${isStaff ? 'border-white/20' : 'border-slate-200'}">
-                                    <a href="${storageUrl}" target="_blank">
-                                        <img src="${storageUrl}" class="max-h-48 rounded-xl object-cover hover:opacity-95 transition border border-slate-200">
-                                    </a>
-                                </div>`;
-                            } else if (msg.attachment_type === 'video') {
-                                attachmentHtml = `<div class="mt-2.5 pt-2 border-t ${isStaff ? 'border-white/20' : 'border-slate-200'}">
-                                    <video controls class="max-h-48 rounded-xl w-full border border-slate-200"><source src="${storageUrl}"></video>
-                                </div>`;
-                            } else {
-                                attachmentHtml = `<div class="mt-2.5 pt-2 border-t ${isStaff ? 'border-white/20' : 'border-slate-200'}">
-                                    <a href="${storageUrl}" target="_blank" class="inline-flex items-center gap-2 p-2 bg-slate-100 rounded-xl text-xs text-[#0088CC] font-bold hover:bg-slate-200 transition border border-slate-200">
-                                        📎 Unduh Lampiran Dokumen
-                                    </a>
-                                </div>`;
-                            }
+
+                        // Save image group to window cache
+                        window._chatImageGroups[grpIdx] = grp.images;
+
+                        let imgGridHtml = '';
+                        const imgCount = grp.images.length;
+                        if (imgCount === 1) {
+                            imgGridHtml = `
+                                <div class="mt-1">
+                                    <button type="button" onclick="openStaffLightbox(window._chatImageGroups[${grpIdx}], 0)" class="block w-full text-left rounded-xl overflow-hidden border border-white/20 cursor-pointer group relative">
+                                        <img src="${grp.images[0]}" alt="Gambar" class="max-h-64 sm:max-h-72 w-full object-cover group-hover:scale-[1.01] transition duration-200">
+                                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition"></div>
+                                    </button>
+                                </div>
+                            `;
+                        } else if (imgCount === 2) {
+                            imgGridHtml = `
+                                <div class="mt-1 grid grid-cols-2 gap-1 rounded-xl overflow-hidden border border-white/20">
+                                    <button type="button" onclick="openStaffLightbox(window._chatImageGroups[${grpIdx}], 0)" class="block h-32 sm:h-36 w-full cursor-pointer group relative overflow-hidden text-left">
+                                        <img src="${grp.images[0]}" class="h-full w-full object-cover group-hover:scale-105 transition duration-200">
+                                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition"></div>
+                                    </button>
+                                    <button type="button" onclick="openStaffLightbox(window._chatImageGroups[${grpIdx}], 1)" class="block h-32 sm:h-36 w-full cursor-pointer group relative overflow-hidden text-left">
+                                        <img src="${grp.images[1]}" class="h-full w-full object-cover group-hover:scale-105 transition duration-200">
+                                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition"></div>
+                                    </button>
+                                </div>
+                            `;
+                        } else if (imgCount === 3) {
+                            imgGridHtml = `
+                                <div class="mt-1 grid grid-cols-2 gap-1 rounded-xl overflow-hidden border border-white/20">
+                                    <button type="button" onclick="openStaffLightbox(window._chatImageGroups[${grpIdx}], 0)" class="block row-span-2 h-full w-full cursor-pointer group relative overflow-hidden text-left">
+                                        <img src="${grp.images[0]}" class="h-full w-full object-cover group-hover:scale-105 transition duration-200">
+                                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition"></div>
+                                    </button>
+                                    <button type="button" onclick="openStaffLightbox(window._chatImageGroups[${grpIdx}], 1)" class="block h-20 sm:h-24 w-full cursor-pointer group relative overflow-hidden text-left">
+                                        <img src="${grp.images[1]}" class="h-full w-full object-cover group-hover:scale-105 transition duration-200">
+                                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition"></div>
+                                    </button>
+                                    <button type="button" onclick="openStaffLightbox(window._chatImageGroups[${grpIdx}], 2)" class="block h-20 sm:h-24 w-full cursor-pointer group relative overflow-hidden text-left">
+                                        <img src="${grp.images[2]}" class="h-full w-full object-cover group-hover:scale-105 transition duration-200">
+                                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition"></div>
+                                    </button>
+                                </div>
+                            `;
+                        } else if (imgCount >= 4) {
+                            const extra = imgCount - 3;
+                            imgGridHtml = `
+                                <div class="mt-1 grid grid-cols-2 gap-1 rounded-xl overflow-hidden border border-white/20">
+                                    <button type="button" onclick="openStaffLightbox(window._chatImageGroups[${grpIdx}], 0)" class="block h-24 sm:h-28 w-full cursor-pointer group relative overflow-hidden text-left">
+                                        <img src="${grp.images[0]}" class="h-full w-full object-cover group-hover:scale-105 transition duration-200">
+                                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition"></div>
+                                    </button>
+                                    <button type="button" onclick="openStaffLightbox(window._chatImageGroups[${grpIdx}], 1)" class="block h-24 sm:h-28 w-full cursor-pointer group relative overflow-hidden text-left">
+                                        <img src="${grp.images[1]}" class="h-full w-full object-cover group-hover:scale-105 transition duration-200">
+                                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition"></div>
+                                    </button>
+                                    <button type="button" onclick="openStaffLightbox(window._chatImageGroups[${grpIdx}], 2)" class="block h-24 sm:h-28 w-full cursor-pointer group relative overflow-hidden text-left">
+                                        <img src="${grp.images[2]}" class="h-full w-full object-cover group-hover:scale-105 transition duration-200">
+                                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition"></div>
+                                    </button>
+                                    <button type="button" onclick="openStaffLightbox(window._chatImageGroups[${grpIdx}], 3)" class="relative block h-24 sm:h-28 w-full cursor-pointer group overflow-hidden text-left">
+                                        <img src="${grp.images[3]}" class="h-full w-full object-cover group-hover:scale-105 transition duration-200">
+                                        ${imgCount > 4 ? `
+                                            <div class="absolute inset-0 bg-black/65 group-hover:bg-black/75 backdrop-blur-xs flex flex-col items-center justify-center text-white font-extrabold text-base sm:text-lg transition">
+                                                <span>+${extra}</span>
+                                                <span class="text-[9px] text-slate-200 font-bold uppercase tracking-wider">Foto</span>
+                                            </div>
+                                        ` : `
+                                            <div class="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition flex items-center justify-center">
+                                                <svg class="w-4 h-4 text-white/70 group-hover:scale-125 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+                                            </div>
+                                        `}
+                                    </button>
+                                </div>
+                            `;
                         }
 
-                        const createdTime = new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+                        let videoHtml = grp.isVideo ? `
+                            <div class="mt-2.5 pt-2 border-t ${isStaff ? 'border-white/20' : 'border-slate-200'}">
+                                <video controls class="max-h-60 rounded-xl w-full border border-slate-200"><source src="${grp.storageUrl}"></video>
+                            </div>
+                        ` : '';
+
+                        let docHtml = grp.isOtherDoc ? `
+                            <div class="mt-2.5 pt-2 border-t ${isStaff ? 'border-white/20' : 'border-slate-200'}">
+                                <a href="${grp.storageUrl}" target="_blank" class="inline-flex items-center gap-2 p-2 bg-slate-100 rounded-xl text-xs text-[#2b4bab] font-bold hover:bg-slate-200 transition border border-slate-200">
+                                    <svg class="w-4 h-4 text-[#2b4bab]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                    <span>Unduh Lampiran Dokumen</span>
+                                </a>
+                            </div>
+                        ` : '';
+
+                        const createdTime = new Date(grp.latest_msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+                        const textMsg = (grp.main_msg.message && grp.main_msg.message.trim() !== '') ? `
+                            <div class="text-sm whitespace-pre-line leading-relaxed mb-1.5">
+                                ${grp.main_msg.message}
+                            </div>
+                        ` : '';
 
                         html += `
                             <div class="flex flex-col ${isStaff ? 'items-end' : 'items-start'}">
                                 <div class="max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 shadow-xs relative ${isStaff ? 'bg-[#2b4bab] text-white rounded-tr-none' : 'bg-white text-slate-900 rounded-tl-none border border-slate-200'}">
                                     <div class="text-[11px] font-extrabold mb-1 ${isStaff ? 'text-blue-100 text-right' : 'text-[#2b4bab]'}">
-                                        ${senderName}
+                                        ${senderDisplayName}
                                     </div>
-                                    <div class="text-sm whitespace-pre-line leading-relaxed">
-                                        ${msg.message || ''}
-                                    </div>
-                                    ${attachmentHtml}
+                                    ${textMsg}
+                                    ${imgGridHtml}
+                                    ${videoHtml}
+                                    ${docHtml}
                                     <div class="flex items-center justify-end gap-1 text-[10px] ${isStaff ? 'text-blue-100' : 'text-slate-400'} mt-1.5">
                                         <span>${createdTime}</span>
                                         ${isStaff ? '<span class="font-bold text-white">✓✓</span>' : ''}
