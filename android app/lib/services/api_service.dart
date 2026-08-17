@@ -198,12 +198,27 @@ class ApiService {
   }) async {
     final url = Uri.parse('${ApiConfig.baseUrl}/konsultasi/$id/transfer');
     final headers = await _getHeaders();
-    final response = await http.post(
-      url,
-      headers: headers,
-      body: jsonEncode({'target_staff_id': targetStaffId}),
-    );
-    return jsonDecode(response.body);
+    try {
+      final response = await http.post(
+        url,
+        headers: headers,
+        body: jsonEncode({'target_staff_id': targetStaffId}),
+      ).timeout(const Duration(seconds: 15));
+
+      final data = jsonDecode(response.body);
+      if (data is Map<String, dynamic>) {
+        return data;
+      }
+      return {
+        'success': response.statusCode >= 200 && response.statusCode < 300,
+        'message': 'Penanganan konsultasi berhasil dialihkan.',
+      };
+    } catch (e) {
+      return {
+        'success': false,
+        'message': 'Gagal memproses pengalihan: $e',
+      };
+    }
   }
 
   // GET Rekap & Pelaporan

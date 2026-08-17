@@ -139,7 +139,32 @@
 
                         <!-- Chat Messages List (Dynamic AJAX Payload) -->
                         <div id="messagesList" class="space-y-3.5">
+                            @php
+                                $lastDateLabel = null;
+                                $today = \Carbon\Carbon::today('Asia/Jakarta');
+                                $yesterday = \Carbon\Carbon::yesterday('Asia/Jakarta');
+                            @endphp
                             @foreach($messages as $msg)
+                                @php
+                                    $msgDate = $msg->created_at->copy()->timezone('Asia/Jakarta');
+                                    if ($msgDate->isSameDay($today)) {
+                                        $dateLabel = 'Hari Ini';
+                                    } elseif ($msgDate->isSameDay($yesterday)) {
+                                        $dateLabel = 'Kemarin';
+                                    } else {
+                                        $dateLabel = $msgDate->translatedFormat('d F Y');
+                                    }
+                                @endphp
+
+                                @if($dateLabel !== $lastDateLabel)
+                                    @php $lastDateLabel = $dateLabel; @endphp
+                                    <div class="flex justify-center my-3">
+                                        <span class="px-3.5 py-1 bg-slate-700/80 backdrop-blur-md text-white text-[11px] font-bold rounded-full shadow-xs tracking-wide">
+                                            {{ $dateLabel }}
+                                        </span>
+                                    </div>
+                                @endif
+
                                 <div class="flex flex-col {{ $msg->sender_type === 'staff' ? 'items-end' : 'items-start' }}">
                                     <div class="max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 shadow-xs relative {{ $msg->sender_type === 'staff' ? 'bg-[#2b4bab] text-white rounded-tr-none' : 'bg-white text-slate-900 rounded-tl-none border border-slate-200' }}">
                                         <div class="text-[11px] font-extrabold mb-1 {{ $msg->sender_type === 'staff' ? 'text-blue-100 text-right' : 'text-[#2b4bab]' }}">
@@ -380,10 +405,41 @@
 
                     const messagesList = document.getElementById('messagesList');
                     let html = '';
+                    let lastDateLabel = null;
+
+                    function getChatDateLabel(dateStr) {
+                        if (!dateStr) return 'Hari Ini';
+                        const msgDate = new Date(dateStr);
+                        const now = new Date();
+                        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                        const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+                        const target = new Date(msgDate.getFullYear(), msgDate.getMonth(), msgDate.getDate());
+                        
+                        if (target.getTime() === today.getTime()) {
+                            return 'Hari Ini';
+                        } else if (target.getTime() === yesterday.getTime()) {
+                            return 'Kemarin';
+                        } else {
+                            const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+                            return `${target.getDate()} ${months[target.getMonth()]} ${target.getFullYear()}`;
+                        }
+                    }
 
                     data.messages.forEach(msg => {
                         const isStaff = msg.sender_type === 'staff';
                         const senderName = isStaff ? (msg.sender ? msg.sender.name : 'Anda (Staf BKPSDM)') : '{{ $konsultasi->nama_pemohon ?? "ASN Pemohon" }}';
+                        const dateLabel = getChatDateLabel(msg.created_at);
+
+                        if (dateLabel !== lastDateLabel) {
+                            lastDateLabel = dateLabel;
+                            html += `
+                                <div class="flex justify-center my-3">
+                                    <span class="px-3.5 py-1 bg-slate-700/80 backdrop-blur-md text-white text-[11px] font-bold rounded-full shadow-xs tracking-wide">
+                                        ${dateLabel}
+                                    </span>
+                                </div>
+                            `;
+                        }
                         
                         let attachmentHtml = '';
                         if (msg.attachment_url || msg.attachment_path) {
@@ -428,9 +484,14 @@
                         `;
                     });
 
+                    const container = document.getElementById('staffChatContainer');
+                    const isNearBottom = container ? (container.scrollHeight - container.scrollTop - container.clientHeight < 150) : true;
+
                     messagesList.innerHTML = html;
                     if (data.messages.length > lastMessageCount) {
-                        scrollToBottom();
+                        if (isNearBottom) {
+                            scrollToBottom();
+                        }
                         lastMessageCount = data.messages.length;
                     }
                 }
@@ -439,10 +500,25 @@
             }
         }
 
+        function scrollToBottom() {
+            const container = document.getElementById('staffChatContainer');
+            if (container) {
+                container.scrollTop = container.scrollHeight;
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             scrollToBottom();
+            setTimeout(scrollToBottom, 50);
+            setTimeout(scrollToBottom, 200);
+            setTimeout(scrollToBottom, 500);
             toggleScheduleFields();
             setInterval(fetchMessages, 2000);
+        });
+
+        window.addEventListener('load', () => {
+            scrollToBottom();
+            setTimeout(scrollToBottom, 150);
         });
     </script>
 </x-app-layout>

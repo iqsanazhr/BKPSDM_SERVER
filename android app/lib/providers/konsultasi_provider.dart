@@ -190,6 +190,15 @@ class KonsultasiProvider with ChangeNotifier {
     return false;
   }
 
+  void clearData() {
+    stopChatPolling();
+    _stats = {};
+    _konsultasiList = [];
+    _activeKonsultasi = null;
+    _activeMessages = [];
+    notifyListeners();
+  }
+
   @override
   void dispose() {
     stopChatPolling();

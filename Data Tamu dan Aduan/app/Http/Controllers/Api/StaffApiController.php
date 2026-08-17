@@ -446,7 +446,7 @@ class StaffApiController extends Controller
             ]);
         }
 
-        if ($konsultasi->status === 'submitted') {
+        if ($konsultasi->status === 'submitted' || $konsultasi->status === 'transferred') {
             $konsultasi->update([
                 'status' => 'in_chat',
                 'staff_id' => $konsultasi->staff_id ?? $user->id,
@@ -602,10 +602,18 @@ class StaffApiController extends Controller
             'message' => $transferText,
         ]);
 
-        // Kirim notifikasi WA ke Staf Baru
-        if ($newStaff->no_hp) {
+        // Kirim notifikasi WA ke Staf Baru (jika ada nomor / wa_id)
+        $targetPhone = $newStaff->wa_id ?? $newStaff->no_hp;
+        if ($targetPhone) {
             try {
-                $baseUrl = rtrim(config('services.wa_bot.url', 'http://127.0.0.1:3000'), '/');
+                if (!str_contains($targetPhone, '@')) {
+                    $targetPhone = preg_replace('/[^0-9]/', '', $targetPhone);
+                    if (str_starts_with($targetPhone, '0')) {
+                        $targetPhone = '62' . substr($targetPhone, 1);
+                    }
+                }
+
+                $baseUrl = rtrim(config('services.wa_bot.url') ?: env('WA_BOT_URL', 'http://127.0.0.1:3000'), '/');
                 $waUrl = "{$baseUrl}/send";
                 $waText = "🔔 *PENGALIHAN KONSULTASI BARU*\n\n" .
                     "Yth. " . $newStaff->name . ",\n" .
@@ -613,10 +621,10 @@ class StaffApiController extends Controller
                     "Mohon segera ditindaklanjuti melalui Dashboard Admin BKPSDM.";
 
                 \Illuminate\Support\Facades\Http::timeout(3)->post($waUrl, [
-                    'target' => $newStaff->no_hp,
+                    'target' => $targetPhone,
                     'message' => $waText,
                 ]);
-            } catch (\Exception $e) {
+            } catch (\Throwable $e) {
                 \Log::warning("Gagal kirim WA pengalihan: " . $e->getMessage());
             }
         }

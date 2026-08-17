@@ -25,6 +25,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
   final ImagePicker _picker = ImagePicker();
   final List<File> _selectedFiles = [];
   bool _showTicketDetail = false;
+  int _lastMessageCount = 0;
+  bool _isFirstLoad = true;
 
   @override
   void initState() {
@@ -44,13 +46,25 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     super.dispose();
   }
 
-  void _scrollToBottom() {
+  bool _isNearBottom() {
+    if (!_scrollController.hasClients) return true;
+    final maxScroll = _scrollController.position.maxScrollExtent;
+    final currentScroll = _scrollController.position.pixels;
+    return (maxScroll - currentScroll) <= 150;
+  }
+
+  void _scrollToBottom({bool immediate = false}) {
     if (_scrollController.hasClients) {
-      _scrollController.animateTo(
-        _scrollController.position.maxScrollExtent,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOut,
-      );
+      final target = _scrollController.position.maxScrollExtent;
+      if (immediate) {
+        _scrollController.jumpTo(target);
+      } else {
+        _scrollController.animateTo(
+          target,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+        );
+      }
     }
   }
 
@@ -234,9 +248,11 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
       }
 
       int? selectedStaffId;
+      bool isProcessing = false;
 
       showDialog(
         context: context,
+        barrierDismissible: false,
         builder: (ctx) => StatefulBuilder(
           builder: (context, setModalState) => AlertDialog(
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -263,32 +279,40 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                       style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w600),
                     ),
                   )).toList(),
-                  onChanged: (val) => setModalState(() => selectedStaffId = val),
+                  onChanged: isProcessing ? null : (val) => setModalState(() => selectedStaffId = val),
                 ),
               ],
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal', style: TextStyle(color: AppTheme.textMuted))),
+              if (!isProcessing)
+                TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal', style: TextStyle(color: AppTheme.textMuted))),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primaryRoyalBlue, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                onPressed: selectedStaffId == null ? null : () async {
+                onPressed: (selectedStaffId == null || isProcessing) ? null : () async {
                   final targetId = selectedStaffId!;
-                  Navigator.pop(ctx); // Tutup dialog modal
+                  setModalState(() => isProcessing = true);
                   try {
                     final res = await ApiService.transferKonsultasi(id: widget.konsultasiId, targetStaffId: targetId);
+                    if (ctx.mounted) Navigator.pop(ctx); // Tutup dialog modal
+                    
                     if (mounted) {
                       if (res['success'] == true) {
-                        GlassNotification.show(context, message: res['message'] ?? 'Berhasil dialihkan', type: GlassType.success);
-                        Navigator.of(context).pop(true); // Kembali ke list konsultasi
+                        Navigator.of(context).pop({
+                          'transferred': true,
+                          'message': res['message'] ?? 'Penanganan konsultasi berhasil dialihkan.',
+                        });
                       } else {
-                        GlassNotification.show(context, message: res['message'] ?? 'Gagal mengalihkan', type: GlassType.error);
+                        GlassNotification.show(context, message: res['message'] ?? 'Gagal mengalihkan konsultasi', type: GlassType.error);
                       }
                     }
                   } catch (e) {
+                    if (ctx.mounted) Navigator.pop(ctx);
                     if (mounted) GlassNotification.show(context, message: 'Gagal mengalihkan: $e', type: GlassType.error);
                   }
                 },
-                child: const Text('Proses Alihkan', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                child: isProcessing
+                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                    : const Text('Proses Alihkan', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
               ),
             ],
           ),
@@ -304,6 +328,25 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     final provider = Provider.of<KonsultasiProvider>(context);
     final konsultasi = provider.activeKonsultasi;
     final messages = provider.activeMessages;
+
+    if (messages.isNotEmpty) {
+      if (_isFirstLoad) {
+        _isFirstLoad = false;
+        _lastMessageCount = messages.length;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _scrollToBottom(immediate: true);
+          Future.delayed(const Duration(milliseconds: 100), () => _scrollToBottom(immediate: true));
+          Future.delayed(const Duration(milliseconds: 300), () => _scrollToBottom());
+        });
+      } else if (messages.length != _lastMessageCount) {
+        _lastMessageCount = messages.length;
+        if (_isNearBottom()) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            _scrollToBottom();
+          });
+        }
+      }
+    }
 
     return Scaffold(
       backgroundColor: const Color(0xFFF1F5F9),
@@ -343,10 +386,14 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         actions: [
           Builder(
             builder: (ctx) {
+              final authProvider = Provider.of<AuthProvider>(context, listen: false);
               final isClosed = konsultasi?.status == 'closed';
-              final isTransferred = konsultasi?.status == 'transferred';
+              final isAssignedToMe = konsultasi != null &&
+                  (konsultasi.staffId == null ||
+                      konsultasi.staffId == authProvider.user?.id ||
+                      (authProvider.user?.isSuperAdmin ?? false));
 
-              if (isTransferred || isClosed) {
+              if (!isAssignedToMe || isClosed) {
                 return const SizedBox.shrink();
               }
 
@@ -396,10 +443,21 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                       const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(10)),
+                        decoration: BoxDecoration(
+                          color: konsultasi.status == 'closed'
+                              ? Colors.grey.shade100
+                              : AppTheme.statusGreenBg,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                         child: Text(
                           konsultasi.statusLabel,
-                          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 11, color: AppTheme.textMedium),
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: konsultasi.status == 'closed'
+                                ? Colors.grey.shade700
+                                : AppTheme.statusGreenText,
+                          ),
                         ),
                       ),
                     ],
@@ -410,10 +468,13 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   Text(konsultasi.deskripsi, style: GoogleFonts.plusJakartaSans(fontSize: 12, color: AppTheme.textMuted)),
                   Builder(
                     builder: (ctx) {
+                      final authProvider = Provider.of<AuthProvider>(context, listen: false);
                       final isClosed = konsultasi.status == 'closed';
-                      final isReadOnly = isClosed || konsultasi.status == 'transferred';
+                      final isAssignedToMe = konsultasi.staffId == null ||
+                          konsultasi.staffId == authProvider.user?.id ||
+                          (authProvider.user?.isSuperAdmin ?? false);
 
-                      if (isReadOnly) {
+                      if (!isAssignedToMe || isClosed) {
                         return const SizedBox.shrink();
                       }
 
@@ -481,10 +542,14 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
           ),
           Builder(
             builder: (ctx) {
+              final authProvider = Provider.of<AuthProvider>(context, listen: false);
               final isClosed = konsultasi?.status == 'closed';
-              final isTransferred = konsultasi?.status == 'transferred';
+              final isAssignedToMe = konsultasi != null &&
+                  (konsultasi.staffId == null ||
+                      konsultasi.staffId == authProvider.user?.id ||
+                      (authProvider.user?.isSuperAdmin ?? false));
 
-              if (!isClosed && !isTransferred) {
+              if (!isClosed && isAssignedToMe) {
                 return Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: const BoxDecoration(
@@ -566,20 +631,21 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   ),
                 );
               } else {
+                final isTransferredAway = !isAssignedToMe;
                 return Container(
                   padding: const EdgeInsets.all(14),
                   width: double.infinity,
-                  color: isTransferred ? const Color(0xFFFFF7ED) : const Color(0xFFF1F5F9),
+                  color: isTransferredAway ? const Color(0xFFFFF7ED) : const Color(0xFFF1F5F9),
                   child: SafeArea(
                     child: Text(
-                      isTransferred
-                          ? '🔄 Penanganan permohonan ini telah dialihkan. Chat bersifat read-only bagi Anda.'
+                      isTransferredAway
+                          ? '🔄 Penanganan permohonan ini telah dialihkan ke ${konsultasi?.staffName ?? "Staf Lain"}. Chat bersifat read-only bagi Anda.'
                           : 'Konsultasi ini telah ditutup & diselesaikan. Chat bersifat read-only.',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: isTransferred ? const Color(0xFFC2410C) : AppTheme.textMuted,
+                        color: isTransferredAway ? const Color(0xFFC2410C) : AppTheme.textMuted,
                       ),
                     ),
                   ),

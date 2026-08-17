@@ -271,7 +271,7 @@ class StaffKonsultasiController extends Controller
             'attachment_type' => $attachmentType,
         ]);
 
-        if ($konsultasi->status === 'submitted') {
+        if ($konsultasi->status === 'submitted' || $konsultasi->status === 'transferred') {
             $konsultasi->update(['status' => 'in_chat']);
         }
 

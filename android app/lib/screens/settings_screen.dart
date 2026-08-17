@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../providers/auth_provider.dart';
+import '../providers/tamu_provider.dart';
+import '../providers/konsultasi_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/glass_notification.dart';
 import '../services/notification_service.dart';
-import 'login_screen.dart';
+import '../main.dart';
 import 'rekap_screen.dart';
 import 'database_tamu_screen.dart';
 
@@ -377,11 +379,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
       icon: Icons.logout_rounded,
     );
     if (confirmed == true) {
+      if (context.mounted) {
+        Provider.of<TamuProvider>(context, listen: false).clearData();
+        Provider.of<KonsultasiProvider>(context, listen: false).clearData();
+      }
       await authProvider.logout();
-      if (mounted) {
-        Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(builder: (context) => const LoginScreen()),
+      if (context.mounted) {
+        Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (context) => const AuthWrapper()),
           (route) => false,
         );
       }

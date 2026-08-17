@@ -364,7 +364,18 @@ class TelegramChatTile extends StatelessWidget {
           MaterialPageRoute(
             builder: (ctx) => ChatRoomScreen(konsultasiId: item.id),
           ),
-        );
+        ).then((result) {
+          if (context.mounted) {
+            if (result is Map && result['transferred'] == true) {
+              GlassNotification.show(
+                context,
+                message: result['message'] ?? 'Penanganan konsultasi berhasil dialihkan.',
+                type: GlassType.success,
+              );
+            }
+            Provider.of<KonsultasiProvider>(context, listen: false).fetchKonsultasi();
+          }
+        });
       },
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),

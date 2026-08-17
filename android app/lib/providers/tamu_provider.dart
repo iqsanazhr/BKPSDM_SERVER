@@ -32,4 +32,10 @@ class TamuProvider with ChangeNotifier {
     _isLoading = false;
     notifyListeners();
   }
+
+  void clearData() {
+    _tamuList = [];
+    _stats = {};
+    notifyListeners();
+  }
 }

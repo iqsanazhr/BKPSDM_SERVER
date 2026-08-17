@@ -6,6 +6,7 @@ import '../config/api_config.dart';
 import '../theme/app_theme.dart';
 import '../widgets/wave_header.dart';
 import '../widgets/glass_notification.dart';
+import '../main.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -62,7 +63,12 @@ class _LoginScreenState extends State<LoginScreen> {
       _passwordController.text,
     );
 
-    if (!success && mounted) {
+    if (success && mounted) {
+      Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (context) => const AuthWrapper()),
+        (route) => false,
+      );
+    } else if (!success && mounted) {
       GlassNotification.show(
         context,
         message: authProvider.errorMessage ?? 'Login gagal. Periksa koneksi atau kredensial.',

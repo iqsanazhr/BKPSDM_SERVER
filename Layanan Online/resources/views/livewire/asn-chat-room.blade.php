@@ -150,6 +150,10 @@
                 if ($currentGroup) {
                     $groupedMessages[] = $currentGroup;
                 }
+
+                $lastDateLabel = null;
+                $today = \Carbon\Carbon::today('Asia/Jakarta');
+                $yesterday = \Carbon\Carbon::yesterday('Asia/Jakarta');
             @endphp
 
             @foreach($groupedMessages as $group)
@@ -159,14 +163,32 @@
                     $imgList = $group['images'];
                     $imgCount = count($imgList);
                     $senderType = $group['sender_type'];
+
+                    $msgDate = $mainMsg->created_at->copy()->timezone('Asia/Jakarta');
+                    if ($msgDate->isSameDay($today)) {
+                        $dateLabel = 'Hari Ini';
+                    } elseif ($msgDate->isSameDay($yesterday)) {
+                        $dateLabel = 'Kemarin';
+                    } else {
+                        $dateLabel = $msgDate->translatedFormat('d F Y');
+                    }
                 @endphp
+
+                @if($dateLabel !== $lastDateLabel)
+                    @php $lastDateLabel = $dateLabel; @endphp
+                    <div class="flex justify-center my-3">
+                        <span class="px-3.5 py-1 bg-slate-700/80 backdrop-blur-md text-white text-[11px] font-bold rounded-full shadow-xs tracking-wide">
+                            {{ $dateLabel }}
+                        </span>
+                    </div>
+                @endif
 
                 <div wire:key="msg-group-{{ $mainMsg->id }}" class="flex flex-col {{ $senderType === 'asn' ? 'items-end' : 'items-start' }}">
                     <div class="max-w-[85%] sm:max-w-[70%] rounded-2xl px-3.5 py-3 shadow-xs relative {{ $senderType === 'asn' ? 'bg-[#2b4bab] text-white rounded-tr-none' : 'bg-white text-slate-900 rounded-tl-none border border-slate-200' }}">
                         
                         <!-- Sender Name -->
                         <div class="text-[11px] font-extrabold mb-1 {{ $senderType === 'asn' ? 'text-blue-100 text-right' : 'text-[#2b4bab]' }}">
-                            {{ $senderType === 'asn' ? ($konsultasi->nama_pemohon ?? 'Anda (ASN)') : ($konsultasi->staff->name ?? 'Staf Pelaksana BKPSDM') }}
+                            {{ $senderType === 'asn' ? ($konsultasi->nama_pemohon ?? 'Anda (ASN)') : ($mainMsg->sender->name ?? ($konsultasi->staff->name ?? 'Staf Pelaksana BKPSDM')) }}
                         </div>
 
                         <!-- Message Text Content (if present) -->
@@ -350,26 +372,50 @@
     </div>
 
     <script>
-        function scrollToBottomAsn() {
+        function scrollToBottomAsn(force = false) {
             const container = document.getElementById('asnChatContainer');
             if (container) {
-                const isNearBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 150;
-                if (isNearBottom || !container.dataset.hasLoaded) {
+                if (force) {
                     container.scrollTop = container.scrollHeight;
-                    container.dataset.hasLoaded = "true";
+                } else {
+                    const isNearBottom = (container.scrollHeight - container.scrollTop - container.clientHeight < 150);
+                    if (isNearBottom) {
+                        container.scrollTop = container.scrollHeight;
+                    }
                 }
             }
         }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            scrollToBottomAsn(true);
+            setTimeout(() => scrollToBottomAsn(true), 50);
+            setTimeout(() => scrollToBottomAsn(true), 200);
+            setTimeout(() => scrollToBottomAsn(true), 500);
+        });
+
+        window.addEventListener('load', () => {
+            scrollToBottomAsn(true);
+            setTimeout(() => scrollToBottomAsn(true), 150);
+        });
+
+        window.addEventListener('scroll-chat-to-bottom', () => {
+            scrollToBottomAsn(true);
+            setTimeout(() => scrollToBottomAsn(true), 100);
+            setTimeout(() => scrollToBottomAsn(true), 300);
+        });
+
         document.addEventListener('livewire:init', () => {
-            scrollToBottomAsn();
+            scrollToBottomAsn(true);
             Livewire.hook('morph.updated', () => {
-                scrollToBottomAsn();
+                scrollToBottomAsn(false);
             });
             Livewire.on('messageSent', () => {
                 setTimeout(() => {
-                    const container = document.getElementById('asnChatContainer');
-                    if (container) container.scrollTop = container.scrollHeight;
-                }, 100);
+                    scrollToBottomAsn(true);
+                }, 50);
+                setTimeout(() => {
+                    scrollToBottomAsn(true);
+                }, 200);
             });
         });
     </script>

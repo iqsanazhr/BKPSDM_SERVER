@@ -301,7 +301,7 @@
                                     $tabType = $isClosed ? 'done' : 'active';
                                 @endphp
                                 <div x-show="filterTab === 'all' || (filterTab === 'active' && '{{ $tabType }}' === 'active') || (filterTab === 'done' && '{{ $tabType }}' === 'done')"
-                                     @click="activeTiket = '{{ $item->kode_tiket }}'; mobileView = 'chat'"
+                                     @click="activeTiket = '{{ $item->kode_tiket }}'; mobileView = 'chat'; window.dispatchEvent(new CustomEvent('scroll-chat-to-bottom'))"
                                      :class="{ 'bg-white border-[#2b4bab] ring-2 ring-blue-500/20 shadow-md': activeTiket === '{{ $item->kode_tiket }}', 'bg-white/80 border-slate-200 hover:bg-white hover:shadow-xs': activeTiket !== '{{ $item->kode_tiket }}' }"
                                      class="p-3 sm:p-3.5 rounded-2xl border transition-all cursor-pointer space-y-1.5 sm:space-y-2 relative group">
                                     

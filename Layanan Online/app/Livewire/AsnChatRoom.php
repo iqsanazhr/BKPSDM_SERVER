@@ -177,7 +177,7 @@ class AsnChatRoom extends Component
     public function render()
     {
         $konsultasi = KonsultasiOnline::with(['kategori', 'bidang', 'staff'])->where('kode_tiket', $this->kodeTiket)->firstOrFail();
-        $messages = KonsultasiMessage::where('konsultasi_id', $konsultasi->id)->oldest()->get();
+        $messages = KonsultasiMessage::with('sender')->where('konsultasi_id', $konsultasi->id)->oldest()->get();
         $surveyUrl = config('app.survey_url', 'http://127.0.0.1:8001');
 
         return view('livewire.asn-chat-room', [
