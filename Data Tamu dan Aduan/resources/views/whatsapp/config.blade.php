@@ -122,7 +122,7 @@
                                 <button @click="executeQuickCmd('clear')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition font-mono font-bold shadow-sm">
                                     clear
                                 </button>
-                                <button @click="promptPing()" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-emerald-700 dark:text-emerald-300 border border-slate-300 dark:border-slate-700 transition font-mono font-bold shadow-sm">
+                                <button @click="setPingCommand()" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-emerald-700 dark:text-emerald-300 border border-slate-300 dark:border-slate-700 transition font-mono font-bold shadow-sm">
                                     ping [no_hp]
                                 </button>
                                 <button @click="restartBot" :disabled="isRestarting" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800 transition font-mono font-bold shadow-sm disabled:opacity-50">
@@ -136,6 +136,7 @@
                                     <span>bkpsdm-bot:~$</span>
                                 </div>
                                 <input type="text" 
+                                       id="cli-command-input"
                                        x-model="commandInput"
                                        placeholder="Ketik perintah (status, ping 0812..., restart, help)..." 
                                        class="flex-1 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-600 text-xs font-mono rounded-xl border border-slate-300 dark:border-slate-700 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 px-3.5 py-2.5 shadow-inner" />
@@ -400,12 +401,15 @@
                     this.submitCommand();
                 },
 
-                promptPing() {
-                    const num = prompt("Masukkan nomor HP WhatsApp untuk tes pesan (contoh: 081234567890):");
-                    if (num) {
-                        this.commandInput = 'ping ' + num;
-                        this.submitCommand();
-                    }
+                setPingCommand() {
+                    this.commandInput = 'ping ';
+                    this.$nextTick(() => {
+                        const inputEl = document.getElementById('cli-command-input');
+                        if (inputEl) {
+                            inputEl.focus();
+                            inputEl.setSelectionRange(inputEl.value.length, inputEl.value.length);
+                        }
+                    });
                 },
 
                 async clearLogs() {
