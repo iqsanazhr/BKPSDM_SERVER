@@ -125,11 +125,56 @@ function createClient() {
         console.log('[WHATSAPP] QR Code berhasil discan! Sedang menyinkronkan sesi...');
         botStatus = 'authenticated';
         qrCodeBase64 = null;
+
+        // Auto-check connection state after auth jika event ready terlambat
+        let checkCount = 0;
+        const checkInterval = setInterval(async () => {
+            checkCount++;
+            if (botStatus === 'connected') {
+                clearInterval(checkInterval);
+                return;
+            }
+            try {
+                if (newClient.info && newClient.info.wid) {
+                    console.log('[WHATSAPP] Akun terautentikasi (' + newClient.info.wid.user + ')! Bot siap digunakan.');
+                    botStatus = 'connected';
+                    clearInterval(checkInterval);
+                    return;
+                }
+                const state = await newClient.getState().catch(() => null);
+                if (state === 'CONNECTED') {
+                    console.log('[WHATSAPP] State CONNECTED berhasil terverifikasi!');
+                    botStatus = 'connected';
+                    clearInterval(checkInterval);
+                    return;
+                }
+            } catch (e) {}
+
+            if (checkCount >= 20) {
+                clearInterval(checkInterval);
+            }
+        }, 1500);
     });
 
     newClient.on('loading_screen', (percent, message) => {
         console.log(`[WHATSAPP LOADING] ${percent}% - ${message}`);
-        botStatus = 'authenticated';
+        if (percent === 100 || percent === '100') {
+            setTimeout(async () => {
+                try {
+                    if (newClient.info && newClient.info.wid) {
+                        console.log('[WHATSAPP] Client siap (' + newClient.info.wid.user + ')');
+                        botStatus = 'connected';
+                    } else {
+                        const state = await newClient.getState().catch(() => null);
+                        if (state === 'CONNECTED') {
+                            botStatus = 'connected';
+                        }
+                    }
+                } catch(e) {}
+            }, 1500);
+        } else {
+            botStatus = 'authenticated';
+        }
     });
 
     newClient.on('ready', () => {
