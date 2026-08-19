@@ -161,13 +161,26 @@
                                 
                                 <template x-if="status === 'connected'">
                                     <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-400 rounded-full text-xs font-bold border border-emerald-200 dark:border-emerald-800">
-                                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Terkoneksi
+                                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Terkoneksi & Aktif
                                     </span>
                                 </template>
 
                                 <template x-if="status === 'waiting_for_qr'">
                                     <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-400 rounded-full text-xs font-bold border border-blue-200 dark:border-blue-800">
                                         <span class="w-2 h-2 rounded-full bg-blue-500 animate-ping"></span> Menunggu Scan QR
+                                    </span>
+                                </template>
+
+                                <template x-if="status === 'authenticated'">
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-100 dark:bg-indigo-900/40 text-indigo-800 dark:text-indigo-300 rounded-full text-xs font-bold border border-indigo-200 dark:border-indigo-800">
+                                        <svg class="animate-spin h-3 w-3 text-indigo-600 dark:text-indigo-400" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                                        QR Scanned - Memuat Sesi...
+                                    </span>
+                                </template>
+
+                                <template x-if="status === 'disconnected'">
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-orange-100 dark:bg-orange-900/40 text-orange-800 dark:text-orange-300 rounded-full text-xs font-bold border border-orange-200 dark:border-orange-800">
+                                        <span class="w-2 h-2 rounded-full bg-orange-500"></span> Sesi Terputus
                                     </span>
                                 </template>
 
@@ -179,7 +192,7 @@
 
                                 <template x-if="status === 'initializing' || status === 'loading'">
                                     <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-400 rounded-full text-xs font-bold border border-amber-200 dark:border-amber-800">
-                                        <span class="w-2 h-2 rounded-full bg-amber-500"></span> Memuat...
+                                        <span class="w-2 h-2 rounded-full bg-amber-500"></span> Memuat Client...
                                     </span>
                                 </template>
                             </div>
@@ -228,6 +241,21 @@
                                 </div>
                             </template>
 
+                            <!-- Authenticated / Synchronizing State inside Terminal -->
+                            <template x-if="status === 'authenticated'">
+                                <div class="space-y-4">
+                                    <div class="relative w-24 h-24 mx-auto flex items-center justify-center">
+                                        <div class="absolute inset-0 border-4 border-indigo-200 dark:border-indigo-900/50 rounded-full"></div>
+                                        <div class="absolute inset-0 border-4 border-indigo-600 rounded-full border-t-transparent animate-spin"></div>
+                                        <div class="w-16 h-16 rounded-full bg-indigo-50 dark:bg-indigo-950/50 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shadow-inner">
+                                            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                        </div>
+                                    </div>
+                                    <h4 class="text-xl font-extrabold text-slate-900 dark:text-white">QR Berhasil Di-scan!</h4>
+                                    <p class="text-xs text-indigo-600 dark:text-indigo-400 font-semibold leading-relaxed">Sedang menyinkronkan sesi WhatsApp ke server...</p>
+                                </div>
+                            </template>
+
                             <!-- Connected State inside Terminal -->
                             <template x-if="status === 'connected'">
                                 <div class="space-y-4">
@@ -236,6 +264,20 @@
                                     </div>
                                     <h4 class="text-xl font-extrabold text-slate-900 dark:text-white">Bot Terhubung</h4>
                                     <p class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">Engine siap mengirim dan menerima pesan.</p>
+                                </div>
+                            </template>
+
+                            <!-- Disconnected State inside Terminal -->
+                            <template x-if="status === 'disconnected'">
+                                <div class="space-y-4">
+                                    <div class="w-20 h-20 mx-auto flex items-center justify-center bg-orange-100 dark:bg-orange-900/30 text-orange-600 rounded-full">
+                                        <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3l1.664 1.664m14.672 14.672L21 21M4.326 4.326A9 9 0 1019.674 19.674M8 8l8 8"></path></svg>
+                                    </div>
+                                    <h4 class="text-lg font-bold text-slate-900 dark:text-white">Sesi Log Out</h4>
+                                    <p class="text-xs text-orange-600 dark:text-orange-400 font-medium">Koneksi ponsel ditutup.</p>
+                                    <button @click="restartBot" :disabled="isRestarting" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow transition">
+                                        Tautkan Ulang
+                                    </button>
                                 </div>
                             </template>
 
