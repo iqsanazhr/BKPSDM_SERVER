@@ -8,6 +8,7 @@ import 'providers/tamu_provider.dart';
 import 'providers/konsultasi_provider.dart';
 import 'screens/login_screen.dart';
 import 'screens/main_navigation_screen.dart';
+import 'screens/video_splash_screen.dart';
 import 'theme/app_theme.dart';
 
 import 'services/notification_service.dart';
@@ -41,10 +42,10 @@ class BkpsdmStaffApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => KonsultasiProvider()),
       ],
       child: MaterialApp(
-        title: 'BKPSDM Staf Mobile',
+        title: 'SAPA BKPSDM',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
-        home: const AuthWrapper(),
+        home: const VideoSplashScreen(),
       ),
     );
   }

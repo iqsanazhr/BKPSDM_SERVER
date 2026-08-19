@@ -82,69 +82,6 @@
         </style>
     </head>
     <body class="h-full bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100 antialiased">
-        <!-- Splash Screen Loading -->
-        <div id="splash-screen" class="fixed inset-0 z-[100] flex items-center justify-center transition-opacity duration-1000 overflow-hidden bg-gray-950">
-            <!-- Blurred Background Video for Seamless Blending (Desktop only) -->
-            <video id="splash-video-bg" src="{{ asset('bkdsdmanimation.mp4') }}" class="absolute inset-0 h-full w-full object-cover blur-3xl scale-125 opacity-40 hidden md:block" muted playsinline></video>
-            
-            <!-- Device Mockup Container (iPhone style on desktop, fullscreen on mobile) -->
-            <div class="relative z-10 w-full h-full md:w-auto md:h-[85vh] md:aspect-[9/16] md:max-h-[900px] md:bg-black md:rounded-[3.5rem] md:border-[12px] md:border-gray-900 md:shadow-[0_0_60px_rgba(0,0,0,0.6)] md:ring-1 md:ring-gray-700 overflow-hidden transition-all duration-700 flex items-center justify-center">
-                
-                <!-- iPhone Dynamic Island / Notch (Desktop only) -->
-                <div class="hidden md:flex absolute top-0 inset-x-0 justify-center z-20 pointer-events-none">
-                    <div class="w-36 h-7 bg-gray-900 rounded-b-3xl shadow-inner"></div>
-                </div>
-                
-                <!-- Side Buttons Mockup (Desktop only) -->
-                <div class="hidden md:block absolute -left-[14px] top-32 w-1 h-8 bg-gray-800 rounded-l-md"></div>
-                <div class="hidden md:block absolute -left-[14px] top-48 w-1 h-14 bg-gray-800 rounded-l-md"></div>
-                <div class="hidden md:block absolute -left-[14px] top-64 w-1 h-14 bg-gray-800 rounded-l-md"></div>
-                <div class="hidden md:block absolute -right-[14px] top-48 w-1 h-20 bg-gray-800 rounded-r-md"></div>
-                
-                <!-- iPhone Home Indicator (Desktop only) -->
-                <div class="hidden md:flex absolute bottom-2 inset-x-0 justify-center z-20 pointer-events-none">
-                    <div class="w-32 h-[5px] bg-white/50 backdrop-blur-sm rounded-full"></div>
-                </div>
-                
-                <!-- Main Video -->
-                <video id="splash-video" src="{{ asset('bkdsdmanimation.mp4') }}" class="h-full w-full object-cover md:rounded-[2.5rem]" autoplay muted playsinline preload="auto"></video>
-            </div>
-        </div>
-        <script>
-            if (sessionStorage.getItem('splash_shown')) {
-                document.getElementById('splash-screen').style.display = 'none';
-            } else {
-                const splash = document.getElementById('splash-screen');
-                const video = document.getElementById('splash-video');
-                const videoBg = document.getElementById('splash-video-bg');
-                
-                const endSplash = () => {
-                    sessionStorage.setItem('splash_shown', 'true');
-                    splash.style.opacity = '0';
-                    setTimeout(() => { splash.style.display = 'none'; }, 1000);
-                };
-
-                // Tunggu dokumen siap
-                document.addEventListener('DOMContentLoaded', () => {
-                    // Coba jalankan secara manual jika autoplay gagal
-                    const playPromise = video.play();
-                    if (videoBg) videoBg.play().catch(() => {});
-                    
-                    if (playPromise !== undefined) {
-                        playPromise.catch((error) => {
-                            // Jangan langsung endSplash jika gagal autoplay, biarkan fallback timeout yang bekerja
-                            console.log("Autoplay dicegah oleh browser, menunggu interaksi/fallback.");
-                        });
-                    }
-                    
-                    video.addEventListener('ended', endSplash);
-                    
-                    // Fallback timeout: Jika video macet, tutup layar otomatis setelah 5.5 detik
-                    setTimeout(endSplash, 5500);
-                });
-            }
-        </script>
-
         <div class="min-h-screen flex">
             <!-- Left Panel - Branding (hidden on mobile) -->
             <div class="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-gray-50 dark:bg-gray-950">
