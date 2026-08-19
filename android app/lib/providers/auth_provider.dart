@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user_model.dart';
 import '../services/api_service.dart';
+import '../services/notification_service.dart';
 
 class AuthProvider with ChangeNotifier {
   UserModel? _user;
@@ -26,6 +27,7 @@ class AuthProvider with ChangeNotifier {
         if (res['success'] == true && res['user'] != null) {
           _user = UserModel.fromJson(res['user']);
           _isLoggedIn = true;
+          NotificationService.syncTokenWithBackend();
         } else {
           await logout();
         }
@@ -55,6 +57,7 @@ class AuthProvider with ChangeNotifier {
         _isLoggedIn = true;
         _isLoading = false;
         notifyListeners();
+        NotificationService.syncTokenWithBackend();
         return true;
       } else {
         _errorMessage = res['message'] ?? 'NIP/Email/Username atau kata sandi tidak sesuai.';

@@ -17,9 +17,10 @@
     </queries>
 
     <application
-        android:label="bkpsdm_staf_mobile"
+        android:label="SAPA BKPSDM"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:usesCleartextTraffic="true"
         android:requestLegacyExternalStorage="true">
         <activity

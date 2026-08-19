@@ -30,8 +30,19 @@ class _KonsultasiListScreenState extends State<KonsultasiListScreen> {
 
   void _onStatusChanged(String status) {
     setState(() => _selectedStatus = status);
-    Provider.of<KonsultasiProvider>(context, listen: false).fetchKonsultasi(
+    final prov = Provider.of<KonsultasiProvider>(context, listen: false);
+    prov.fetchKonsultasi(
       status: status,
+      scope: prov.activeScope,
+      search: _searchController.text,
+    );
+  }
+
+  void _onScopeChanged(String scope) {
+    final prov = Provider.of<KonsultasiProvider>(context, listen: false);
+    prov.fetchKonsultasi(
+      status: _selectedStatus,
+      scope: scope,
       search: _searchController.text,
     );
   }
@@ -39,13 +50,20 @@ class _KonsultasiListScreenState extends State<KonsultasiListScreen> {
   @override
   Widget build(BuildContext context) {
     final konsultasiProvider = Provider.of<KonsultasiProvider>(context);
-    final stats = konsultasiProvider.stats;
+    final authProvider = Provider.of<AuthProvider>(context);
+    final user = authProvider.user;
+    final roles = user?.roles.map((r) => r.toLowerCase()).toList() ?? [];
+    final isAdminBidang = roles.contains('admin bidang');
+    final isSuperAdmin = user?.isSuperAdmin == true || roles.contains('super admin') || roles.contains('kepala bkpsdm');
+    final canViewTeam = isAdminBidang || isSuperAdmin;
 
+    final stats = konsultasiProvider.stats;
     final subCount = (stats['konsultasi_submitted'] ?? 0) as int;
     final chatCount = (stats['konsultasi_in_chat'] ?? 0) as int;
     final schedCount = (stats['konsultasi_scheduled'] ?? 0) as int;
+    final trfCount = (stats['konsultasi_transferred'] ?? 0) as int;
     final closedCount = (stats['konsultasi_closed'] ?? 0) as int;
-    final totalCount = subCount + chatCount + schedCount + closedCount;
+    final totalCount = (stats['konsultasi_all'] ?? (subCount + chatCount + schedCount + trfCount + closedCount)) as int;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -65,13 +83,59 @@ class _KonsultasiListScreenState extends State<KonsultasiListScreen> {
             ),
           ],
         ),
+        bottom: canViewTeam
+            ? PreferredSize(
+                preferredSize: const Size.fromHeight(48),
+                child: Container(
+                  color: AppTheme.primaryRoyalBlue,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  child: Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withOpacity(0.18),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: _buildScopeButton(
+                            scope: 'my',
+                            label: 'Tugas Saya',
+                            icon: Icons.person_rounded,
+                            isSelected: konsultasiProvider.activeScope == 'my',
+                          ),
+                        ),
+                        if (isAdminBidang && !isSuperAdmin)
+                          Expanded(
+                            child: _buildScopeButton(
+                              scope: 'bidang',
+                              label: 'Staf Bidang',
+                              icon: Icons.groups_rounded,
+                              isSelected: konsultasiProvider.activeScope == 'bidang',
+                            ),
+                          ),
+                        if (isSuperAdmin)
+                          Expanded(
+                            child: _buildScopeButton(
+                              scope: 'all',
+                              label: 'Semua Bidang',
+                              icon: Icons.public_rounded,
+                              isSelected: konsultasiProvider.activeScope == 'all',
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              )
+            : null,
       ),
       body: Column(
         children: [
-          // Filter Tabs Horizontal Scroll Pill Bar (Telegram Category Tabs with Count Badges)
+          // Filter Tabs Horizontal Scroll Pill Bar
           Container(
             color: AppTheme.primaryRoyalBlue,
-            padding: const EdgeInsets.only(bottom: 12, top: 4),
+            padding: const EdgeInsets.only(bottom: 12, top: 6),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -183,6 +247,54 @@ class _KonsultasiListScreenState extends State<KonsultasiListScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildScopeButton({
+    required String scope,
+    required String label,
+    required IconData icon,
+    required bool isSelected,
+  }) {
+    return InkWell(
+      onTap: () => _onScopeChanged(scope),
+      borderRadius: BorderRadius.circular(10),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? Colors.white : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.12),
+                    blurRadius: 4,
+                    offset: const Offset(0, 1),
+                  ),
+                ]
+              : null,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 14,
+              color: isSelected ? AppTheme.primaryRoyalBlue : Colors.white,
+            ),
+            const SizedBox(width: 5),
+            Text(
+              label,
+              style: GoogleFonts.plusJakartaSans(
+                color: isSelected ? AppTheme.primaryRoyalBlue : Colors.white,
+                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                fontSize: 12,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -313,6 +425,19 @@ class TelegramChatTile extends StatelessWidget {
             style: GoogleFonts.plusJakartaSans(fontSize: 10, fontWeight: FontWeight.bold, color: const Color(0xFF1E3B8A)),
           ),
         );
+      case 'transferred':
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFF7ED),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: const Color(0xFFFDBA74)),
+          ),
+          child: Text(
+            'Dialihkan',
+            style: GoogleFonts.plusJakartaSans(fontSize: 10, fontWeight: FontWeight.bold, color: const Color(0xFFEA580C)),
+          ),
+        );
       case 'closed':
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -335,6 +460,90 @@ class TelegramChatTile extends StatelessWidget {
         );
       default:
         return Container();
+    }
+  }
+
+  Widget _buildPicChip(BuildContext context) {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final user = authProvider.user;
+
+    if (item.staffId == user?.id) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        decoration: BoxDecoration(
+          color: const Color(0xFFEFF6FF),
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: const Color(0xFFBFDBFE)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.person_rounded, size: 10, color: AppTheme.primaryRoyalBlue),
+            const SizedBox(width: 3),
+            Text(
+              'Ditangani Saya',
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.primaryRoyalBlue,
+              ),
+            ),
+          ],
+        ),
+      );
+    } else if (item.staffName != null && item.staffName!.isNotEmpty) {
+      return Container(
+        constraints: const BoxConstraints(maxWidth: 135),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFAF5FF),
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: const Color(0xFFE9D5FF)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.badge_rounded, size: 10, color: Color(0xFF7E22CE)),
+            const SizedBox(width: 3),
+            Flexible(
+              child: Text(
+                'PIC: ${item.staffName}',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFF7E22CE),
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+      );
+    } else {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFFBEB),
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: const Color(0xFFFDE68A)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.warning_amber_rounded, size: 10, color: Color(0xFFD97706)),
+            const SizedBox(width: 3),
+            Text(
+              'Belum Ada PIC',
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                color: const Color(0xFFD97706),
+              ),
+            ),
+          ],
+        ),
+      );
     }
   }
 
@@ -488,7 +697,37 @@ class TelegramChatTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
 
-                  // Row 3: Telegram Last Message Snippet & Timestamp
+                  // Row 3: PIC Penanggung Jawab & Bidang Tag
+                  Row(
+                    children: [
+                      _buildPicChip(context),
+                      if (item.bidangName != null && item.bidangName!.isNotEmpty) ...[
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF1F5F9),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              item.bidangName!,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 9,
+                                fontWeight: FontWeight.w600,
+                                color: AppTheme.textMuted,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+
+                  // Row 4: Telegram Last Message Snippet & Timestamp
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [

@@ -302,12 +302,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ListTile(
                     onTap: () async {
                       await NotificationService.requestPermission();
+                      final syncRes = await NotificationService.syncTokenWithBackend();
+                      await NotificationService.showNotification(
+                        title: '🔔 Uji Notifikasi Status Bar BKPSDM',
+                        body: 'Notifikasi sistem Android berfungsi normal! Anda dapat menerima update status tamu dan konsultasi.',
+                      );
                       if (mounted) {
-                        GlassNotification.show(
-                          context,
-                          message: '🔔 Notifikasi Sistem HP Berhasil! Tarik status bar atas HP Anda ke bawah untuk melihat notifikasi ini.',
-                          type: GlassType.success,
-                        );
+                        if (syncRes['success'] == true) {
+                          GlassNotification.show(
+                            context,
+                            message: '✅ Token Firebase Terdaftar! Notifikasi status bar berhasil diuji.',
+                            type: GlassType.success,
+                          );
+                        } else {
+                          GlassNotification.show(
+                            context,
+                            message: '⚠️ ${syncRes['message']}',
+                            type: GlassType.error,
+                          );
+                        }
                       }
                     },
                     leading: Container(

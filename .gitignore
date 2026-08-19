@@ -7,3 +7,4 @@
 *.log
 ~$*
 ~$*.xlsx
+**/firebase-auth.json

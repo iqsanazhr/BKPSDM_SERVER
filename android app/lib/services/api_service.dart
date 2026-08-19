@@ -57,6 +57,24 @@ class ApiService {
     return jsonDecode(response.body);
   }
 
+  // POST FCM Token
+  static Future<bool> syncFcmToken(String fcmToken) async {
+    final token = await getToken();
+    if (token == null) return false;
+    final url = Uri.parse('${ApiConfig.baseUrl}/fcm-token');
+    final headers = await _getHeaders();
+    try {
+      final res = await http.post(
+        url,
+        headers: headers,
+        body: jsonEncode({'fcm_token': fcmToken}),
+      );
+      return res.statusCode == 200;
+    } catch (_) {
+      return false;
+    }
+  }
+
   // POST Logout
   static Future<void> logout() async {
     try {
@@ -97,8 +115,12 @@ class ApiService {
   }
 
   // GET Konsultasi Online List
-  static Future<Map<String, dynamic>> getKonsultasi({String status = 'all', String? search}) async {
-    String endpoint = '${ApiConfig.baseUrl}/konsultasi?status=$status';
+  static Future<Map<String, dynamic>> getKonsultasi({
+    String status = 'all',
+    String scope = 'my',
+    String? search,
+  }) async {
+    String endpoint = '${ApiConfig.baseUrl}/konsultasi?status=$status&scope=$scope';
     if (search != null && search.isNotEmpty) {
       endpoint += '&search=$search';
     }

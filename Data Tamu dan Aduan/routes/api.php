@@ -17,6 +17,7 @@ Route::prefix('v1')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/me', [StaffApiController::class, 'me']);
         Route::post('/logout', [StaffApiController::class, 'logout']);
+        Route::post('/fcm-token', [StaffApiController::class, 'updateFcmToken']);
 
         // Dashboard Stats
         Route::get('/dashboard-stats', [StaffApiController::class, 'getDashboardStats']);

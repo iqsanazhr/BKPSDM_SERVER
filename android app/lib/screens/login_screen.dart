@@ -124,23 +124,23 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     // Main Title
                     Text(
-                      'Layanan Konsultasi Digital ASN',
+                      'SAPA BKPSDM',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.outfit(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
+                        fontSize: 26,
+                        fontWeight: FontWeight.w900,
                         color: Colors.white,
-                        height: 1.2,
-                        letterSpacing: 0.2,
+                        height: 1.15,
+                        letterSpacing: 0.5,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'BKPSDM Banjarnegara',
+                      'Sistem Akses Pelayanan & Konsultasi Aparatur',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.outfit(
-                        fontSize: 19,
-                        fontWeight: FontWeight.w800,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
                         color: const Color(0xFF93C5FD),
                       ),
                     ),

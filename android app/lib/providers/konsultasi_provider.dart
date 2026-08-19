@@ -11,6 +11,7 @@ class KonsultasiProvider with ChangeNotifier {
   List<KonsultasiModel> _konsultasiList = [];
   bool _isLoadingList = false;
   String _activeStatus = 'all';
+  String _activeScope = 'my'; // 'my', 'bidang', 'all'
 
   KonsultasiModel? _activeKonsultasi;
   List<MessageModel> _activeMessages = [];
@@ -23,6 +24,7 @@ class KonsultasiProvider with ChangeNotifier {
   List<KonsultasiModel> get konsultasiList => _konsultasiList;
   bool get isLoadingList => _isLoadingList;
   String get activeStatus => _activeStatus;
+  String get activeScope => _activeScope;
 
   KonsultasiModel? get activeKonsultasi => _activeKonsultasi;
   List<MessageModel> get activeMessages => _activeMessages;
@@ -33,22 +35,43 @@ class KonsultasiProvider with ChangeNotifier {
     try {
       final res = await ApiService.getDashboardStats();
       if (res['success'] == true && res['stats'] != null) {
-        _stats = res['stats'];
+        _stats = {
+          ..._stats,
+          ...res['stats'],
+        };
         notifyListeners();
       }
     } catch (_) {}
   }
 
-  Future<void> fetchKonsultasi({String status = 'all', String? search}) async {
-    _activeStatus = status;
+  Future<void> fetchKonsultasi({String? status, String? scope, String? search}) async {
+    if (status != null) _activeStatus = status;
+    if (scope != null) _activeScope = scope;
     _isLoadingList = true;
     notifyListeners();
 
     try {
-      final res = await ApiService.getKonsultasi(status: status, search: search);
-      if (res['success'] == true && res['data'] != null) {
-        final List list = res['data']['data'] ?? [];
-        _konsultasiList = list.map((e) => KonsultasiModel.fromJson(e)).toList();
+      final res = await ApiService.getKonsultasi(
+        status: _activeStatus,
+        scope: _activeScope,
+        search: search,
+      );
+      if (res['success'] == true) {
+        if (res['counts'] != null) {
+          _stats = {
+            ..._stats,
+            'konsultasi_all': res['counts']['all'] ?? 0,
+            'konsultasi_submitted': res['counts']['submitted'] ?? 0,
+            'konsultasi_in_chat': res['counts']['in_chat'] ?? 0,
+            'konsultasi_scheduled': res['counts']['scheduled'] ?? 0,
+            'konsultasi_transferred': res['counts']['transferred'] ?? 0,
+            'konsultasi_closed': res['counts']['closed'] ?? 0,
+          };
+        }
+        if (res['data'] != null) {
+          final List list = res['data']['data'] ?? [];
+          _konsultasiList = list.map((e) => KonsultasiModel.fromJson(e)).toList();
+        }
       }
     } catch (_) {}
 

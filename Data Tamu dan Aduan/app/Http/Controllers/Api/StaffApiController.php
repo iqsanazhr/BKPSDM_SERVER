@@ -105,6 +105,24 @@ class StaffApiController extends Controller
     }
 
     /**
+     * Update FCM Token untuk Push Notifikasi Firebase
+     */
+    public function updateFcmToken(Request $request)
+    {
+        $request->validate([
+            'fcm_token' => 'required|string',
+        ]);
+
+        $user = $request->user();
+        $user->update(['fcm_token' => $request->fcm_token]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'FCM Token berhasil diperbarui.',
+        ]);
+    }
+
+    /**
      * Dashboard Statistics
      */
     public function getDashboardStats(Request $request)
@@ -144,8 +162,11 @@ class StaffApiController extends Controller
         } elseif ($user->hasRole('Pegawai')) {
             $konsultasiQuery->where(function($q) use ($user) {
                 $q->where('staff_id', $user->id)
-                  ->orWhereHas('kategori', function($k) use ($user) {
-                      $k->where('default_staff_id', $user->id);
+                  ->orWhere(function($sub) use ($user) {
+                      $sub->whereNull('staff_id')
+                          ->whereHas('kategori', function($k) use ($user) {
+                              $k->where('default_staff_id', $user->id);
+                          });
                   });
             });
         }
@@ -250,31 +271,51 @@ class StaffApiController extends Controller
     {
         $user = $request->user();
         $status = $request->query('status', 'all');
+        $scope = $request->query('scope', 'auto'); // auto, my, bidang, all
         $search = $request->query('search');
 
         $query = KonsultasiOnline::with(['kategori', 'bidang', 'staff'])->latest();
 
-        if ($user->hasRole('Super Admin') || $user->hasRole('Kepala BKPSDM') || $user->hasRole('Resepsionis')) {
-            // Super Admin/Kepala BKPSDM/Resepsionis melihat semua
-        } elseif ($user->hasRole('Admin Bidang')) {
-            $query->where(function($q) use ($user) {
-                $q->where('bidang_id', $user->bidang_id)
-                  ->orWhere('staff_id', $user->id);
-            });
-        } elseif ($user->hasRole('Pegawai')) {
+        // 1. Filter Scope & Hirarki Hak Akses
+        if ($scope === 'my') {
+            // Khusus tiket yang ditangani user ATAU permohonan baru yang menjadi tanggung jawab default kategorinya
             $query->where(function($q) use ($user) {
                 $q->where('staff_id', $user->id)
-                  ->orWhereHas('kategori', function($k) use ($user) {
-                      $k->where('default_staff_id', $user->id);
+                  ->orWhere(function($sub) use ($user) {
+                      $sub->whereNull('staff_id')
+                          ->whereHas('kategori', function($k) use ($user) {
+                              $k->where('default_staff_id', $user->id);
+                          });
                   });
             });
-        }
-
-        if ($status !== 'all') {
-            if ($status === 'scheduled') {
-                $query->whereIn('status', ['scheduled_gmeet', 'scheduled_office']);
-            } else {
-                $query->where('status', $status);
+        } elseif ($scope === 'bidang') {
+            // Khusus semua tiket dalam bidang user yang sedang login
+            if ($user->bidang_id) {
+                $query->where('bidang_id', $user->bidang_id);
+            }
+        } elseif ($scope === 'all' && ($user->hasRole('Super Admin') || $user->hasRole('Kepala BKPSDM') || $user->hasRole('Resepsionis'))) {
+            // Melihat seluruh bidang (khusus pimpinan & super admin)
+        } else {
+            // Mode Auto (Default berdasarkan Role)
+            if ($user->hasRole('Super Admin') || $user->hasRole('Kepala BKPSDM') || $user->hasRole('Resepsionis')) {
+                // Super Admin / Kepala / Resepsionis melihat semua secara default
+            } elseif ($user->hasRole('Admin Bidang')) {
+                // Admin Bidang melihat seluruh tiket di bidangnya atau yang di-assign padanya
+                $query->where(function($q) use ($user) {
+                    $q->where('bidang_id', $user->bidang_id)
+                      ->orWhere('staff_id', $user->id);
+                });
+            } elseif ($user->hasRole('Pegawai')) {
+                // Pegawai / Staf biasa melihat tiket miliknya sendiri atau permohonan baru pada kategorinya
+                $query->where(function($q) use ($user) {
+                    $q->where('staff_id', $user->id)
+                      ->orWhere(function($sub) use ($user) {
+                          $sub->whereNull('staff_id')
+                              ->whereHas('kategori', function($k) use ($user) {
+                                  $k->where('default_staff_id', $user->id);
+                              });
+                      });
+                });
             }
         }
 
@@ -285,6 +326,25 @@ class StaffApiController extends Controller
                   ->orWhere('nip_pemohon', 'like', "%{$search}%")
                   ->orWhere('judul', 'like', "%{$search}%");
             });
+        }
+
+        // Hitung Counter Aktual untuk Tab Badges berdasarkan Scope & Filter yang aktif
+        $baseQuery = clone $query;
+        $tabCounts = [
+            'all' => (clone $baseQuery)->count(),
+            'submitted' => (clone $baseQuery)->where('status', 'submitted')->count(),
+            'in_chat' => (clone $baseQuery)->where('status', 'in_chat')->count(),
+            'scheduled' => (clone $baseQuery)->whereIn('status', ['scheduled_gmeet', 'scheduled_office'])->count(),
+            'transferred' => (clone $baseQuery)->where('status', 'transferred')->count(),
+            'closed' => (clone $baseQuery)->where('status', 'closed')->count(),
+        ];
+
+        if ($status !== 'all') {
+            if ($status === 'scheduled') {
+                $query->whereIn('status', ['scheduled_gmeet', 'scheduled_office']);
+            } else {
+                $query->where('status', $status);
+            }
         }
 
         $konsultasi = $query->paginate(20);
@@ -300,6 +360,7 @@ class StaffApiController extends Controller
         return response()->json([
             'success' => true,
             'data' => $konsultasi,
+            'counts' => $tabCounts,
         ]);
     }
 

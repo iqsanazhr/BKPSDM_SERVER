@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "439212325283",
+    "project_id": "bkpsdm-983f2",
+    "storage_bucket": "bkpsdm-983f2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:439212325283:android:e83976892709c1985ec216",
+        "android_client_info": {
+          "package_name": "com.bkpsdm"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAp1XF-9ipHZABqKgmEvbfw51Mz6QPW7AA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

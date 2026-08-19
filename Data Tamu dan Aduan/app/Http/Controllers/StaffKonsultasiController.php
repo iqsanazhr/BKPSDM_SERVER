@@ -18,40 +18,54 @@ class StaffKonsultasiController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
+        $scope = $request->query('scope', 'my'); // Default ke 'my' (Tugas Saya) agar fokus
         
-        $query = KonsultasiOnline::with(['asn', 'kategori', 'bidang', 'messages' => function($q) {
+        $query = KonsultasiOnline::with(['asn', 'kategori', 'bidang', 'staff', 'messages' => function($q) {
             $q->latest();
         }]);
 
-        // Filter Hirarki Hak Akses:
-        // 1. Super Admin & Kepala BKPSDM: Melihat seluruh permohonan konsultasi dari semua bidang
-        // 2. Admin Bidang: Melihat seluruh permohonan di bidangnya
-        // 3. Staf / Pegawai Biasa: Melihat permohonan yang ditugaskan padanya (staff_id == user->id) ATAU permohonan baru dari Kategori Masalah yang staf tersebut ditunjuk sebagai Default Penanggung Jawabnya (default_staff_id == user->id)
-        if ($user->hasRole('Super Admin') || $user->hasRole('Kepala BKPSDM')) {
-            // Melihat semua permohonan
-        } elseif ($user->hasRole('Admin Bidang')) {
-            // Admin Bidang melihat permohonan di bidangnya
-            $query->where(function($q) use ($user) {
-                $q->where('bidang_id', $user->bidang_id)
-                  ->orWhere('staff_id', $user->id);
-            });
-        } else {
-            // Staf biasa melihat tiket yang di-assign padanya ATAU tiket baru yang kategorinya ditanggungjawabi olehnya
+        // Filter Scope Hirarki Hak Akses:
+        if ($scope === 'my') {
+            // Khusus tiket yang ditangani oleh user yang sedang login atau default kategori
             $query->where(function($q) use ($user) {
                 $q->where('staff_id', $user->id)
-                  ->orWhereHas('kategori', function($k) use ($user) {
-                      $k->where('default_staff_id', $user->id);
+                  ->orWhere(function($sub) use ($user) {
+                      $sub->whereNull('staff_id')
+                          ->whereHas('kategori', function($k) use ($user) {
+                              $k->where('default_staff_id', $user->id);
+                          });
                   });
             });
+        } elseif ($scope === 'bidang') {
+            // Semua tiket di bidang user (untuk Admin Bidang & Super Admin)
+            if ($user->bidang_id) {
+                $query->where('bidang_id', $user->bidang_id);
+            }
+        } elseif ($scope === 'all' && ($user->hasRole('Super Admin') || $user->hasRole('Kepala BKPSDM'))) {
+            // Semua bidang
+        } else {
+            // Fallback
+            if ($user->hasRole('Super Admin') || $user->hasRole('Kepala BKPSDM')) {
+                // Semua
+            } elseif ($user->hasRole('Admin Bidang')) {
+                $query->where('bidang_id', $user->bidang_id);
+            } else {
+                $query->where('staff_id', $user->id);
+            }
         }
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        $konsultasis = $query->latest()->paginate(15);
+        $konsultasis = $query->latest()->paginate(15)->withQueryString();
 
-        return view('staff.konsultasi.index', compact('konsultasis'));
+        // Hitung counter untuk Scope Tabs
+        $myCount = KonsultasiOnline::where('staff_id', $user->id)->count();
+        $bidangCount = $user->bidang_id ? KonsultasiOnline::where('bidang_id', $user->bidang_id)->count() : 0;
+        $allCount = ($user->hasRole('Super Admin') || $user->hasRole('Kepala BKPSDM')) ? KonsultasiOnline::count() : 0;
+
+        return view('staff.konsultasi.index', compact('konsultasis', 'scope', 'myCount', 'bidangCount', 'allCount'));
     }
 
     /**

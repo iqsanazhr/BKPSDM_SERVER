@@ -24,7 +24,10 @@ class TamuProvider with ChangeNotifier {
           _tamuList = res['data'];
         }
         if (res['stats'] != null) {
-          _stats = res['stats'];
+          _stats = {
+            ..._stats,
+            ...res['stats'],
+          };
         }
       }
     } catch (_) {}

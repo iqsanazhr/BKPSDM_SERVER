@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../providers/auth_provider.dart';
 import '../providers/konsultasi_provider.dart';
+import '../providers/tamu_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/wave_header.dart';
 import 'konsultasi_list_screen.dart';
@@ -99,9 +100,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<KonsultasiProvider>(context, listen: false).fetchDashboardStats();
-      Provider.of<KonsultasiProvider>(context, listen: false).fetchKonsultasi(status: 'all');
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final prov = Provider.of<KonsultasiProvider>(context, listen: false);
+      await prov.fetchDashboardStats();
+      if (mounted) {
+        await prov.fetchKonsultasi(status: 'all');
+      }
     });
   }
 
@@ -236,9 +240,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 'Keluar dari Akun Staf',
                 style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.redAccent),
               ),
-              onTap: () {
+              onTap: () async {
                 Navigator.pop(ctx);
-                authProvider.logout();
+                Provider.of<KonsultasiProvider>(context, listen: false).clearData();
+                Provider.of<TamuProvider>(context, listen: false).clearData();
+                await authProvider.logout();
               },
             ),
             const SizedBox(height: 12),

@@ -68,7 +68,7 @@ class KonsultasiModel {
       catatanStaff: json['catatan_staff'],
       kategoriName: json['kategori']?['nama_kategori'] ?? 'Umum',
       bidangName: json['bidang']?['nama_bidang'] ?? 'BKPSDM',
-      staffName: json['staff']?['name'] ?? 'Staf Pelaksana',
+      staffName: json['staff']?['name'],
       staffId: json['staff_id'],
       createdAt: json['created_at'] ?? '',
     );

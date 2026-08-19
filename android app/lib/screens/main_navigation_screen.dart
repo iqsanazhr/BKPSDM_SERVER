@@ -23,61 +23,13 @@ class MainNavigationScreen extends StatefulWidget {
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _currentIndex = 0;
   final GlobalKey _calendarKey = GlobalKey();
-  Timer? _globalNotificationTimer;
-  int _lastTamuCount = -1;
-  int _lastSubmittedKonsultasiCount = -1;
-
   @override
   void initState() {
     super.initState();
     Future.microtask(() {
       NotificationService.requestPermission();
-      _startGlobalNotificationPolling();
+      NotificationService.syncTokenWithBackend();
     });
-  }
-
-  void _startGlobalNotificationPolling() {
-    _globalNotificationTimer?.cancel();
-    _globalNotificationTimer = Timer.periodic(const Duration(seconds: 10), (_) async {
-      _checkNewNotifications();
-    });
-  }
-
-  Future<void> _checkNewNotifications() async {
-    if (!mounted) return;
-    try {
-      final notifPermohonanEnabled = await NotificationService.getSetting('notif_permohonan', defaultValue: true);
-      if (!notifPermohonanEnabled) return;
-
-      final konsultasiProv = Provider.of<KonsultasiProvider>(context, listen: false);
-      await konsultasiProv.fetchDashboardStats();
-      final stats = konsultasiProv.stats;
-
-      final currentTamu = (stats['tamu_hari_ini'] ?? 0) as int;
-      final currentSubmitted = (stats['konsultasi_submitted'] ?? 0) as int;
-
-      if (_lastTamuCount != -1 && currentTamu > _lastTamuCount) {
-        NotificationService.showNotification(
-          title: '📌 Tamu Datang / Update Status Kunjungan',
-          body: 'Ada $currentTamu pengunjung fisik tercatat di Buku Tamu hari ini.',
-        );
-      }
-      _lastTamuCount = currentTamu;
-
-      if (_lastSubmittedKonsultasiCount != -1 && currentSubmitted > _lastSubmittedKonsultasiCount) {
-        NotificationService.showNotification(
-          title: '🆕 Permohonan Konsultasi Baru',
-          body: 'Ada permohonan konsultasi online baru yang diajukan ASN.',
-        );
-      }
-      _lastSubmittedKonsultasiCount = currentSubmitted;
-    } catch (_) {}
-  }
-
-  @override
-  void dispose() {
-    _globalNotificationTimer?.cancel();
-    super.dispose();
   }
 
   @override
