@@ -54,12 +54,35 @@
             html, body {
                 margin: 0 !important;
                 padding: 0 !important;
+                height: 100%;
             }
             body {
                 font-family: 'Inter', sans-serif;
             }
             .heading-font {
                 font-family: 'Outfit', sans-serif;
+            }
+
+            /* Custom Sleek Scrollbar */
+            ::-webkit-scrollbar {
+                width: 6px;
+                height: 6px;
+            }
+            ::-webkit-scrollbar-track {
+                background: transparent;
+            }
+            ::-webkit-scrollbar-thumb {
+                background: rgba(156, 163, 175, 0.4);
+                border-radius: 9999px;
+            }
+            ::-webkit-scrollbar-thumb:hover {
+                background: rgba(156, 163, 175, 0.7);
+            }
+            .dark ::-webkit-scrollbar-thumb {
+                background: rgba(107, 114, 128, 0.4);
+            }
+            .dark ::-webkit-scrollbar-thumb:hover {
+                background: rgba(107, 114, 128, 0.7);
             }
 
             /* 1. Global Input & Form Controls Outline / Focus Ring Override */
