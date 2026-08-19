@@ -57,9 +57,9 @@
 
 <!-- Desktop Sidebar (Fixed) -->
 <div class="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-72 lg:flex-col">
-    <div class="flex grow flex-col gap-y-5 overflow-y-auto border-r border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 px-6 pb-4">
-        <!-- Branding Header -->
-        <div class="flex h-16 shrink-0 items-center border-b border-gray-100 dark:border-gray-800 gap-3">
+    <div class="flex grow flex-col border-r border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
+        <!-- Branding Header (Rata dan menempel sempurna dengan Topbar) -->
+        <div class="flex h-16 shrink-0 items-center border-b border-gray-200 dark:border-gray-800 px-6 gap-3">
             <img src="{{ asset('logo.png') }}?v={{ file_exists(public_path('logo.png')) ? filemtime(public_path('logo.png')) : time() }}" alt="Logo" class="h-9 w-9 object-contain">
             <div>
                 <span class="font-bold text-gray-950 dark:text-white heading-font text-base tracking-tight block">BKPSDM</span>
@@ -67,22 +67,24 @@
             </div>
         </div>
 
-        <!-- Role Badge -->
-        <div class="px-2 py-1.5 rounded-xl bg-gray-50 dark:bg-gray-800/40 border border-gray-100 dark:border-gray-800/60 flex items-center gap-2">
-            <div class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></div>
-            <div>
-                <p class="text-[11px] text-gray-400 font-semibold uppercase tracking-wider leading-none">Login Sebagai</p>
-                <p class="text-xs text-gray-700 dark:text-gray-300 font-bold mt-1 leading-none">
-                    {{ Auth::user()->roles->first()->name ?? 'Pengguna' }}
-                </p>
+        <div class="flex grow flex-col gap-y-5 overflow-y-auto px-6 py-4">
+            <!-- Role Badge -->
+            <div class="px-2 py-1.5 rounded-xl bg-gray-50 dark:bg-gray-800/40 border border-gray-100 dark:border-gray-800/60 flex items-center gap-2">
+                <div class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                <div>
+                    <p class="text-[11px] text-gray-400 font-semibold uppercase tracking-wider leading-none">Login Sebagai</p>
+                    <p class="text-xs text-gray-700 dark:text-gray-300 font-bold mt-1 leading-none">
+                        {{ Auth::user()->roles->first()->name ?? 'Pengguna' }}
+                    </p>
+                </div>
             </div>
-        </div>
 
-        <!-- Nav Menu Desktop -->
-        <nav class="flex flex-1 flex-col">
-            <ul role="list" class="flex flex-1 flex-col gap-y-7">
-                @include('layouts.sidebar-links')
-            </ul>
-        </nav>
+            <!-- Nav Menu Desktop -->
+            <nav class="flex flex-1 flex-col">
+                <ul role="list" class="flex flex-1 flex-col gap-y-7">
+                    @include('layouts.sidebar-links')
+                </ul>
+            </nav>
+        </div>
     </div>
 </div>

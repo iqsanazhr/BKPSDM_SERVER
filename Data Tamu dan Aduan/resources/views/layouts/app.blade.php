@@ -51,6 +51,10 @@
             }
 
             [x-cloak] { display: none !important; }
+            html, body {
+                margin: 0 !important;
+                padding: 0 !important;
+            }
             body {
                 font-family: 'Inter', sans-serif;
             }
@@ -209,8 +213,8 @@
 
             <!-- Main Content Container -->
             <div class="flex-1 flex flex-col min-w-0 pl-0 lg:pl-72 transition-all duration-300">
-                <!-- Topbar Header -->
-                <header class="sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between border-b border-gray-200 dark:border-gray-800 bg-white/85 dark:bg-gray-900/85 backdrop-blur-md px-4 sm:px-6 lg:px-8 shadow-sm">
+                <!-- Topbar Header (Solid & rata menempel di top: 0) -->
+                <header class="sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 px-4 sm:px-6 lg:px-8 shadow-sm">
                     <!-- Left: Toggle & Page Title -->
                     <div class="flex items-center gap-4">
                         <button type="button" @click="sidebarOpen = !sidebarOpen" class="lg:hidden text-gray-500 hover:text-gray-600 dark:text-gray-400 dark:hover:text-gray-300 focus:outline-none">
