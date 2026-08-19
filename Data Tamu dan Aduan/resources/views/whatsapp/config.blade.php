@@ -1,12 +1,19 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-bold text-2xl text-gray-900 dark:text-gray-100 leading-tight tracking-tight">
-            {{ __('Konfigurasi WhatsApp Bot') }}
-        </h2>
+        <div class="flex items-center justify-between">
+            <h2 class="font-bold text-2xl text-gray-900 dark:text-gray-100 leading-tight tracking-tight">
+                {{ __('Konfigurasi WhatsApp Bot') }}
+            </h2>
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300">
+                    Microservice v2.1
+                </span>
+            </div>
+        </div>
     </x-slot>
 
     <div class="py-12" x-data="whatsappConfig()" x-init="initPolling()">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8">
             
             <!-- Main Premium Card -->
             <div class="relative overflow-hidden bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl shadow-2xl sm:rounded-3xl border border-white/40 dark:border-gray-700/50">
@@ -95,20 +102,33 @@
                             </template>
                         </div>
                         
-                        <div class="pt-6">
+                        <!-- Action Buttons Row -->
+                        <div class="pt-6 flex flex-wrap items-center gap-4">
                             <button @click="restartBot" :disabled="isRestarting || status === 'server_mati'" 
-                                    class="group relative inline-flex items-center justify-center px-8 py-3.5 text-base font-bold text-white transition-all duration-300 bg-blue-600 dark:bg-blue-500 border border-transparent rounded-2xl focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-600 hover:bg-blue-700 dark:hover:bg-blue-600 shadow-[0_10px_20px_rgba(37,99,235,0.25)] disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden">
+                                    class="group relative inline-flex items-center justify-center px-7 py-3 text-sm font-bold text-white transition-all duration-300 bg-blue-600 dark:bg-blue-500 border border-transparent rounded-2xl focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-600 hover:bg-blue-700 dark:hover:bg-blue-600 shadow-[0_10px_20px_rgba(37,99,235,0.25)] disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden">
                                 
                                 <div class="absolute inset-0 w-full h-full bg-gradient-to-br from-white/20 to-transparent dark:from-white/5 rounded-2xl"></div>
                                 
-                                <svg x-show="isRestarting" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <svg x-show="isRestarting" class="animate-spin -ml-1 mr-2.5 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                 </svg>
                                 
-                                <svg x-show="!isRestarting" class="w-5 h-5 mr-2.5 transition-transform duration-300 group-hover:-rotate-180 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"></path></svg>
+                                <svg x-show="!isRestarting" class="w-4 h-4 mr-2 transition-transform duration-300 group-hover:-rotate-180 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"></path></svg>
                                 
                                 <span class="relative tracking-wide text-white" x-text="isRestarting ? 'Merestart Sistem...' : 'Mulai Ulang Bot'"></span>
+                            </button>
+
+                            <!-- Button Terminal Mode -->
+                            <button @click="showTerminal = !showTerminal" 
+                                    :class="showTerminal ? 'bg-slate-900 text-emerald-400 border-slate-700 shadow-emerald-950/30' : 'bg-slate-800 hover:bg-slate-900 text-slate-100 border-slate-700'"
+                                    class="relative inline-flex items-center justify-center px-6 py-3 text-sm font-bold transition-all duration-300 border rounded-2xl shadow-lg focus:outline-none focus:ring-2 focus:ring-slate-600 gap-2.5">
+                                <span class="flex h-2.5 w-2.5 relative">
+                                    <span :class="status === 'connected' ? 'bg-emerald-400' : 'bg-amber-400'" class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"></span>
+                                    <span :class="status === 'connected' ? 'bg-emerald-500' : 'bg-amber-500'" class="relative inline-flex rounded-full h-2.5 w-2.5"></span>
+                                </span>
+                                <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 7.5l3 3-3 3m4.5 0h4.5m-10.5 6h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0018.75 4.5H5.25A2.25 2.25 0 003 6.75v10.5A2.25 2.25 0 005.25 18.75z"></path></svg>
+                                <span x-text="showTerminal ? 'Tutup Terminal Mode' : 'Buka Terminal Mode'"></span>
                             </button>
                         </div>
                     </div>
@@ -239,6 +259,134 @@
                     </div>
                 </div>
             </div>
+
+            <!-- ========================================================================= -->
+            <!-- 🖥️ TERMINAL MODE SECTION (INTERACTIVE LIVE CLI & LOG CONSOLE) -->
+            <!-- ========================================================================= -->
+            <div x-show="showTerminal" 
+                 x-transition:enter="transition ease-out duration-300"
+                 x-transition:enter-start="opacity-0 transform -translate-y-4 scale-95"
+                 x-transition:enter-end="opacity-100 transform translate-y-0 scale-100"
+                 class="relative rounded-3xl overflow-hidden shadow-2xl border border-slate-800 bg-[#0B0F19] text-slate-200 font-mono">
+                
+                <!-- Terminal Window Header -->
+                <div class="flex items-center justify-between px-5 py-3.5 bg-slate-900/90 border-b border-slate-800 backdrop-blur-md">
+                    <div class="flex items-center gap-3">
+                        <!-- Window Control Dots -->
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-rose-500/90 inline-block shadow-sm"></span>
+                            <span class="w-3 h-3 rounded-full bg-amber-500/90 inline-block shadow-sm"></span>
+                            <span class="w-3 h-3 rounded-full bg-emerald-500/90 inline-block shadow-sm"></span>
+                        </div>
+                        <span class="text-xs text-slate-400 font-medium ml-2 select-none flex items-center gap-2">
+                            <span class="text-emerald-400 font-bold">bkpsdm-bot@node</span>:<span class="text-blue-400">~</span>$ 
+                            <span class="text-[11px] text-slate-500">live-console.log</span>
+                        </span>
+                    </div>
+
+                    <!-- Header Stats & Quick Actions -->
+                    <div class="flex items-center gap-3 text-xs">
+                        <template x-if="terminalStats.memoryRssMb">
+                            <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 text-[11px] border border-slate-700">
+                                RAM: <strong class="ml-1 text-cyan-400" x-text="terminalStats.memoryRssMb + ' MB'"></strong>
+                            </span>
+                        </template>
+
+                        <button @click="copyLogs" title="Salin seluruh log" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition flex items-center gap-1.5 border border-slate-700">
+                            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                            <span class="hidden sm:inline" x-text="copied ? 'Tersalin!' : 'Salin Log'"></span>
+                        </button>
+
+                        <button @click="clearLogs" title="Bersihkan tampilan log" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-300 hover:text-rose-200 transition flex items-center gap-1.5 border border-slate-700">
+                            <svg class="w-3.5 h-3.5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            <span class="hidden sm:inline">Bersihkan</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Terminal Log Feed Body -->
+                <div id="terminal-body" 
+                     class="p-5 h-80 overflow-y-auto space-y-1.5 text-[12.5px] leading-relaxed select-text bg-[#0B0F19] scroll-smooth font-mono">
+                    
+                    <!-- Welcome Header inside Terminal -->
+                    <div class="text-slate-500 pb-2 border-b border-slate-800/80 mb-3 select-none">
+                        <div>=== BKPSDM WHATSAPP BOT ENGINE TERMINAL CONSOLE ===</div>
+                        <div>Versi: 2.1.0-release | Mode: Real-time Live Log Stream</div>
+                        <div class="text-[11px] text-slate-600 mt-0.5">Ketik 'help' pada baris perintah di bawah untuk melihat daftar perintah.</div>
+                    </div>
+
+                    <!-- Logs List -->
+                    <template x-for="log in logs" :key="log.id">
+                        <div class="flex items-start gap-2.5 font-mono">
+                            <span class="text-slate-600 shrink-0 text-[11px]" x-text="'[' + log.time + ']'"></span>
+                            
+                            <!-- Badges by type -->
+                            <template x-if="log.type === 'cmd'">
+                                <span class="text-amber-300 font-bold" x-text="log.message"></span>
+                            </template>
+                            
+                            <template x-if="log.type === 'success'">
+                                <span class="text-emerald-400 flex-1 break-all" x-text="log.message"></span>
+                            </template>
+
+                            <template x-if="log.type === 'error'">
+                                <span class="text-rose-400 font-semibold flex-1 break-all" x-text="log.message"></span>
+                            </template>
+
+                            <template x-if="log.type === 'warn'">
+                                <span class="text-amber-400 flex-1 break-all" x-text="log.message"></span>
+                            </template>
+
+                            <template x-if="log.type === 'info'">
+                                <span class="text-sky-300 flex-1 break-all" x-text="log.message"></span>
+                            </template>
+                        </div>
+                    </template>
+
+                    <div x-show="logs.length === 0" class="text-slate-600 italic">
+                        Menunggu aktivitas log dari server bot...
+                    </div>
+                </div>
+
+                <!-- Terminal Quick Command Chips & Interactive Input -->
+                <div class="p-4 bg-slate-900/95 border-t border-slate-800 space-y-3">
+                    
+                    <!-- Command Quick Chips -->
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <span class="text-slate-500 font-semibold uppercase tracking-wider text-[10px]">Perintah Cepat:</span>
+                        <button @click="executeQuickCmd('status')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition">
+                            status
+                        </button>
+                        <button @click="executeQuickCmd('help')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-blue-300 border border-slate-700 transition">
+                            help
+                        </button>
+                        <button @click="executeQuickCmd('clear')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                            clear
+                        </button>
+                        <button @click="promptPing()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 transition">
+                            ping [no_hp]
+                        </button>
+                    </div>
+
+                    <!-- Input Bar -->
+                    <form @submit.prevent="submitCommand" class="flex items-center gap-3">
+                        <div class="flex items-center gap-2 text-emerald-400 font-bold shrink-0">
+                            <span>bkpsdm-bot:~$</span>
+                        </div>
+                        <input type="text" 
+                               x-model="commandInput"
+                               placeholder="Ketik perintah (contoh: status, ping 081234567890, restart, help)..." 
+                               class="flex-1 bg-slate-950/90 text-slate-100 placeholder-slate-600 text-xs font-mono rounded-xl border border-slate-700 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 px-3.5 py-2.5" />
+                        <button type="submit" 
+                                :disabled="isExecutingCmd || !commandInput.trim()"
+                                class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition shadow disabled:opacity-40 flex items-center gap-1.5">
+                            <span x-text="isExecutingCmd ? '...' : 'Jalankan'"></span>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
         </div>
     </div>
 
@@ -257,20 +405,40 @@
                 isRequestingCode: false,
                 pairingError: null,
 
-                
+                // Terminal Mode State
+                showTerminal: true, // Default open on desktop
+                logs: [],
+                lastLogId: null,
+                logPollingInterval: null,
+                commandInput: '',
+                isExecutingCmd: false,
+                copied: false,
+                terminalStats: {
+                    memoryRssMb: null,
+                    uptime: null
+                },
+
                 initPolling() {
                     this.fetchStatus();
-                    // Poll setiap 3 detik
+                    this.fetchLogs();
+
+                    // Poll status setiap 3 detik
                     this.pollingInterval = setInterval(() => {
                         if (!this.isRestarting) {
                             this.fetchStatus();
                         }
                     }, 3000);
 
-                    window.addEventListener('beforeunload', () => {
-                        if (this.pollingInterval) {
-                            clearInterval(this.pollingInterval);
+                    // Poll logs setiap 2 detik untuk real-time stream
+                    this.logPollingInterval = setInterval(() => {
+                        if (this.showTerminal) {
+                            this.fetchLogs();
                         }
+                    }, 2000);
+
+                    window.addEventListener('beforeunload', () => {
+                        if (this.pollingInterval) clearInterval(this.pollingInterval);
+                        if (this.logPollingInterval) clearInterval(this.logPollingInterval);
                     });
                 },
 
@@ -296,11 +464,93 @@
 
                 handleFetchError() {
                     this.failedCount++;
-                    // Hanya ubah ke status 'server_mati' jika 3x berturut-turut gagal polling (mencegah kedap-kedip akibat delay jaringan)
                     if (this.failedCount >= 3) {
                         this.status = 'server_mati';
                         this.qrCode = null;
                     }
+                },
+
+                async fetchLogs() {
+                    try {
+                        const url = "{{ route('admin.whatsapp.logs') }}";
+                        const response = await fetch(url);
+                        if (!response.ok) return;
+                        const data = await response.json();
+
+                        if (data.logs && Array.isArray(data.logs)) {
+                            this.logs = data.logs;
+                            if (data.memoryRssMb) this.terminalStats.memoryRssMb = data.memoryRssMb;
+                            if (data.uptime) this.terminalStats.uptime = data.uptime;
+                            this.$nextTick(() => {
+                                this.scrollToBottom();
+                            });
+                        }
+                    } catch (e) {}
+                },
+
+                scrollToBottom() {
+                    const el = document.getElementById('terminal-body');
+                    if (el) {
+                        el.scrollTop = el.scrollHeight;
+                    }
+                },
+
+                async submitCommand() {
+                    const cmd = this.commandInput.trim();
+                    if (!cmd) return;
+
+                    this.isExecutingCmd = true;
+                    this.commandInput = '';
+
+                    try {
+                        const response = await fetch("{{ route('admin.whatsapp.exec-command') }}", {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                            },
+                            body: JSON.stringify({ command: cmd })
+                        });
+                        await response.json();
+                        await this.fetchLogs();
+                    } catch (e) {
+                        console.error(e);
+                    } finally {
+                        this.isExecutingCmd = false;
+                    }
+                },
+
+                executeQuickCmd(cmd) {
+                    this.commandInput = cmd;
+                    this.submitCommand();
+                },
+
+                promptPing() {
+                    const num = prompt("Masukkan nomor HP WhatsApp untuk tes pesan (contoh: 081234567890):");
+                    if (num) {
+                        this.commandInput = 'ping ' + num;
+                        this.submitCommand();
+                    }
+                },
+
+                async clearLogs() {
+                    try {
+                        await fetch("{{ route('admin.whatsapp.clear-logs') }}", {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                            }
+                        });
+                        this.logs = [];
+                    } catch (e) {}
+                },
+
+                copyLogs() {
+                    const text = this.logs.map(l => `[${l.time}] ${l.message}`).join('\n');
+                    navigator.clipboard.writeText(text);
+                    this.copied = true;
+                    setTimeout(() => { this.copied = false; }, 2000);
                 },
 
                 async restartBot() {
@@ -321,10 +571,10 @@
                         console.error("Gagal me-restart", error);
                     }
                     
-                    // Tunggu sedikit sebelum polling dilanjutkan agar script bot sempat inisialisasi ulang
                     setTimeout(() => {
                         this.isRestarting = false;
                         this.fetchStatus();
+                        this.fetchLogs();
                     }, 2500);
                 },
 
@@ -358,7 +608,6 @@
                 }
             };
         }
-
     </script>
     @endpush
 </x-app-layout>

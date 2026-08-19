@@ -80,5 +80,61 @@ class WhatsAppConfigController extends Controller
             ], 500);
         }
     }
+
+    public function logs(Request $request)
+    {
+        if (!auth()->user()->hasRole('Super Admin')) {
+            return response()->json(['status' => false, 'message' => 'Akses ditolak'], 403);
+        }
+
+        try {
+            $baseUrl = rtrim(config('services.wa_bot.url', 'http://127.0.0.1:3000'), '/');
+            $since = $request->query('since');
+            $url = $since ? "{$baseUrl}/logs?since={$since}" : "{$baseUrl}/logs";
+            $response = Http::timeout(5)->get($url);
+            if ($response->successful()) {
+                return response()->json($response->json());
+            }
+            return response()->json(['status' => false, 'logs' => []]);
+        } catch (\Exception $e) {
+            return response()->json(['status' => false, 'logs' => [], 'error' => $e->getMessage()]);
+        }
+    }
+
+    public function clearLogs()
+    {
+        if (!auth()->user()->hasRole('Super Admin')) {
+            return response()->json(['status' => false, 'message' => 'Akses ditolak'], 403);
+        }
+
+        try {
+            $baseUrl = rtrim(config('services.wa_bot.url', 'http://127.0.0.1:3000'), '/');
+            $response = Http::timeout(5)->post("{$baseUrl}/clear-logs");
+            return response()->json($response->json());
+        } catch (\Exception $e) {
+            return response()->json(['status' => false, 'error' => $e->getMessage()]);
+        }
+    }
+
+    public function execCommand(Request $request)
+    {
+        if (!auth()->user()->hasRole('Super Admin')) {
+            return response()->json(['status' => false, 'message' => 'Akses ditolak'], 403);
+        }
+
+        $request->validate([
+            'command' => 'required|string',
+        ]);
+
+        try {
+            $baseUrl = rtrim(config('services.wa_bot.url', 'http://127.0.0.1:3000'), '/');
+            $response = Http::timeout(10)->post("{$baseUrl}/exec-command", [
+                'command' => $request->input('command'),
+            ]);
+            return response()->json($response->json());
+        } catch (\Exception $e) {
+            return response()->json(['status' => false, 'error' => $e->getMessage()]);
+        }
+    }
 }
 

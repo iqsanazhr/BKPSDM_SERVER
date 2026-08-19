@@ -90,6 +90,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/whatsapp/status', [\App\Http\Controllers\WhatsAppConfigController::class, 'status'])->name('admin.whatsapp.status');
         Route::post('/admin/whatsapp/restart', [\App\Http\Controllers\WhatsAppConfigController::class, 'restart'])->name('admin.whatsapp.restart');
         Route::post('/admin/whatsapp/pairing-code', [\App\Http\Controllers\WhatsAppConfigController::class, 'pairingCode'])->name('admin.whatsapp.pairing-code');
+        Route::get('/admin/whatsapp/logs', [\App\Http\Controllers\WhatsAppConfigController::class, 'logs'])->name('admin.whatsapp.logs');
+        Route::post('/admin/whatsapp/exec-command', [\App\Http\Controllers\WhatsAppConfigController::class, 'execCommand'])->name('admin.whatsapp.exec-command');
+        Route::post('/admin/whatsapp/clear-logs', [\App\Http\Controllers\WhatsAppConfigController::class, 'clearLogs'])->name('admin.whatsapp.clear-logs');
 
 
         // Manajemen Survey & Format Pertanyaan

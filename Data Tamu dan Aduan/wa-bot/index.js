@@ -8,6 +8,52 @@ const path = require('path');
 const app = express();
 app.use(express.json());
 
+// In-Memory Terminal Log Buffer
+const MAX_LOGS = 250;
+const terminalLogs = [];
+
+function addTerminalLog(type, message) {
+    const timestamp = new Date().toLocaleTimeString('id-ID', { hour12: false });
+    const logItem = {
+        id: Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+        time: timestamp,
+        type: type, // 'info', 'success', 'error', 'warn', 'cmd'
+        message: typeof message === 'string' ? message : JSON.stringify(message)
+    };
+    terminalLogs.push(logItem);
+    if (terminalLogs.length > MAX_LOGS) {
+        terminalLogs.shift();
+    }
+    return logItem;
+}
+
+// Hook console log methods to capture real-time terminal output
+const origLog = console.log;
+const origError = console.error;
+const origWarn = console.warn;
+
+console.log = (...args) => {
+    origLog(...args);
+    const msg = args.map(a => (typeof a === 'object' ? JSON.stringify(a) : a)).join(' ');
+    let type = 'info';
+    if (msg.includes('berhasil') || msg.includes('ready') || msg.includes('connected') || msg.includes('SUCCESS') || msg.includes('siap')) {
+        type = 'success';
+    }
+    addTerminalLog(type, msg);
+};
+
+console.error = (...args) => {
+    origError(...args);
+    const msg = args.map(a => (typeof a === 'object' ? JSON.stringify(a) : a)).join(' ');
+    addTerminalLog('error', msg);
+};
+
+console.warn = (...args) => {
+    origWarn(...args);
+    const msg = args.map(a => (typeof a === 'object' ? JSON.stringify(a) : a)).join(' ');
+    addTerminalLog('warn', msg);
+};
+
 let rawWebhookUrl = process.env.LARAVEL_WEBHOOK_URL || 'http://localhost:8000/api/wa-webhook';
 rawWebhookUrl = rawWebhookUrl.trim().replace(/^['"]|['"]$/g, '');
 if (!rawWebhookUrl.startsWith('http://') && !rawWebhookUrl.startsWith('https://')) {
@@ -422,9 +468,92 @@ app.post('/pairing-code', async (req, res) => {
     }
 });
 
+// Endpoint Membaca Log Terminal Realtime
+app.get('/logs', (req, res) => {
+    const since = req.query.since;
+    let logs = terminalLogs;
+    if (since) {
+        const sinceIdx = terminalLogs.findIndex(l => l.id === since);
+        if (sinceIdx !== -1) {
+            logs = terminalLogs.slice(sinceIdx + 1);
+        }
+    }
+    const memMB = Math.round(process.memoryUsage().rss / 1024 / 1024);
+    res.json({
+        status: true,
+        botStatus: botStatus,
+        uptime: Math.round(process.uptime()),
+        memoryRssMb: memMB,
+        logs: logs,
+    });
+});
+
+// Endpoint Membersihkan Log Terminal
+app.post('/clear-logs', (req, res) => {
+    terminalLogs.length = 0;
+    addTerminalLog('info', '[TERMINAL] Layar terminal dibersihkan.');
+    res.json({ status: true });
+});
+
+// Endpoint Eksekusi Perintah CLI Terminal Mode
+app.post('/exec-command', async (req, res) => {
+    const rawCmd = (req.body.command || '').trim();
+    if (!rawCmd) return res.json({ status: false, error: 'Perintah kosong' });
+    
+    addTerminalLog('cmd', `bkpsdm-bot@node:~$ ${rawCmd}`);
+    const parts = rawCmd.split(' ');
+    const action = parts[0].toLowerCase();
+    const arg = parts.slice(1).join(' ');
+
+    switch(action) {
+        case 'help':
+            addTerminalLog('info', 'Daftar perintah yang tersedia:\n  • status            - Cek status bot, uptime & penggunaan memori RAM\n  • ping <no_hp>      - Tes kirim pesan WhatsApp ke nomor HP\n  • clear             - Bersihkan layar log terminal\n  • restart           - Restart ulang engine WhatsApp Bot\n  • qr                - Refresh request QR code');
+            return res.json({ status: true, output: 'help executed' });
+        case 'status':
+            const memMB = Math.round(process.memoryUsage().rss / 1024 / 1024);
+            const heapMB = Math.round(process.memoryUsage().heapUsed / 1024 / 1024);
+            addTerminalLog('info', `Status: ${botStatus.toUpperCase()} | Uptime: ${Math.round(process.uptime())} detik | RSS: ${memMB} MB | Heap: ${heapMB} MB | Port: ${BOT_PORT}`);
+            return res.json({ status: true });
+        case 'clear':
+            terminalLogs.length = 0;
+            addTerminalLog('info', '[TERMINAL] Layar terminal dibersihkan.');
+            return res.json({ status: true });
+        case 'restart':
+            addTerminalLog('warn', '[SYSTEM] Menjalankan restart engine atas permintaan terminal...');
+            setTimeout(async () => {
+                try { if (client) await client.destroy(); } catch (e) {}
+                cleanAuthFolder();
+                client = createClient();
+            }, 1000);
+            return res.json({ status: true });
+        case 'ping':
+            if (!arg) {
+                addTerminalLog('error', 'Format salah! Gunakan: ping <nomor_hp> (contoh: ping 081234567890)');
+                return res.json({ status: false, error: 'Nomor HP diperlukan' });
+            }
+            if (botStatus !== 'connected' || !client) {
+                addTerminalLog('error', 'Bot belum terhubung! Silakan scan QR code terlebih dahulu.');
+                return res.json({ status: false, error: 'Bot not connected' });
+            }
+            try {
+                let num = arg.replace(/[^0-9]/g, '');
+                if (num.startsWith('0')) num = '62' + num.slice(1);
+                const chatId = num.includes('@c.us') ? num : `${num}@c.us`;
+                addTerminalLog('info', `[PING] Mengirim pesan tes ke ${num}...`);
+                await client.sendMessage(chatId, '🔔 [PING TEST] Pesan uji coba koneksi dari Terminal Mode BKPSDM Bot.');
+                addTerminalLog('success', `[PING OK] Pesan tes berhasil terkirim ke ${num}!`);
+                return res.json({ status: true });
+            } catch (e) {
+                addTerminalLog('error', `[PING GAGAL] Error: ${e.message}`);
+                return res.json({ status: false, error: e.message });
+            }
+        default:
+            addTerminalLog('error', `Perintah '${action}' tidak dikenal. Ketik 'help' untuk daftar perintah.`);
+            return res.json({ status: false, error: 'Perintah tidak dikenal' });
+    }
+});
 
 // Inisialisasi awal client
-
 client = createClient();
 
 app.listen(BOT_PORT, '0.0.0.0', () => {
