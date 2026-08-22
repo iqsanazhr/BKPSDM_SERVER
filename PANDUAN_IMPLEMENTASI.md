@@ -312,7 +312,7 @@ Notifikasi ini bekerja **bahkan ketika aplikasi Android ditutup total (*killed/b
 1. Di Firebase Console ➔ **Project Settings** ➔ Tab **General** ➔ Bagian **Your Apps**.
 2. Daftarkan aplikasi Android dengan:
    * **Android Package Name:** `com.bkpsdm`
-   * **App Nickname:** `BKPSDM Staf App`
+   * **App Nickname:** `SAPA BKPSDM`
 3. Unduh file **`google-services.json`**.
 4. Letakkan file `google-services.json` tersebut pada direktori:
    ```text
@@ -382,7 +382,7 @@ class ApiConfig {
 Staf atau admin dapat mengganti alamat server backend **langsung dari aplikasi HP tanpa perlu meng-install ulang APK**:
 
 #### **Metode 1: Dari Halaman Login (Sebelum Masuk Akun)**
-1. Buka aplikasi **BKPSDM Staf** di HP.
+1. Buka aplikasi **SAPA BKPSDM** di HP.
 2. Di pojok kanan atas halaman Login, klik ikon **⚙️ (Pengaturan Server)** atau tombol *"Ubah Alamat Server"*.
 3. Masukkan URL Server lokal baru, contoh:
    * `http://192.168.1.50:8000`
@@ -403,7 +403,7 @@ Secara default, Android versi 9 ke atas (API 28+) memblokir request HTTP biasa (
 Pastikan file `android app/android/app/src/main/AndroidManifest.xml` memuat baris:
 ```xml
 <application
-    android:label="BKPSDM Staf"
+    android:label="SAPA BKPSDM"
     android:name="${applicationName}"
     android:icon="@mipmap/ic_launcher"
     android:usesCleartextTraffic="true"> <!-- WAJIB true untuk mendukung HTTP LAN lokal -->
